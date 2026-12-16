@@ -1,10 +1,20 @@
 /* =============================================================================
-   VM CONTROLS ENGINE — Francisco's Updated Official Pack
-   Default control: ⑩ Barra Táctil Directa (fillbar) | Default theme: ☀ Lino & Jade
-   Pack: [fillbar, braun, keypad, arc, chips, grafito_mix, day_night]
+   VM CONTROLS & 5-STYLE ENGINE — Estudio Total Pack
+   5 Visual Styles: [linen_jade (default), parchment_jade, warm_night, grafito_comic, grafito_boceto]
+   6 Controls: [fillbar (default), braun, keypad, arc, chips, grafito_mix] + Day/Night button
    ============================================================================= */
 (() => {
   'use strict';
+
+  const STYLE_LIST = [
+    ['linen_jade',     '★ Lino & Jade'],
+    ['parchment_jade', 'Pergamino & Jade'],
+    ['warm_night',     'Noche Cálida & Menta'],
+    ['grafito_comic',  'Grafito & Tinta (Cómic)'],
+    ['grafito_boceto', 'Grafito Boceto (Claro)']
+  ];
+  const DARK_STYLES = new Set(['warm_night', 'grafito_comic']);
+  const VALID_STYLES = new Set(STYLE_LIST.map(x => x[0]));
 
   const CTRL_LIST = [
     ['fillbar',     'Barra Táctil Directa'],
@@ -14,54 +24,46 @@
     ['chips',       'Píldoras 1-Toque'],
     ['grafito_mix', 'Mix Grafito (Cómic)']
   ];
-
   const VALID_CTRLS = new Set(CTRL_LIST.map(x => x[0]));
-  const LS_CTRL = 'vm_ctrl_style_v2';
-  const LS_THEME = 'vm_theme_mode_v2';
 
+  const LS_STYLE = 'vm_visual_style_v1';
+  const LS_CTRL  = 'vm_ctrl_style_v2';
+
+  let currentVisual = 'linen_jade';
+  let lastLightVisual = 'linen_jade';
   let currentStyle = 'fillbar';
   try {
-    const saved = localStorage.getItem(LS_CTRL);
-    if (saved && VALID_CTRLS.has(saved)) currentStyle = saved;
+    const sv = localStorage.getItem(LS_STYLE);
+    if (sv && VALID_STYLES.has(sv)) currentVisual = sv;
+    const sc = localStorage.getItem(LS_CTRL);
+    if (sc && VALID_CTRLS.has(sc)) currentStyle = sc;
   } catch {}
 
   const protoValDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   const registries = [];
 
   function isNight() {
-    return document.documentElement.classList.contains('light');
+    return DARK_STYLES.has(currentVisual) || document.documentElement.classList.contains('light');
   }
 
-  // Expose live palette & Botanical Watercolor helper for Canvas renderers across all 4 simulators
   window.VM_THEME = {
     isNight,
     palette() {
       const n = isNight();
-      return n ? {
-        night: true,
-        canvasBg: '#13120f',
-        ink: '#ffffff',
-        muted: '#a6b2c2',
-        grid: 'rgba(239, 229, 208, 0.09)',
-        jade: '#48b88c',
-        teal: '#52b2cf',
-        ochre: '#d9a44b',
-        terra: '#e05c4d',
-        stroke: 'rgba(72, 184, 140, 0.76)',
-        trachea: 'rgba(239, 229, 208, 0.72)'
+      const comic = currentVisual === 'grafito_comic';
+      return comic ? {
+        night: true, canvasBg: '#1a1d2b', ink: '#f8fafc', muted: '#c4d0de',
+        grid: 'rgba(84, 227, 224, 0.11)', jade: '#54e3e0', teal: '#54e3e0', ochre: '#f6c84c', terra: '#ef685a',
+        stroke: 'rgba(84, 227, 224, 0.85)', trachea: 'rgba(248, 250, 252, 0.80)'
+      } : (n ? {
+        night: true, canvasBg: '#13120f', ink: '#ffffff', muted: '#a6b2c2',
+        grid: 'rgba(239, 229, 208, 0.09)', jade: '#48b88c', teal: '#52b2cf', ochre: '#d9a44b', terra: '#e05c4d',
+        stroke: 'rgba(72, 184, 140, 0.76)', trachea: 'rgba(239, 229, 208, 0.72)'
       } : {
-        night: false,
-        canvasBg: '#f7f3eb',
-        ink: '#111418',
-        muted: '#4b5563',
-        grid: 'rgba(90, 78, 62, 0.12)',
-        jade: '#2c7a5b',
-        teal: '#3b8ea5',
-        ochre: '#c78b28',
-        terra: '#cf5637',
-        stroke: 'rgba(44, 122, 91, 0.80)',
-        trachea: 'rgba(17, 20, 24, 0.70)'
-      };
+        night: false, canvasBg: '#f7f3eb', ink: '#111418', muted: '#4b5563',
+        grid: 'rgba(90, 78, 62, 0.12)', jade: '#2c7a5b', teal: '#3b8ea5', ochre: '#c78b28', terra: '#cf5637',
+        stroke: 'rgba(44, 122, 91, 0.80)', trachea: 'rgba(17, 20, 24, 0.70)'
+      });
     },
     drawWatercolorClusters(ctx, lx, cy, side, rx, ry, collapseFrac, stressFrac) {
       const p = window.VM_THEME.palette();
@@ -76,7 +78,7 @@
         ctx.moveTo(lx + side * rx * 0.10, cy - ry * 0.18);
         ctx.quadraticCurveTo(lx + side * rx * 0.48, by - 7, lx + side * rx * 0.80, by);
         ctx.strokeStyle = col;
-        ctx.globalAlpha = p.night ? 0.54 : 0.46;
+        ctx.globalAlpha = p.night ? 0.56 : 0.46;
         ctx.lineWidth = 1.9;
         ctx.lineCap = 'round';
         ctx.stroke();
@@ -91,7 +93,7 @@
           ctx.globalAlpha = isBase ? 0.44 : (p.night ? 0.26 : 0.20);
           ctx.fill();
           ctx.strokeStyle = col;
-          ctx.globalAlpha = p.night ? 0.64 : 0.52;
+          ctx.globalAlpha = p.night ? 0.66 : 0.52;
           ctx.lineWidth = 1.1;
           ctx.stroke();
         }
@@ -186,7 +188,6 @@
       const cs = [0, 0.25, 0.5, 0.75, 1].map(p => snap(m, m.min + p * (m.max - m.min)));
       host.innerHTML = `<div class="vm-chips">${cs.map(v => `<button type="button" class="vm-q-btn" data-vm-set="${v}">${m.fmt(v)}</button>`).join('')}</div>`;
     } else if (style === 'grafito_mix') {
-      // Alternates authentic Comic-Grafito Heat Dial, Notched Metallic Rail, and 10-Cell Inked Energy Bar!
       const variant = idx % 3;
       if (variant === 0) {
         host.innerHTML = `<div class="vm-braun" style="border:2.2px solid #0d1014;box-shadow:2px 2px 0 #0d1014">
@@ -214,7 +215,6 @@
 
   function bindHostEvents(item) {
     const { input, host } = item;
-
     host.querySelectorAll('[data-vm-step]').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();
@@ -222,35 +222,28 @@
         commitValue(input, m.val + Number(btn.dataset.vmStep) * m.step, item);
       });
     });
-
     host.querySelectorAll('[data-vm-set]').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();
         commitValue(input, Number(btn.dataset.vmSet), item);
       });
     });
-
     host.querySelectorAll('[data-vm-seg]').forEach(cell => {
       cell.addEventListener('click', e => {
         e.stopPropagation();
         const m = getMeta(input);
-        const idx = Number(cell.dataset.vmSeg);
-        commitValue(input, m.min + (idx / 9) * (m.max - m.min), item);
+        commitValue(input, m.min + (Number(cell.dataset.vmSeg) / 9) * (m.max - m.min), item);
       });
     });
-
     host.querySelectorAll('[data-vm-drag]').forEach(el => {
       let dragging = false, start = 0, acc = 0;
       el.addEventListener('pointerdown', e => {
-        dragging = true;
-        start = e.clientY;
-        acc = 0;
+        dragging = true; start = e.clientY; acc = 0;
         if (el.setPointerCapture) try { el.setPointerCapture(e.pointerId); } catch {}
       });
       window.addEventListener('pointermove', e => {
         if (!dragging) return;
-        acc += (start - e.clientY);
-        start = e.clientY;
+        acc += (start - e.clientY); start = e.clientY;
         while (Math.abs(acc) >= 8) {
           const m = getMeta(input);
           commitValue(input, m.val + (acc > 0 ? m.step : -m.step), item);
@@ -264,7 +257,6 @@
         commitValue(input, m.val + (e.deltaY < 0 ? m.step : -m.step), item);
       }, { passive: false });
     });
-
     host.querySelectorAll('[data-vm-bar]').forEach(bar => {
       const setFromX = clientX => {
         const r = bar.getBoundingClientRect();
@@ -274,8 +266,7 @@
       };
       let down = false;
       bar.addEventListener('pointerdown', e => {
-        down = true;
-        setFromX(e.clientX);
+        down = true; setFromX(e.clientX);
         if (bar.setPointerCapture) try { bar.setPointerCapture(e.pointerId); } catch {}
       });
       window.addEventListener('pointermove', e => { if (down) setFromX(e.clientX); });
@@ -382,6 +373,20 @@
     buildMarkup(item);
   }
 
+  function setVisualStyle(styleId, emit = true) {
+    if (!VALID_STYLES.has(styleId)) return;
+    currentVisual = styleId;
+    if (!DARK_STYLES.has(styleId)) lastLightVisual = styleId;
+    document.documentElement.dataset.vmStyle = styleId;
+    document.documentElement.classList.toggle('light', DARK_STYLES.has(styleId));
+    try { localStorage.setItem(LS_STYLE, styleId); } catch {}
+    const sel = document.getElementById('vm-style-select');
+    if (sel && sel.value !== styleId) sel.value = styleId;
+    syncThemeButton();
+    registries.forEach(updateWidget);
+    if (emit) window.dispatchEvent(new Event('themechange'));
+  }
+
   function setControlStyle(style) {
     if (!VALID_CTRLS.has(style)) return;
     currentStyle = style;
@@ -395,40 +400,43 @@
     const btn = document.getElementById('btn-theme');
     if (!btn) return;
     const night = isNight();
-    btn.textContent = night ? '☀ Lino' : '☾ Noche';
-    btn.title = night ? 'Cambiar a modo Día (Lino & Jade)' : 'Cambiar a modo Noche (Noche Cálida & Menta)';
-    try { localStorage.setItem(LS_THEME, night ? 'night' : 'linen'); } catch {}
+    btn.textContent = night ? '☀ Día' : '☾ Noche';
+    btn.title = night ? 'Cambiar a modo Día' : 'Cambiar a modo Noche Cálida';
   }
 
-  function injectHeaderSwitcher() {
+  function injectHeaderSwitchers() {
     const btnTheme = document.getElementById('btn-theme');
     if (!btnTheme || document.getElementById('vm-ctrl-select')) return;
 
-    try {
-      const savedTheme = localStorage.getItem(LS_THEME);
-      if (savedTheme === 'night') document.documentElement.classList.add('light');
-      else document.documentElement.classList.remove('light');
-    } catch {}
+    // 1. Visual Style 5-Theme Selector (🎨)
+    const styleWrap = document.createElement('label');
+    styleWrap.className = 'vm-ctrl-picker';
+    styleWrap.title = 'Elegir estilo visual (5 estilos del Estudio Total)';
+    styleWrap.innerHTML = `<span>🎨</span><select id="vm-style-select" aria-label="Estilo visual">${STYLE_LIST.map(([id, lbl]) => `<option value="${id}"${id === currentVisual ? ' selected' : ''}>${lbl}</option>`).join('')}</select>`;
+    btnTheme.insertAdjacentElement('beforebegin', styleWrap);
+    styleWrap.querySelector('select').addEventListener('change', e => setVisualStyle(e.target.value, true));
 
-    const wrap = document.createElement('label');
-    wrap.className = 'vm-ctrl-picker';
-    wrap.title = 'Cambiar estilo de controles interactivos';
-    wrap.innerHTML = `<span>🎛</span><select id="vm-ctrl-select" aria-label="Tipo de controles">${CTRL_LIST.map(([id, lbl]) => `<option value="${id}"${id === currentStyle ? ' selected' : ''}>${lbl}</option>`).join('')}</select>`;
-    btnTheme.insertAdjacentElement('beforebegin', wrap);
+    // 2. Control Architecture 6-Type Selector (🎛)
+    const ctrlWrap = document.createElement('label');
+    ctrlWrap.className = 'vm-ctrl-picker';
+    ctrlWrap.title = 'Cambiar estilo de controles interactivos';
+    ctrlWrap.innerHTML = `<span>🎛</span><select id="vm-ctrl-select" aria-label="Tipo de controles">${CTRL_LIST.map(([id, lbl]) => `<option value="${id}"${id === currentStyle ? ' selected' : ''}>${lbl}</option>`).join('')}</select>`;
+    btnTheme.insertAdjacentElement('beforebegin', ctrlWrap);
+    ctrlWrap.querySelector('select').addEventListener('change', e => setControlStyle(e.target.value));
 
-    wrap.querySelector('select').addEventListener('change', e => setControlStyle(e.target.value));
+    // Sync Day/Night button cleanly with the 5 visual styles
     btnTheme.addEventListener('click', () => {
       setTimeout(() => {
-        syncThemeButton();
-        registries.forEach(updateWidget);
-        window.dispatchEvent(new Event('themechange'));
+        const nowNight = document.documentElement.classList.contains('light');
+        setVisualStyle(nowNight ? 'warm_night' : (lastLightVisual || 'linen_jade'), true);
       }, 0);
     });
-    syncThemeButton();
+
+    setVisualStyle(currentVisual, false);
   }
 
   function boot() {
-    injectHeaderSwitcher();
+    injectHeaderSwitchers();
     document.querySelectorAll('input[type="range"]').forEach(enhanceRange);
     window.addEventListener('themechange', () => {
       syncThemeButton();
@@ -437,7 +445,13 @@
     setTimeout(() => window.dispatchEvent(new Event('themechange')), 60);
   }
 
-  window.VM_CONTROLS = { setStyle: setControlStyle, list: CTRL_LIST, refresh: () => registries.forEach(updateWidget) };
+  window.VM_CONTROLS = {
+    setStyle: setControlStyle,
+    setVisualStyle,
+    styles: STYLE_LIST,
+    list: CTRL_LIST,
+    refresh: () => registries.forEach(updateWidget)
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

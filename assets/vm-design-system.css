@@ -1,13 +1,14 @@
 /* =============================================================================
-   VM DESIGN SYSTEM — Francisco's Updated Official Recipe
-   Fondo: Linen (+ Warm Night toggle) | Paleta: Jade & Ochre
-   Textura: Flat / Bold (2.5px) | Títulos: Fraunces | Texto: Barlow
-   Números: IBM Plex Mono | Tinta: Pure / Crisp | Formas: Pill Card (26px/16px)
-   Control default: ⑩ Barra Táctil Directa + Pack [fillbar, braun, keypad, arc, chips, grafito_mix]
+   VM DESIGN SYSTEM — 5 Curated Visual Styles from Estudio Total
+   1. ★ Lino & Jade (Default — Francisco's final recipe: Flat/Bold, Fraunces+Barlow+IBM, Pill-Card 26px)
+   2. Pergamino & Jade (Warm parchment grain, Outfit+Jakarta+IBM, Organic 18px)
+   3. Noche Cálida & Menta (Restful dark warm night for ICU shifts)
+   4. Grafito & Tinta (Cómic SoR4 riveted steel, gold+cyan+coral, bold ink shadow)
+   5. Grafito Boceto (Claro) (Warm sketchbook paper + bold ink comic lines)
    ============================================================================= */
 
-:root {
-  /* ☀ LINO & JADE (DEFAULT — Pure Crisp Ink + Flat Bold 2.5px + Pill Card 26px) */
+:root,
+html[data-vm-style="linen_jade"] {
   --background: #f3ede4 !important;
   --card: #fbf8f3 !important;
   --content: #e9e0d3 !important;
@@ -41,17 +42,49 @@
   --vm-bw: 2.2px;
   --vm-sh: 0 10px 28px rgba(60, 48, 32, 0.08);
   --vm-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px rgba(60, 48, 32, 0.06);
+  --vm-bg-img: none;
+  --vm-bg-sz: auto;
 }
 
-/* Hamilton subtle teal-jade accent nuance on Linen */
-html.skin-hamilton:not(.light) {
-  --primary: #246e68 !important;
-  --chart-1: #246e68 !important;
-  --chart-2: #2e8a72 !important;
+/* 2. PERGAMINO & JADE (Warm Paper Grain + Outfit + Organic 18px) */
+html[data-vm-style="parchment_jade"] {
+  --background: #f6efe0 !important;
+  --card: #fffcf4 !important;
+  --content: #efe5d0 !important;
+  --canvas-bg: #faf4e6 !important;
+  --border: #d6c5a5 !important;
+  --card-border: #d6c5a5 !important;
+  --line-hi: #8c7553;
+  --foreground: #2b2419 !important;
+  --muted-foreground: #6c5e47 !important;
+  --primary: #2c7a5b !important;
+  --primary-foreground: #fffcf4 !important;
+  --accent-2: #3b8ea5;
+  --success: #2c7a5b !important;
+  --warning: #c78b28 !important;
+  --error: #cf5637 !important;
+  --chart-1: #2c7a5b !important;
+  --chart-2: #3b8ea5 !important;
+  --chart-3: #c78b28 !important;
+  --chart-4: #cf5637 !important;
+  --chart-5: #6c4668 !important;
+  --chart-6: #2a7f78 !important;
+  --venous: #3b6e8c !important;
+  --arterial: #cf5637 !important;
+
+  --vm-f-disp: 'Outfit', system-ui, sans-serif;
+  --vm-f-ui: 'Barlow', system-ui, sans-serif;
+  --vm-r-card: 18px;
+  --vm-r-btn: 11px;
+  --vm-bw: 1.5px;
+  --vm-sh: 0 8px 24px rgba(84, 63, 32, 0.08);
+  --vm-bg-img: radial-gradient(rgba(128, 110, 80, 0.09) 1px, transparent 0);
+  --vm-bg-sz: 16px 16px;
 }
 
-/* ☾ NOCHE CÁLIDA & MENTA (Toggled via existing html.light button) */
-html.light {
+/* 3. NOCHE CÁLIDA & MENTA (Night mode) */
+html.light,
+html[data-vm-style="warm_night"] {
   --background: #171612 !important;
   --card: #211f1a !important;
   --content: #2b2821 !important;
@@ -76,16 +109,111 @@ html.light {
   --venous: #5b89b8 !important;
   --arterial: #e05c4d !important;
 
+  --vm-f-disp: 'Fraunces', Georgia, serif;
+  --vm-r-card: 22px;
+  --vm-r-btn: 14px;
+  --vm-bw: 1.8px;
   --vm-sh: 0 10px 28px rgba(0, 0, 0, 0.36);
   --vm-bevel: inset 0 1px 0 rgba(255, 248, 230, 0.07), 0 4px 12px rgba(0, 0, 0, 0.30);
+  --vm-bg-img: radial-gradient(rgba(214, 197, 165, 0.055) 1px, transparent 0);
+  --vm-bg-sz: 18px 18px;
 }
 
-html.light.skin-hamilton {
+/* 4. GRAFITO & TINTA (CÓMIC SoR4 — Riveted Steel + Gold/Cyan/Coral + Hard Ink Shadow) */
+html[data-vm-style="grafito_comic"] {
+  --background: #28303b !important;
+  --card: #43505e !important;
+  --content: #323c48 !important;
+  --canvas-bg: #1a1d2b !important;
+  --border: #0d1014 !important;
+  --card-border: #0d1014 !important;
+  --line-hi: #0d1014;
+  --foreground: #f8fafc !important;
+  --muted-foreground: #c4d0de !important;
+  --primary: #f6c84c !important;
+  --primary-foreground: #0d1014 !important;
+  --accent-2: #54e3e0;
+  --success: #54e3e0 !important;
+  --warning: #f6a43c !important;
+  --error: #ef685a !important;
+  --chart-1: #f6c84c !important;
+  --chart-2: #54e3e0 !important;
+  --chart-3: #f6a43c !important;
+  --chart-4: #ef685a !important;
+  --chart-5: #b89bf2 !important;
+  --chart-6: #54e3e0 !important;
+  --venous: #5f86c4 !important;
+  --arterial: #ef685a !important;
+
+  --vm-f-disp: 'Barlow Condensed', system-ui, sans-serif;
+  --vm-f-ui: 'Barlow', system-ui, sans-serif;
+  --vm-r-card: 10px;
+  --vm-r-btn: 8px;
+  --vm-bw: 2.5px;
+  --vm-sh: 4px 4px 0 #0d1014;
+  --vm-bevel: inset 0 2px 0 rgba(255, 255, 255, 0.14), 3px 3px 0 #0d1014;
+  --vm-bg-img: repeating-linear-gradient(135deg, rgba(13, 16, 20, 0.16) 0 2px, transparent 2px 12px);
+  --vm-bg-sz: auto;
+}
+
+/* 5. GRAFITO BOCETO (CLARO — Sketchbook Paper + Bold Ink Comic Lines) */
+html[data-vm-style="grafito_boceto"] {
+  --background: #ece5d6 !important;
+  --card: #f7f2e7 !important;
+  --content: #e2d8c5 !important;
+  --canvas-bg: #f4eee0 !important;
+  --border: #1c1e22 !important;
+  --card-border: #1c1e22 !important;
+  --line-hi: #1c1e22;
+  --foreground: #111418 !important;
+  --muted-foreground: #4a5058 !important;
+  --primary: #1e526b !important;
+  --primary-foreground: #fffcf4 !important;
+  --accent-2: #2c7a5b;
+  --success: #2c7a5b !important;
+  --warning: #c2801f !important;
+  --error: #c74a34 !important;
+  --chart-1: #1e526b !important;
+  --chart-2: #2c7a5b !important;
+  --chart-3: #c2801f !important;
+  --chart-4: #c74a34 !important;
+  --chart-5: #6c4668 !important;
+  --chart-6: #266b85 !important;
+  --venous: #3b6e8c !important;
+  --arterial: #c74a34 !important;
+
+  --vm-f-disp: 'Barlow Condensed', system-ui, sans-serif;
+  --vm-f-ui: 'Barlow', system-ui, sans-serif;
+  --vm-r-card: 10px;
+  --vm-r-btn: 8px;
+  --vm-bw: 2.4px;
+  --vm-sh: 4px 4px 0 #1c1e22;
+  --vm-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.85), 2px 2px 0 #1c1e22;
+  --vm-bg-img: radial-gradient(rgba(28, 30, 34, 0.08) 1px, transparent 0);
+  --vm-bg-sz: 16px 16px;
+}
+
+/* Hamilton subtle accent nuance on light themes */
+html.skin-hamilton:not(.light):not([data-vm-style="grafito_comic"]) {
+  --primary: #246e68 !important;
+  --chart-1: #246e68 !important;
+  --chart-2: #2e8a72 !important;
+}
+html.light.skin-hamilton:not([data-vm-style="grafito_comic"]) {
   --primary: #3bc4b6 !important;
   --chart-1: #3bc4b6 !important;
 }
 
-/* BASE TYPOGRAPHY (Fraunces + Barlow Crisp + IBM Mono), FLAT SURFACE & PILL-CARD 26px */
+/* Comic-Grafito header highlight */
+html[data-vm-style="grafito_comic"] h1,
+html[data-vm-style="grafito_comic"] header strong {
+  text-transform: uppercase;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-shadow: 2px 2px 0 #0d1014;
+}
+
+/* BASE TYPOGRAPHY, SURFACE & GEOMETRY */
 html {
   font-size: 16px;
   scrollbar-gutter: stable;
@@ -93,7 +221,8 @@ html {
 
 body {
   background-color: var(--background) !important;
-  background-image: none !important;
+  background-image: var(--vm-bg-img) !important;
+  background-size: var(--vm-bg-sz) !important;
   color: var(--foreground) !important;
   font-family: var(--vm-f-ui) !important;
   font-weight: 500;
@@ -111,7 +240,6 @@ h1, h2, h3, h4, header strong, .step-title {
   font-variant-numeric: tabular-nums;
 }
 
-/* Ultra-soft Pill-Card 26px geometry + crisp bold 2.2px borders */
 header, main section, aside, .card, .panel, [class*="rounded-xl"], [class*="rounded-2xl"] {
   border-radius: var(--vm-r-card) !important;
 }
@@ -138,18 +266,18 @@ canvas {
 }
 
 /* =============================================================================
-   HEADER CONTROL SWITCHER PILL
+   HEADER STYLE (5 THEMES) + CONTROL (6 TYPES) SWITCHER PILLS
    ============================================================================= */
 .vm-ctrl-picker {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 10px;
+  padding: 2px 9px;
   border-radius: var(--vm-r-pill);
   border: var(--vm-bw) solid var(--border);
   background: var(--content);
   color: var(--foreground);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 700;
 }
 
@@ -159,7 +287,7 @@ canvas {
   border: none;
   outline: none;
   font-family: var(--vm-f-ui);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 700;
   cursor: pointer;
   padding: 2px 2px;
@@ -212,217 +340,95 @@ input[type="range"].vm-range-hidden {
 .vm-st-btn:hover { border-color: var(--primary); color: var(--primary); }
 .vm-st-btn:active { transform: scale(0.94); }
 
-/* ★ 1. BARRA TÁCTIL DIRECTA (DEFAULT — WIDE, CRISP, CLICK OR DRAG ANYWHERE!) */
-.vm-fillbar-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
+/* 1. BARRA TÁCTIL DIRECTA (DEFAULT) */
+.vm-fillbar-row { display: flex; align-items: center; gap: 5px; }
 .vm-fillbar {
-  position: relative;
-  flex: 1;
-  height: 30px;
-  border-radius: 14px;
-  border: var(--vm-bw) solid var(--border);
-  background: var(--card);
-  cursor: ew-resize;
-  touch-action: none;
-  overflow: hidden;
+  position: relative; flex: 1; height: 30px; border-radius: 14px;
+  border: var(--vm-bw) solid var(--border); background: var(--card);
+  cursor: ew-resize; touch-action: none; overflow: hidden;
 }
 .vm-fillbar:hover { border-color: var(--primary); }
 .vm-fillbar-in {
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  background: var(--primary);
-  opacity: 0.28;
-  border-right: 3px solid var(--primary);
-  pointer-events: none;
-  transition: width 0.05s ease;
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: var(--primary); opacity: 0.28; border-right: 3px solid var(--primary);
+  pointer-events: none; transition: width 0.05s ease;
 }
 .vm-fillbar-txt {
-  position: relative;
-  z-index: 2;
-  height: 100%;
-  padding: 0 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--vm-f-mono);
-  font-size: 0.71rem;
-  font-weight: 700;
-  color: var(--foreground);
-  pointer-events: none;
+  position: relative; z-index: 2; height: 100%; padding: 0 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--vm-f-mono); font-size: 0.71rem; font-weight: 700;
+  color: var(--foreground); pointer-events: none;
 }
-.vm-fillbar-txt .vm-fb-center {
-  color: var(--primary);
-  font-size: 0.78rem;
-}
+.vm-fillbar-txt .vm-fb-center { color: var(--primary); font-size: 0.78rem; }
 
 /* 2. DIAL BRAUN */
 .vm-braun {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 16px;
-  background: var(--content);
-  border: var(--vm-bw) solid var(--border);
+  display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+  border-radius: 16px; background: var(--content); border: var(--vm-bw) solid var(--border);
 }
-.vm-braun-svg {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  flex-shrink: 0;
-  cursor: ns-resize;
-  touch-action: none;
-}
+.vm-braun-svg { position: relative; width: 54px; height: 54px; flex-shrink: 0; cursor: ns-resize; touch-action: none; }
 .vm-braun-svg svg { width: 100%; height: 100%; display: block; }
 .vm-braun-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--vm-f-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--primary);
-  pointer-events: none;
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--vm-f-mono); font-size: 0.72rem; font-weight: 700; color: var(--primary); pointer-events: none;
 }
-.vm-braun-side {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-}
-.vm-braun-hint {
-  font-family: var(--vm-f-mono);
-  font-size: 0.64rem;
-  color: var(--muted-foreground);
-  white-space: nowrap;
-}
+.vm-braun-side { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.vm-braun-hint { font-family: var(--vm-f-mono); font-size: 0.64rem; color: var(--muted-foreground); white-space: nowrap; }
 .vm-step-pair { display: inline-flex; gap: 4px; align-items: center; }
 
 /* 3. BOTONERA RÁPIDA */
 .vm-keypad { display: flex; flex-direction: column; gap: 4px; }
 .vm-keypad-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .vm-keypad-val {
-  flex: 1;
-  text-align: center;
-  font-family: var(--vm-f-mono);
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--primary);
-  background: var(--card);
-  border: var(--vm-bw) solid var(--border);
-  border-radius: 12px;
-  padding: 2px 6px;
+  flex: 1; text-align: center; font-family: var(--vm-f-mono); font-size: 0.84rem; font-weight: 700;
+  color: var(--primary); background: var(--card); border: var(--vm-bw) solid var(--border);
+  border-radius: 12px; padding: 2px 6px;
 }
 .vm-q-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .vm-q-btn {
-  font-family: var(--vm-f-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 4px 0;
-  border-radius: 10px !important;
-  border: 1.5px solid var(--border);
-  background: var(--card);
-  color: var(--foreground);
-  cursor: pointer;
-  text-align: center;
+  font-family: var(--vm-f-mono); font-size: 0.68rem; font-weight: 700; padding: 4px 0;
+  border-radius: 10px !important; border: 1.5px solid var(--border); background: var(--card);
+  color: var(--foreground); cursor: pointer; text-align: center;
 }
-.vm-q-btn[data-active="true"] {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  border-color: var(--primary);
-}
+.vm-q-btn[data-active="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
 
 /* 4. ARCO 180° COCKPIT */
 .vm-arc {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 16px;
-  background: var(--content);
-  border: var(--vm-bw) solid var(--border);
+  display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+  border-radius: 16px; background: var(--content); border: var(--vm-bw) solid var(--border);
 }
-.vm-arc-svg {
-  position: relative;
-  width: 78px;
-  height: 46px;
-  flex-shrink: 0;
-  cursor: ns-resize;
-  touch-action: none;
-}
+.vm-arc-svg { position: relative; width: 78px; height: 46px; flex-shrink: 0; cursor: ns-resize; touch-action: none; }
 .vm-arc-svg svg { width: 100%; height: 100%; display: block; }
 .vm-arc-val {
-  position: absolute;
-  left: 0; right: 0; bottom: 1px;
-  text-align: center;
-  font-family: var(--vm-f-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--primary);
-  pointer-events: none;
+  position: absolute; left: 0; right: 0; bottom: 1px; text-align: center;
+  font-family: var(--vm-f-mono); font-size: 0.74rem; font-weight: 700; color: var(--primary); pointer-events: none;
 }
 
 /* 5. PÍLDORAS 1-TOQUE */
 .vm-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 
-/* 6. MIX GRAFITO (COMIC-INK METALLIC RAIL + HEAT CELLS!) */
-.vm-gmix {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+/* 6. MIX GRAFITO (COMIC-INK METALLIC RAIL + HEAT CELLS) */
+.vm-gmix { display: flex; flex-direction: column; gap: 4px; }
 .vm-gmix-rail {
-  position: relative;
-  height: 24px;
-  border-radius: 999px;
+  position: relative; height: 24px; border-radius: 999px;
   background: linear-gradient(180deg, #1d242e, #313c4a);
-  border: 2.2px solid #0d1014;
-  box-shadow: 2px 2px 0 #0d1014;
-  cursor: ew-resize;
-  touch-action: none;
+  border: 2.2px solid #0d1014; box-shadow: 2px 2px 0 #0d1014; cursor: ew-resize; touch-action: none;
 }
 .vm-gmix-ticks {
-  position: absolute;
-  inset: 0 10px;
-  pointer-events: none;
+  position: absolute; inset: 0 10px; pointer-events: none;
   background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 2px, transparent 2px 11px);
 }
 .vm-gmix-thumb {
-  position: absolute;
-  top: -4px;
-  width: 18px;
-  height: 28px;
-  transform: translateX(-50%);
-  border-radius: 4px;
-  border: 2px solid #0d1014;
+  position: absolute; top: -4px; width: 18px; height: 28px; transform: translateX(-50%);
+  border-radius: 4px; border: 2px solid #0d1014;
   background: linear-gradient(90deg, #9aa6b4 0 30%, #ef685a 30% 70%, #9aa6b4 70% 100%);
-  box-shadow: 2px 2px 0 #0d1014;
-  pointer-events: none;
+  box-shadow: 2px 2px 0 #0d1014; pointer-events: none;
 }
 .vm-gmix-cells {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 2px;
-  padding: 3px;
-  background: #181e27;
-  border: 2px solid #0d1014;
-  border-radius: 8px;
-  box-shadow: 2px 2px 0 #0d1014;
+  display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; padding: 3px;
+  background: #181e27; border: 2px solid #0d1014; border-radius: 8px; box-shadow: 2px 2px 0 #0d1014;
 }
-.vm-gmix-c {
-  height: 15px;
-  border-radius: 2px;
-  border: 1px solid #0d1014;
-  background: #2c3542;
-  cursor: pointer;
-}
+.vm-gmix-c { height: 15px; border-radius: 2px; border: 1px solid #0d1014; background: #2c3542; cursor: pointer; }
 .vm-gmix-c.lit-lo { background: #2c7a5b; }
 .vm-gmix-c.lit-md { background: #f6c84c; }
 .vm-gmix-c.lit-hi { background: #ef685a; }
