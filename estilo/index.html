@@ -1,147 +1,190 @@
 <!DOCTYPE html>
-<html lang="es" data-bg="parchment" data-pal="jade_ochre" data-ink="warm" data-font="fraunces" data-mono="ibm" data-shape="organic" data-ctrl="braun" data-lung="mesh">
+<html lang="es" data-bg="parchment" data-pal="jade_ochre" data-ink="warm" data-font="fraunces" data-mono="ibm" data-shape="organic" data-tex="grain" data-border="normal" data-density="balanced" data-scale="normal" data-wave="area" data-ctrl="braun" data-lung="mesh">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laboratorio de Estilo &amp; Controles — Simuladores VM</title>
+  <title>Estudio de Personalización Total — Simuladores VM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Bricolage+Grotesque:wght@600;800&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Fredericka+the+Great&family=IBM+Plex+Mono:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;600;700&family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Rajdhani:wght@600;700&family=Share+Tech+Mono&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Bricolage+Grotesque:wght@600;800&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;600;700&family=DM+Serif+Display&family=Fira+Code:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Rajdhani:wght@600;700&family=Share+Tech+Mono&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     /* =========================================================================
-       1. 10 CURATED BACKGROUNDS (WARM LIGHTS + RESTFUL DARKS — NEVER OVERWHELMING)
+       1. 14 CURATED BACKGROUNDS (7 LIGHT WARM/CLEAN + 7 RESTFUL DARKS)
        ========================================================================= */
-    html[data-bg="parchment"] { /* ★ Francisco's favorite Ghibli Parchment */
+    html[data-bg="parchment"] {
       --bg: #f6efe0; --surface: #fffcf4; --surface-2: #efe5d0; --canvas-bg: #faf4e6;
-      --line: #d6c5a5; --line-hi: #8c7553; --grid: rgba(108,94,71,0.09);
-      --tex: radial-gradient(rgba(140,117,83,0.06) 1px, transparent 0); --tex-sz: 18px 18px;
+      --line: #d6c5a5; --line-hi: #8c7553; --grid: rgba(108,94,71,0.09); --is-light: 1;
       --bevel: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 6px rgba(84,63,32,0.07);
+    }
+    html[data-bg="rice_paper"] {
+      --bg: #faf8f2; --surface: #ffffff; --surface-2: #f1ede2; --canvas-bg: #fdfcf8;
+      --line: #dcd4c3; --line-hi: #8a806c; --grid: rgba(96,86,68,0.075); --is-light: 1;
+      --bevel: inset 0 1px 0 rgba(255,255,255,0.95), 0 2px 6px rgba(70,60,42,0.05);
     }
     html[data-bg="linen"] {
       --bg: #f3ede4; --surface: #fbf8f3; --surface-2: #e9e0d3; --canvas-bg: #f7f3eb;
-      --line: #d2c6b4; --line-hi: #877a68; --grid: rgba(90,78,62,0.08);
-      --tex: none; --tex-sz: auto;
+      --line: #d2c6b4; --line-hi: #877a68; --grid: rgba(90,78,62,0.08); --is-light: 1;
       --bevel: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(60,48,32,0.06);
     }
     html[data-bg="sage_mist"] {
       --bg: #edf2ec; --surface: #f8fbf8; --surface-2: #e0eae0; --canvas-bg: #f3f7f2;
-      --line: #c4d5c4; --line-hi: #6d8a70; --grid: rgba(44,92,68,0.07);
-      --tex: radial-gradient(rgba(44,122,91,0.045) 1px, transparent 0); --tex-sz: 18px 18px;
+      --line: #c4d5c4; --line-hi: #6d8a70; --grid: rgba(44,92,68,0.07); --is-light: 1;
       --bevel: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 6px rgba(34,68,50,0.06);
     }
     html[data-bg="sand_clay"] {
       --bg: #f2e8dc; --surface: #fcf7f1; --surface-2: #e8d9c8; --canvas-bg: #f7efe5;
-      --line: #d3bea7; --line-hi: #8d6f52; --grid: rgba(110,78,48,0.08);
-      --tex: none; --tex-sz: auto;
+      --line: #d3bea7; --line-hi: #8d6f52; --grid: rgba(110,78,48,0.08); --is-light: 1;
       --bevel: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(96,62,36,0.07);
+    }
+    html[data-bg="cream_blush"] {
+      --bg: #f6eff0; --surface: #fdfafb; --surface-2: #ece0e3; --canvas-bg: #f9f3f5;
+      --line: #d8c6cc; --line-hi: #8e727c; --grid: rgba(108,70,88,0.07); --is-light: 1;
+      --bevel: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 6px rgba(84,48,64,0.06);
     }
     html[data-bg="porcelain"] {
       --bg: #f4f7fa; --surface: #ffffff; --surface-2: #ebf1f6; --canvas-bg: #fafcfe;
-      --line: #d6e0ea; --line-hi: #8ea3b8; --grid: rgba(16,24,40,0.06);
-      --tex: none; --tex-sz: auto;
+      --line: #d6e0ea; --line-hi: #8ea3b8; --grid: rgba(16,24,40,0.06); --is-light: 1;
       --bevel: 0 2px 8px rgba(16,24,40,0.05);
     }
-    html[data-bg="warm_night"] { /* Warm nocturnal counterpart to Parchment & Jade! */
+    html[data-bg="warm_night"] {
       --bg: #171612; --surface: #211f1a; --surface-2: #2b2821; --canvas-bg: #13120f;
-      --line: #3d382d; --line-hi: #665d4b; --grid: rgba(239,229,208,0.06);
-      --tex: radial-gradient(rgba(214,197,165,0.04) 1px, transparent 0); --tex-sz: 20px 20px;
+      --line: #3d382d; --line-hi: #665d4b; --grid: rgba(239,229,208,0.06); --is-light: 0;
       --bevel: inset 0 1px 0 rgba(255,248,230,0.07), 0 6px 18px rgba(0,0,0,0.32);
     }
     html[data-bg="forest_dark"] {
       --bg: #101714; --surface: #16211d; --surface-2: #1e2d27; --canvas-bg: #0c120f;
-      --line: #2d4239; --line-hi: #4b6e60; --grid: rgba(168,220,196,0.06);
-      --tex: none; --tex-sz: auto;
+      --line: #2d4239; --line-hi: #4b6e60; --grid: rgba(168,220,196,0.06); --is-light: 0;
       --bevel: inset 0 1px 0 rgba(255,255,255,0.06), 0 6px 18px rgba(0,0,0,0.34);
+    }
+    html[data-bg="espresso"] {
+      --bg: #181310; --surface: #231b17; --surface-2: #2f2520; --canvas-bg: #130f0d;
+      --line: #44362e; --line-hi: #6e584b; --grid: rgba(235,215,195,0.06); --is-light: 0;
+      --bevel: inset 0 1px 0 rgba(255,238,220,0.07), 0 6px 18px rgba(0,0,0,0.36);
     }
     html[data-bg="carbon"] {
       --bg: #131312; --surface: #1b1a18; --surface-2: #252420; --canvas-bg: #10100e;
-      --line: #34322c; --line-hi: #545046; --grid: rgba(255,255,255,0.05);
-      --tex: none; --tex-sz: auto;
+      --line: #34322c; --line-hi: #545046; --grid: rgba(255,255,255,0.05); --is-light: 0;
       --bevel: inset 0 1px 0 rgba(255,255,255,0.06), 0 6px 18px rgba(0,0,0,0.35);
-    }
-    html[data-bg="titanium"] {
-      --bg: #101318; --surface: #171c23; --surface-2: #202731; --canvas-bg: #0b0e12;
-      --line: #303946; --line-hi: #4c596b; --grid: rgba(255,255,255,0.055);
-      --tex: repeating-linear-gradient(128deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px, transparent 1px, transparent 5px); --tex-sz: auto;
-      --bevel: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.4);
     }
     html[data-bg="slate_teal"] {
       --bg: #10171a; --surface: #172226; --surface-2: #202f34; --canvas-bg: #0c1215;
-      --line: #30444a; --line-hi: #4b6870; --grid: rgba(216,179,106,0.06);
-      --tex: radial-gradient(rgba(216,179,106,0.045) 1px, transparent 0); --tex-sz: 20px 20px;
+      --line: #30444a; --line-hi: #4b6870; --grid: rgba(216,179,106,0.06); --is-light: 0;
       --bevel: inset 0 1px 0 rgba(216,179,106,0.12), 0 6px 18px rgba(0,0,0,0.35);
+    }
+    html[data-bg="indigo_soft"] {
+      --bg: #12141e; --surface: #191d2b; --surface-2: #22283a; --canvas-bg: #0e1018;
+      --line: #333b54; --line-hi: #525f84; --grid: rgba(226,210,180,0.055); --is-light: 0;
+      --bevel: inset 0 1px 0 rgba(255,255,255,0.07), 0 6px 18px rgba(0,0,0,0.38);
+    }
+    html[data-bg="titanium"] {
+      --bg: #101318; --surface: #171c23; --surface-2: #202731; --canvas-bg: #0b0e12;
+      --line: #303946; --line-hi: #4c596b; --grid: rgba(255,255,255,0.055); --is-light: 0;
+      --bevel: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.4);
     }
 
     /* =========================================================================
-       2. 12 BALANCED NON-OVERWHELMING COLOR PALETTES
+       2. 16 BALANCED COLOR PALETTES
        ========================================================================= */
     html[data-pal="jade_ochre"]    { --accent: #2c7a5b; --accent-2: #3b8ea5; --accent-ink: #fffcf4; --ok: #2c7a5b; --warn: #c78b28; --err: #cf5637; }
+    html[data-pal="cypress_bronze"]{ --accent: #225c49; --accent-2: #9c7240; --accent-ink: #ffffff; --ok: #276e56; --warn: #b87e28; --err: #bf4b36; }
     html[data-pal="olive_terra"]   { --accent: #556b46; --accent-2: #2f7d6e; --accent-ink: #fffcf4; --ok: #3f7d58; --warn: #c4842c; --err: #c45338; }
     html[data-pal="petrol_amber"]  { --accent: #1e526b; --accent-2: #2b7a62; --accent-ink: #fffcf4; --ok: #2b7a62; --warn: #c2801f; --err: #c74a34; }
     html[data-pal="matcha_ink"]    { --accent: #4c855e; --accent-2: #5b7c8a; --accent-ink: #fffcf4; --ok: #3e7a56; --warn: #b88228; --err: #c44e44; }
     html[data-pal="clay_sage"]     { --accent: #b85639; --accent-2: #2e7860; --accent-ink: #fffcf4; --ok: #2e7860; --warn: #c78b28; --err: #c73e34; }
-    html[data-pal="cobalt_emer"]   { --accent: #1b56c6; --accent-2: #148060; --accent-ink: #ffffff; --ok: #148060; --warn: #c47c14; --err: #d13b3b; }
+    html[data-pal="ocean_copper"]  { --accent: #266b85; --accent-2: #b86c3a; --accent-ink: #ffffff; --ok: #2b8066; --warn: #c28024; --err: #c74b3c; }
     html[data-pal="plum_teal"]     { --accent: #6c4668; --accent-2: #2a7f78; --accent-ink: #fffcf4; --ok: #2a7f78; --warn: #c48528; --err: #c9464c; }
-    html[data-pal="ocean_sand"]    { --accent: #266b85; --accent-2: #388e73; --accent-ink: #ffffff; --ok: #2e8268; --warn: #c2862b; --err: #cc4f40; }
+    html[data-pal="cobalt_emer"]   { --accent: #1b56c6; --accent-2: #148060; --accent-ink: #ffffff; --ok: #148060; --warn: #c47c14; --err: #d13b3b; }
+    html[data-pal="nordic_pine"]   { --accent: #2c5e63; --accent-2: #6b8773; --accent-ink: #ffffff; --ok: #2e7d63; --warn: #be862a; --err: #c44e44; }
     html[data-pal="mint_gold"]     { --accent: #48b88c; --accent-2: #d9a44b; --accent-ink: #0f1713; --ok: #48b88c; --warn: #d9a44b; --err: #e05c4d; }
     html[data-pal="gold_sage"]     { --accent: #d99b43; --accent-2: #48b082; --accent-ink: #12100c; --ok: #48b082; --warn: #d99b43; --err: #de584d; }
-    html[data-pal="teal_gold"]     { --accent: #3bc4b6; --accent-2: #cfa85c; --accent-ink: #0b1516; --ok: #3bc4b6; --warn: #cfa85c; --err: #e05363; }
+    html[data-pal="sage_sand"]     { --accent: #6eb896; --accent-2: #d2b482; --accent-ink: #0d1613; --ok: #6eb896; --warn: #d9a852; --err: #de6358; }
+    html[data-pal="sand_sky"]      { --accent: #d8b578; --accent-2: #6ba5c8; --accent-ink: #12141e; --ok: #5bc295; --warn: #dfb052; --err: #e06060; }
+    html[data-pal="coral_mint"]    { --accent: #de755b; --accent-2: #4ec499; --accent-ink: #14100f; --ok: #4ec499; --warn: #e0a648; --err: #e85858; }
     html[data-pal="orange_cyan"]   { --accent: #e86a33; --accent-2: #38bbd8; --accent-ink: #0d1014; --ok: #38c286; --warn: #e89b33; --err: #e04848; }
 
     /* =========================================================================
-       3. TEXT INK COLORS (AUTO-ADAPTED FOR LIGHT & DARK BACKGROUNDS)
+       3. TEXT INK COLORS (AUTO-ADAPTED TO LIGHT & DARK BACKGROUNDS)
        ========================================================================= */
     html[data-ink="warm"]   { --ink: #efe9dc; --muted: #a69d8b; }
     html[data-ink="pure"]   { --ink: #ffffff; --muted: #a6b2c2; }
     html[data-ink="chrome"] { --ink: #dde7f2; --muted: #8b9bae; }
 
     html[data-bg="parchment"][data-ink="warm"],
+    html[data-bg="rice_paper"][data-ink="warm"],
     html[data-bg="linen"][data-ink="warm"],
     html[data-bg="sage_mist"][data-ink="warm"],
     html[data-bg="sand_clay"][data-ink="warm"],
+    html[data-bg="cream_blush"][data-ink="warm"],
     html[data-bg="porcelain"][data-ink="warm"]   { --ink: #2b2419; --muted: #6c5e47; }
 
     html[data-bg="parchment"][data-ink="pure"],
+    html[data-bg="rice_paper"][data-ink="pure"],
     html[data-bg="linen"][data-ink="pure"],
     html[data-bg="sage_mist"][data-ink="pure"],
     html[data-bg="sand_clay"][data-ink="pure"],
+    html[data-bg="cream_blush"][data-ink="pure"],
     html[data-bg="porcelain"][data-ink="pure"]   { --ink: #111418; --muted: #4b5563; }
 
     html[data-bg="parchment"][data-ink="chrome"],
+    html[data-bg="rice_paper"][data-ink="chrome"],
     html[data-bg="linen"][data-ink="chrome"],
     html[data-bg="sage_mist"][data-ink="chrome"],
     html[data-bg="sand_clay"][data-ink="chrome"],
+    html[data-bg="cream_blush"][data-ink="chrome"],
     html[data-bg="porcelain"][data-ink="chrome"] { --ink: #1e2a38; --muted: #526375; }
 
     /* =========================================================================
-       4. TYPOGRAPHY & MONO
+       4. 14 DISPLAY FONTS + 4 MONO FONTS
        ========================================================================= */
     html[data-font="fraunces"]   { --f-disp: 'Fraunces', Georgia, serif;        --f-ui: 'Plus Jakarta Sans', sans-serif; }
+    html[data-font="dmserif"]    { --f-disp: 'DM Serif Display', Georgia, serif;--f-ui: 'DM Sans', sans-serif; }
+    html[data-font="newsreader"] { --f-disp: 'Newsreader', Georgia, serif;      --f-ui: 'Plus Jakarta Sans', sans-serif; }
+    html[data-font="cormorant"]  { --f-disp: 'Cormorant Garamond', serif;       --f-ui: 'DM Sans', sans-serif; }
+    html[data-font="zilla"]      { --f-disp: 'Zilla Slab', Georgia, serif;      --f-ui: 'Plus Jakarta Sans', sans-serif; }
+    html[data-font="cinzel"]     { --f-disp: 'Cinzel', Georgia, serif;          --f-ui: 'Plus Jakarta Sans', sans-serif; }
     html[data-font="outfit"]     { --f-disp: 'Outfit', sans-serif;              --f-ui: 'Outfit', sans-serif; }
     html[data-font="manrope"]    { --f-disp: 'Manrope', sans-serif;             --f-ui: 'Manrope', sans-serif; }
+    html[data-font="jakarta"]    { --f-disp: 'Plus Jakarta Sans', sans-serif;   --f-ui: 'Plus Jakarta Sans', sans-serif; }
     html[data-font="space"]      { --f-disp: 'Space Grotesk', sans-serif;       --f-ui: 'Space Grotesk', sans-serif; }
     html[data-font="sora"]       { --f-disp: 'Sora', sans-serif;                --f-ui: 'DM Sans', sans-serif; }
     html[data-font="bricolage"]  { --f-disp: 'Bricolage Grotesque', sans-serif; --f-ui: 'Plus Jakarta Sans', sans-serif; }
-    html[data-font="cormorant"]  { --f-disp: 'Cormorant Garamond', serif;       --f-ui: 'DM Sans', sans-serif; }
-    html[data-font="cinzel"]     { --f-disp: 'Cinzel', Georgia, serif;          --f-ui: 'Plus Jakarta Sans', sans-serif; }
-    html[data-font="zilla"]      { --f-disp: 'Zilla Slab', Georgia, serif;      --f-ui: 'Plus Jakarta Sans', sans-serif; }
     html[data-font="rajdhani"]   { --f-disp: 'Rajdhani', sans-serif;            --f-ui: 'Barlow', sans-serif; }
-    html[data-font="chakra"]     { --f-disp: 'Chakra Petch', sans-serif;        --f-ui: 'DM Sans', sans-serif; }
     html[data-font="syne"]       { --f-disp: 'Syne', sans-serif;                --f-ui: 'Space Grotesk', sans-serif; }
 
     html[data-mono="ibm"]       { --f-mono: 'IBM Plex Mono', monospace; }
     html[data-mono="jetbrains"] { --f-mono: 'JetBrains Mono', monospace; }
+    html[data-mono="fira"]      { --f-mono: 'Fira Code', monospace; }
     html[data-mono="tech"]      { --f-mono: 'Share Tech Mono', monospace; }
-    html[data-mono="spacemono"] { --f-mono: 'Space Mono', monospace; }
 
     /* =========================================================================
-       5. GEOMETRIC SHAPES
+       5. 6 GEOMETRIC SHAPES + 6 SURFACE TEXTURES + BORDERS + DENSITY + SCALE
        ========================================================================= */
-    html[data-shape="organic"] { --r-box: 18px; --r-btn: 11px; --r-pill: 999px; --clip: none; --bw: 1.5px; --sh: 0 8px 24px rgba(84,63,32,0.08); }
-    html[data-shape="soft"]    { --r-box: 12px; --r-btn: 8px;  --r-pill: 999px; --clip: none; --bw: 1px;   --sh: 0 6px 18px rgba(0,0,0,0.08); }
-    html[data-shape="sharp"]   { --r-box: 4px;  --r-btn: 3px;  --r-pill: 4px;   --clip: none; --bw: 1px;   --sh: 0 2px 10px rgba(0,0,0,0.08); }
-    html[data-shape="bevel"]   { --r-box: 0px;  --r-btn: 0px;  --r-pill: 2px;   --clip: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); --bw: 1.5px; --sh: 0 8px 20px rgba(0,0,0,0.22); }
-    html[data-shape="comic"]   { --r-box: 6px;  --r-btn: 5px;  --r-pill: 999px; --clip: none; --bw: 2px;   --sh: 4px 4px 0 var(--ink); }
+    html[data-shape="organic"]   { --r-box: 18px; --r-btn: 11px; --r-pill: 999px; --clip: none; --sh: 0 8px 24px rgba(84,63,32,0.08); }
+    html[data-shape="pill_card"] { --r-box: 26px; --r-btn: 16px; --r-pill: 999px; --clip: none; --sh: 0 10px 28px rgba(0,0,0,0.08); }
+    html[data-shape="soft"]      { --r-box: 12px; --r-btn: 8px;  --r-pill: 999px; --clip: none; --sh: 0 6px 18px rgba(0,0,0,0.08); }
+    html[data-shape="sharp"]     { --r-box: 4px;  --r-btn: 3px;  --r-pill: 4px;   --clip: none; --sh: 0 2px 10px rgba(0,0,0,0.08); }
+    html[data-shape="bevel"]     { --r-box: 0px;  --r-btn: 0px;  --r-pill: 2px;   --clip: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); --sh: 0 8px 20px rgba(0,0,0,0.22); }
+    html[data-shape="comic"]     { --r-box: 6px;  --r-btn: 5px;  --r-pill: 999px; --clip: none; --sh: 4px 4px 0 var(--ink); }
+
+    html[data-border="none"]   { --bw: 0px; }
+    html[data-border="normal"] { --bw: 1.5px; }
+    html[data-border="bold"]   { --bw: 2.2px; }
+
+    html[data-tex="flat"]      { --tex: none; --tex-sz: auto; --card-fx: none; }
+    html[data-tex="grain"]     { --tex: radial-gradient(rgba(128,110,80,0.08) 1px, transparent 0); --tex-sz: 16px 16px; --card-fx: none; }
+    html[data-tex="grid"]      { --tex: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); --tex-sz: 24px 24px; --card-fx: none; }
+    html[data-tex="tactile"]   { --tex: none; --tex-sz: auto; --card-fx: inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -2px 0 rgba(0,0,0,0.08), 0 6px 14px rgba(0,0,0,0.09); }
+    html[data-tex="glass"]     { --tex: radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 46%), radial-gradient(circle at 84% 88%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 44%); --tex-sz: auto; --card-fx: inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 26px rgba(0,0,0,0.1); }
+    html[data-tex="editorial"] { --tex: repeating-linear-gradient(0deg, transparent, transparent 27px, var(--grid) 28px); --tex-sz: auto; --card-fx: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--line); }
+
+    html[data-density="compact"]  { --pad-col: 11px; --gap-col: 8px;  --pad-card: 7px 9px; }
+    html[data-density="balanced"] { --pad-col: 16px; --gap-col: 12px; --pad-card: 10px 12px; }
+    html[data-density="airy"]     { --pad-col: 22px; --gap-col: 16px; --pad-card: 13px 15px; }
+
+    /* Layout-stable font scaling (never shifts html root rem!) */
+    html[data-scale="normal"] { --fs: 1; }
+    html[data-scale="large"]  { --fs: 1.12; }
+    html[data-scale="aula"]   { --fs: 1.22; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { font-size: 16px; scrollbar-gutter: stable; }
@@ -154,76 +197,109 @@
       line-height: 1.45;
       min-height: 100vh;
       overflow-x: hidden;
-      transition: background-color 0.22s ease, color 0.22s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .wrap { max-width: 1400px; margin: 0 auto; padding: 18px 20px 44px; display: flex; flex-direction: column; gap: 15px; }
+    .wrap { max-width: 1420px; margin: 0 auto; padding: 16px 18px 42px; display: flex; flex-direction: column; gap: 13px; }
 
     /* HEADER */
     .topbar {
       display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;
-      padding-bottom: 13px; border-bottom: var(--bw) solid var(--line-hi);
+      padding-bottom: 12px; border-bottom: max(1px, var(--bw)) solid var(--line-hi);
     }
     .kicker { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
-    h1 { font-family: var(--f-disp); font-size: clamp(1.45rem, 2.5vw, 2.08rem); line-height: 1.1; margin-top: 3px; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; max-width: 68ch; }
-    .hdr-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    h1 { font-family: var(--f-disp); font-size: clamp(1.38rem, 2.3vw, 1.98rem); line-height: 1.1; margin-top: 3px; }
+    .sub { color: var(--muted); font-size: 0.84rem; margin-top: 4px; max-width: 70ch; }
+    .hdr-acts { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .btn-primary {
-      font-family: var(--f-ui); font-size: 0.8rem; font-weight: 700; cursor: pointer;
-      padding: 8px 14px; border-radius: var(--r-btn); clip-path: var(--clip);
-      border: var(--bw) solid var(--accent); background: var(--accent); color: var(--accent-ink);
+      font-family: var(--f-ui); font-size: 0.79rem; font-weight: 700; cursor: pointer;
+      padding: 8px 13px; border-radius: var(--r-btn); clip-path: var(--clip);
+      border: max(1px, var(--bw)) solid var(--accent); background: var(--accent); color: var(--accent-ink);
       box-shadow: var(--bevel); transition: opacity 0.14s;
     }
     .btn-primary:hover { opacity: 0.92; }
     .btn-ghost {
-      font-family: var(--f-ui); font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      padding: 8px 12px; border-radius: var(--r-btn);
+      font-family: var(--f-ui); font-size: 0.77rem; font-weight: 700; cursor: pointer;
+      padding: 7px 11px; border-radius: var(--r-btn);
       border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      transition: border-color 0.12s;
     }
     .btn-ghost:hover { border-color: var(--accent); }
 
-    /* 8 CURATED HARMONIOUS QUICK-RECIPES STRIP */
-    .recipes-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    /* =========================================================================
+       CLEAN 4-TAB STUDIO WORKBENCH (RICH OPTIONS, ZERO OVERWHELM!)
+       ========================================================================= */
+    .studio-shell {
+      background: var(--surface); border: max(1px, var(--bw)) solid var(--line);
+      border-radius: var(--r-box); clip-path: var(--clip);
+      box-shadow: var(--sh);
+      overflow: hidden;
     }
-    @media (max-width: 1020px) { .recipes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 560px) { .recipes-grid { grid-template-columns: 1fr; } }
+    .studio-tabs {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+    }
+    .tab-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tab-btn {
+      font-family: var(--f-ui); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      padding: 6px 12px; border-radius: var(--r-pill);
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      transition: all 0.12s;
+    }
+    .tab-btn:hover { color: var(--ink); border-color: var(--accent); }
+    .tab-btn[data-active="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    /* SAVED FAVORITE SLOTS */
+    .slots-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .slots-lbl { font-family: var(--f-mono); font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .slot-btn {
+      font-family: var(--f-mono); font-size: 0.7rem; font-weight: 700; cursor: pointer;
+      padding: 4px 8px; border-radius: var(--r-btn); border: 1px dashed var(--line-hi);
+      background: var(--surface); color: var(--muted); transition: all 0.12s;
+    }
+    .slot-btn.saved { border-style: solid; border-color: var(--accent); color: var(--ink); }
+    .slot-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .tab-body { padding: 12px 14px; display: none; flex-direction: column; gap: 10px; }
+    .tab-body.show { display: flex; }
+
+    /* TAB 1: 16 RECIPES WITH DAY / NIGHT FILTER */
+    .rcp-filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .rcp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 1020px) { .rcp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .rcp-grid { grid-template-columns: 1fr; } }
 
     .rcp-card {
-      text-align: left; cursor: pointer; background: var(--surface);
-      border: var(--bw) solid var(--line); border-radius: var(--r-box); clip-path: var(--clip);
-      padding: 10px 12px; box-shadow: var(--sh);
-      display: flex; flex-direction: column; gap: 5px; transition: transform 0.12s, border-color 0.14s;
+      text-align: left; cursor: pointer; background: var(--surface-2);
+      border: 1.5px solid var(--line); border-radius: var(--r-btn);
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
+      transition: transform 0.1s, border-color 0.12s;
     }
     .rcp-card:hover { transform: translateY(-1px); border-color: var(--accent); }
     .rcp-card[data-active="true"] {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent), var(--sh);
+      border-color: var(--accent); background: var(--surface);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
     }
+    .rcp-card.hidden { display: none; }
     .rcp-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .rcp-name { font-family: var(--f-disp); font-size: 0.92rem; font-weight: 700; color: var(--ink); }
-    .rcp-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
+    .rcp-name { font-family: var(--f-disp); font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+    .rcp-desc { font-size: 0.71rem; color: var(--muted); line-height: 1.28; }
     .sw-row { display: inline-flex; gap: 3px; }
-    .sw { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.4); flex-shrink: 0; }
+    .sw { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.42); flex-shrink: 0; }
 
-    /* COLLAPSIBLE / COMPACT MODULAR FINE-TUNER */
-    .builder {
-      background: var(--surface); border: var(--bw) solid var(--line);
-      border-radius: var(--r-box); clip-path: var(--clip); box-shadow: var(--sh);
-      padding: 13px 15px; display: flex; flex-direction: column; gap: 9px;
-    }
+    /* BUILDER ROWS (TABS 2, 3, 4) */
     .row {
-      display: grid; grid-template-columns: 152px 1fr; gap: 10px; align-items: center;
+      display: grid; grid-template-columns: 162px 1fr; gap: 10px; align-items: center;
       padding-bottom: 8px; border-bottom: 1px dashed var(--line);
     }
     .row:last-child { padding-bottom: 0; border-bottom: none; }
     @media (max-width: 780px) { .row { grid-template-columns: 1fr; gap: 5px; } }
-    .row-lbl { font-family: var(--f-mono); font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .row-lbl { font-family: var(--f-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
     .row-lbl span { color: var(--accent); margin-right: 4px; }
-    .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .pill {
       display: inline-flex; align-items: center; gap: 5px;
-      font-family: var(--f-ui); font-size: 0.74rem; font-weight: 600;
+      font-family: var(--f-ui); font-size: 0.73rem; font-weight: 600;
       padding: 4px 9px; border-radius: var(--r-pill); cursor: pointer;
       border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
       transition: all 0.12s;
@@ -231,69 +307,89 @@
     .pill:hover { border-color: var(--accent); }
     .pill[data-active="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
 
-    .recipe-line {
-      font-family: var(--f-mono); font-size: 0.73rem; color: var(--muted);
-      background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-btn);
-      padding: 7px 11px;
+    /* CUSTOM COLOR PICKER BAR */
+    .picker-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .cp-item {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 8px 3px 5px; border-radius: var(--r-pill);
+      background: var(--surface-2); border: 1px solid var(--line);
+      font-size: 0.73rem; font-weight: 600;
     }
-    .recipe-line strong { color: var(--ink); }
+    .cp-item input[type="color"] {
+      width: 22px; height: 22px; border: none; background: transparent; cursor: pointer; padding: 0;
+    }
+
+    /* CHECKBOX MULTI-SELECT FOR SIMULATOR USER PACK */
+    .pack-pill {
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+      font-size: 0.73rem; font-weight: 600; padding: 4px 10px;
+      border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    }
+    .pack-pill[data-on="true"] { border-color: var(--ok); color: var(--ink); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+
+    .recipe-footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 14px; background: var(--surface-2); border-top: 1px solid var(--line);
+      font-family: var(--f-mono); font-size: 0.71rem; color: var(--muted);
+    }
+    .recipe-footer strong { color: var(--ink); }
 
     /* =========================================================================
-       LIVE INTERACTIVE PREVIEW WITH 5 REDESIGNED CONTROL ARCHITECTURES!
+       LIVE INTERACTIVE PREVIEW (7 CONTROLS + 5 WAVEFORMS + 6 LUNGS)
        ========================================================================= */
     .preview {
       background: var(--surface); border: var(--bw) solid var(--line);
-      border-radius: var(--r-box); clip-path: var(--clip); box-shadow: var(--sh);
+      border-radius: var(--r-box); clip-path: var(--clip);
+      box-shadow: var(--sh), var(--card-fx);
       overflow: hidden;
     }
     .pv-top {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 11px 16px; background: var(--surface-2); border-bottom: var(--bw) solid var(--line);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px;
+      padding: 10px 15px; background: var(--surface-2); border-bottom: max(1px, var(--bw)) solid var(--line);
     }
-    .pv-title { font-family: var(--f-disp); font-size: 1.1rem; font-weight: 700; }
-    .pv-sub { font-size: 0.74rem; color: var(--muted); }
-    .pv-top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pv-title { font-family: var(--f-disp); font-size: calc(1.06rem * var(--fs)); font-weight: 700; }
+    .pv-sub { font-size: calc(0.73rem * var(--fs)); color: var(--muted); }
+    .pv-top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .ctrl-switcher-mini {
-      display: inline-flex; gap: 4px; background: var(--surface); padding: 3px;
+      display: inline-flex; flex-wrap: wrap; gap: 3px; background: var(--surface); padding: 3px;
       border-radius: var(--r-pill); border: 1px solid var(--line);
     }
     .csw-btn {
-      font-family: var(--f-ui); font-size: 0.7rem; font-weight: 700; cursor: pointer;
-      padding: 3px 8px; border-radius: var(--r-pill); border: none;
+      font-family: var(--f-ui); font-size: 0.69rem; font-weight: 700; cursor: pointer;
+      padding: 3px 7px; border-radius: var(--r-pill); border: none;
       background: transparent; color: var(--muted); transition: all 0.12s;
     }
     .csw-btn[data-active="true"] { background: var(--accent); color: var(--accent-ink); }
-
     .pv-status {
-      font-family: var(--f-mono); font-size: 0.72rem; font-weight: 700;
-      padding: 4px 10px; border-radius: var(--r-pill);
+      font-family: var(--f-mono); font-size: 0.71rem; font-weight: 700;
+      padding: 4px 9px; border-radius: var(--r-pill);
       border: 1px solid var(--line); background: var(--surface); color: var(--ok);
     }
 
-    .pv-grid { display: grid; grid-template-columns: 325px minmax(0, 1fr) 285px; min-height: 495px; }
-    @media (max-width: 1060px) { .pv-grid { grid-template-columns: 1fr; } }
+    .pv-grid { display: grid; grid-template-columns: 335px minmax(0, 1fr) 290px; min-height: 495px; }
+    @media (max-width: 1080px) { .pv-grid { grid-template-columns: 1fr; } }
 
-    .col { padding: 16px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-    .col + .col { border-left: var(--bw) solid var(--line); }
-    @media (max-width: 1060px) { .col + .col { border-left: none; border-top: var(--bw) solid var(--line); } }
+    .col { padding: var(--pad-col); min-width: 0; display: flex; flex-direction: column; gap: var(--gap-col); }
+    .col + .col { border-left: max(1px, var(--bw)) solid var(--line); }
+    @media (max-width: 1080px) { .col + .col { border-left: none; border-top: max(1px, var(--bw)) solid var(--line); } }
 
     .sec-h {
-      font-family: var(--f-mono); font-size: 0.69rem; font-weight: 700;
-      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
-      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--f-mono); font-size: calc(0.68rem * var(--fs)); font-weight: 700;
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
 
-    /* SHARED REDESIGNED CONTROL CONTAINERS */
-    .ctrl-panel { display: none; flex-direction: column; gap: 10px; }
+    /* 7 CONTROL ARCHITECTURES */
+    .ctrl-panel { display: none; flex-direction: column; gap: var(--gap-col); }
     .ctrl-panel.show { display: flex; }
-
     .c-card {
       background: var(--surface-2); border: var(--bw) solid var(--line);
-      border-radius: var(--r-btn); clip-path: var(--clip); box-shadow: var(--bevel);
-      padding: 10px 12px;
+      border-radius: var(--r-btn); clip-path: var(--clip);
+      box-shadow: var(--bevel), var(--card-fx);
+      padding: var(--pad-card);
     }
-    .c-name { font-weight: 700; font-size: 0.83rem; }
-    .c-q { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+    .c-name { font-weight: 700; font-size: calc(0.83rem * var(--fs)); }
+    .c-q { font-size: calc(0.71rem * var(--fs)); color: var(--muted); margin-top: 2px; }
     .c-val { font-family: var(--f-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
 
     .st-btn {
@@ -304,28 +400,23 @@
     }
     .st-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* CONTROL 1: BRAUN / DIETER RAMS MINIMALIST TACTILE DIAL */
-    .braun-row {
-      display: grid; grid-template-columns: 92px 1fr; gap: 11px; align-items: center;
-    }
-    .dial-wrap { position: relative; width: 92px; height: 92px; cursor: ns-resize; touch-action: none; }
+    /* 1. Braun Dial */
+    .braun-row { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: center; }
+    .dial-wrap { position: relative; width: 90px; height: 90px; cursor: ns-resize; touch-action: none; }
     .dial-wrap svg { width: 100%; height: 100%; display: block; }
-    .dial-center {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; pointer-events: none;
-    }
-    .dial-center strong { font-family: var(--f-mono); font-size: 1.05rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-    .dial-center small { font-family: var(--f-mono); font-size: 0.6rem; color: var(--muted); margin-top: 2px; }
-    .braun-info { display: flex; flex-direction: column; gap: 5px; }
+    .dial-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+    .dial-center strong { font-family: var(--f-mono); font-size: 1.02rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+    .dial-center small { font-family: var(--f-mono); font-size: 0.58rem; color: var(--muted); margin-top: 2px; }
+    .braun-info { display: flex; flex-direction: column; gap: 4px; }
     .step-pair { display: inline-flex; gap: 6px; align-items: center; margin-top: 2px; }
 
-    /* CONTROL 2: CLINICAL QUICK-TAP KEYPAD (AMAZING FOR MOBILE & CLASS!) */
-    .keypad-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .keypad-stepper { display: flex; align-items: center; gap: 8px; }
+    /* 2. Keypad */
+    .keypad-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .keypad-stepper { display: flex; align-items: center; gap: 6px; }
     .keypad-bigval {
-      font-family: var(--f-mono); font-size: 1.25rem; font-weight: 700; min-width: 4.5rem;
+      font-family: var(--f-mono); font-size: calc(1.18rem * var(--fs)); font-weight: 700; min-width: 4.3rem;
       text-align: center; color: var(--accent); font-variant-numeric: tabular-nums;
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-btn); padding: 3px 8px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-btn); padding: 3px 7px;
     }
     .quick-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .q-pill {
@@ -336,66 +427,89 @@
     .q-pill:hover { border-color: var(--accent); }
     .q-pill[data-active="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-    /* CONTROL 3: VERTICAL CONSOLE FADERS (3 SIDE BY SIDE!) */
-    .faders-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    /* 3. Faders */
+    .faders-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .fader-col {
       background: var(--surface-2); border: var(--bw) solid var(--line);
-      border-radius: var(--r-btn); clip-path: var(--clip); box-shadow: var(--bevel);
-      padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      border-radius: var(--r-btn); clip-path: var(--clip); box-shadow: var(--bevel), var(--card-fx);
+      padding: 9px 6px; display: flex; flex-direction: column; align-items: center; gap: 7px;
     }
     .fader-track {
-      position: relative; width: 32px; height: 175px; border-radius: 999px;
-      background: var(--surface); border: 1.5px solid var(--line); cursor: ns-resize; touch-action: none;
-      overflow: hidden;
+      position: relative; width: 32px; height: 170px; border-radius: 999px;
+      background: var(--surface); border: 1.5px solid var(--line); cursor: ns-resize; touch-action: none; overflow: hidden;
     }
-    .fader-fill {
-      position: absolute; left: 0; right: 0; bottom: 0;
-      background: var(--accent); opacity: 0.85; border-radius: 0 0 999px 999px;
-      transition: height 0.08s ease;
-    }
-    .fader-thumb {
-      position: absolute; left: 3px; right: 3px; height: 14px; border-radius: 999px;
-      background: var(--surface); border: 2px solid var(--ink); transform: translateY(50%);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.22); pointer-events: none;
-    }
+    .fader-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); opacity: 0.85; border-radius: 0 0 999px 999px; transition: height 0.08s ease; }
+    .fader-thumb { position: absolute; left: 3px; right: 3px; height: 14px; border-radius: 999px; background: var(--surface); border: 2px solid var(--ink); transform: translateY(50%); box-shadow: 0 2px 6px rgba(0,0,0,0.22); pointer-events: none; }
 
-    /* CONTROL 4: CLICKABLE SEGMENTED ENERGY BARS (ZERO HTML SLIDER!) */
-    .seg-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin: 8px 0 4px; }
-    .seg-cell {
-      height: 22px; border-radius: 3px; border: 1px solid var(--line);
-      background: var(--surface); cursor: pointer; transition: transform 0.08s, background-color 0.1s;
-    }
+    /* 4. Segments */
+    .seg-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin: 7px 0 4px; }
+    .seg-cell { height: 22px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; transition: transform 0.08s, background-color 0.1s; }
     .seg-cell:hover { transform: scaleY(1.12); border-color: var(--accent); }
     .seg-cell.lit { background: var(--accent); border-color: var(--accent); }
     .seg-cell.lit.warn { background: var(--warn); border-color: var(--warn); }
     .seg-cell.lit.err { background: var(--err); border-color: var(--err); }
 
-    /* CONTROL 5: TACHOMETER NEEDLE GAUGE */
+    /* 5. Tachometer */
     .tach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .tach-card {
       background: var(--surface-2); border: var(--bw) solid var(--line);
-      border-radius: var(--r-btn); clip-path: var(--clip); box-shadow: var(--bevel);
+      border-radius: var(--r-btn); clip-path: var(--clip); box-shadow: var(--bevel), var(--card-fx);
       padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
     }
     .tach-card.wide { grid-column: 1 / -1; }
 
+    /* 6. Scroll Drum Wheel (Ventilator Numeric Tumbler!) */
+    .drum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .drum-col {
+      background: var(--surface-2); border: var(--bw) solid var(--line);
+      border-radius: var(--r-btn); box-shadow: var(--bevel), var(--card-fx);
+      padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .drum-window {
+      width: 100%; border-radius: var(--r-btn); border: 1.5px solid var(--line-hi);
+      background: var(--surface); padding: 6px 4px; text-align: center;
+      cursor: ns-resize; touch-action: none; user-select: none;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .drum-ghost { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); opacity: 0.52; font-variant-numeric: tabular-nums; }
+    .drum-now {
+      font-family: var(--f-mono); font-size: calc(1.22rem * var(--fs)); font-weight: 700; color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 13%, transparent); border-radius: 6px;
+      padding: 2px 8px; width: 100%; font-variant-numeric: tabular-nums;
+    }
+    .drum-btn {
+      width: 100%; padding: 4px 0; border-radius: var(--r-btn); border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); font-weight: 700; font-size: 0.75rem; cursor: pointer;
+    }
+    .drum-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* 7. Direct-Tap Clinical Scale Chips (Zero Drag — 1-Tap Classroom Speed!) */
+    .chips-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 7px; }
+    .chip-v {
+      font-family: var(--f-mono); font-size: 0.72rem; font-weight: 700; padding: 7px 0;
+      border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--surface);
+      color: var(--ink); cursor: pointer; text-align: center; transition: all 0.1s;
+    }
+    .chip-v:hover { border-color: var(--accent); }
+    .chip-v[data-active="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); transform: scale(1.03); }
+
     .rel-btn {
       width: 100%; padding: 10px 12px; cursor: pointer; margin-top: auto;
-      font-family: var(--f-disp); font-weight: 700; font-size: 0.88rem;
+      font-family: var(--f-disp); font-weight: 700; font-size: calc(0.88rem * var(--fs));
       border-radius: var(--r-btn); clip-path: var(--clip); box-shadow: var(--bevel);
-      border: var(--bw) solid var(--accent); background: var(--accent); color: var(--accent-ink);
+      border: max(1px, var(--bw)) solid var(--accent); background: var(--accent); color: var(--accent-ink);
     }
 
     /* CENTER STAGE */
     .lung-box {
       position: relative; height: 270px; background: var(--canvas-bg);
-      border: var(--bw) solid var(--line); border-radius: var(--r-btn); overflow: hidden;
+      border: max(1px, var(--bw)) solid var(--line); border-radius: var(--r-btn); overflow: hidden;
       display: flex; align-items: center; justify-content: center;
     }
     #thorax-layer { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; background: #0a0e13; }
     #thorax-layer.show { display: flex; }
     #thorax-img { height: 104%; width: auto; max-width: 100%; object-fit: contain; mix-blend-mode: screen; opacity: 0.94; will-change: transform; }
-    .wave-box { height: 175px; background: var(--canvas-bg); border: var(--bw) solid var(--line); border-radius: var(--r-btn); overflow: hidden; }
+    .wave-box { height: 175px; background: var(--canvas-bg); border: max(1px, var(--bw)) solid var(--line); border-radius: var(--r-btn); overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; }
     #c-lung { position: relative; z-index: 2; }
 
@@ -403,16 +517,16 @@
     .v-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .v-card {
       background: var(--surface-2); border: var(--bw) solid var(--line);
-      border-radius: var(--r-btn); clip-path: var(--clip); box-shadow: var(--bevel); padding: 9px 10px;
+      border-radius: var(--r-btn); clip-path: var(--clip); box-shadow: var(--bevel), var(--card-fx); padding: var(--pad-card);
     }
-    .v-k { font-family: var(--f-mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .v-n { font-family: var(--f-mono); font-size: 1.42rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px; }
-    .v-u { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
+    .v-k { font-family: var(--f-mono); font-size: calc(0.65rem * var(--fs)); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .v-n { font-family: var(--f-mono); font-size: calc(1.38rem * var(--fs)); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px; }
+    .v-u { font-size: calc(0.68rem * var(--fs)); color: var(--muted); font-weight: 500; }
 
     .abg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .abg-cell {
       display: flex; justify-content: space-between; align-items: center;
-      font-family: var(--f-mono); font-size: 0.78rem; padding: 5px 8px;
+      font-family: var(--f-mono); font-size: calc(0.76rem * var(--fs)); padding: 5px 8px;
       background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-btn);
     }
     .abg-pill { padding: 1px 8px; border-radius: var(--r-pill); font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
@@ -420,166 +534,327 @@
     .verdict {
       background: var(--surface-2); border-left: 3.5px solid var(--accent);
       border-radius: 0 var(--r-btn) var(--r-btn) 0; padding: 10px 12px;
-      font-size: 0.8rem; line-height: 1.42; min-height: 5.2em;
+      font-size: calc(0.79rem * var(--fs)); line-height: 1.42; min-height: 5.4em;
     }
-    .verdict strong { font-family: var(--f-disp); font-size: 0.96rem; display: block; margin-bottom: 2px; }
+    .verdict strong { font-family: var(--f-disp); font-size: calc(0.94rem * var(--fs)); display: block; margin-bottom: 2px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="topbar">
       <div>
-        <div class="kicker">Laboratorio de Estilo &amp; Controles · Simuladores VM</div>
-        <h1>Más Combinaciones Armónicas + 5 Controles Rediseñados</h1>
+        <div class="kicker">Estudio de Personalización Total · Simuladores VM</div>
+        <h1>16 Recetas · Colores Libres · Texturas · 7 Controles · 5 Curvas</h1>
         <p class="sub">
-          Parte desde tu favorita (<strong>Pergamino &amp; Jade</strong>) o prueba cualquiera de las <strong>8 combinaciones curadas</strong> y los <strong>5 nuevos diseños de controles</strong> sin sliders genéricos.
+          Todo ordenado en <strong>4 pestañas compactas</strong> para ver los cambios en vivo sin saturar la pantalla. Guarda hasta <strong>3 favoritos</strong> en tu navegador para compararlos con 1 clic.
         </p>
       </div>
       <div class="hdr-acts">
-        <button class="btn-ghost" id="btn-toggle-fine">⚙ Ocultar ajuste fino ▴</button>
+        <button class="btn-ghost" id="btn-random">🎲 Sorpréndeme</button>
+        <button class="btn-ghost" id="btn-reset">↺ Pergamino &amp; Jade</button>
         <button class="btn-primary" id="btn-copy">📋 Copiar mi configuración</button>
       </div>
     </header>
 
-    <!-- 8 CURATED NON-OVERWHELMING COMBINATIONS (1-CLICK!) -->
-    <section class="recipes-grid" aria-label="Combinaciones recomendadas">
-      <button class="rcp-card" data-rcp="ghibli_jade" data-active="true">
-        <div class="rcp-top"><span class="rcp-name">★ Pergamino &amp; Jade</span><span class="sw-row"><span class="sw" style="background:#f6efe0"></span><span class="sw" style="background:#2c7a5b"></span><span class="sw" style="background:#c78b28"></span></span></div>
-        <div class="rcp-desc">Tu favorita: marfil cálido, verde jade, ocre, formas orgánicas y diales limpios.</div>
-      </button>
-      <button class="rcp-card" data-rcp="linen_clay" data-active="false">
-        <div class="rcp-top"><span class="rcp-name">Lino &amp; Terracota</span><span class="sw-row"><span class="sw" style="background:#f2e8dc"></span><span class="sw" style="background:#b85639"></span><span class="sw" style="background:#2e7860"></span></span></div>
-        <div class="rcp-desc">Arena tibia con acento arcilla y verde salvia, estilo atlas editorial cálido.</div>
-      </button>
-      <button class="rcp-card" data-rcp="sage_matcha" data-active="false">
-        <div class="rcp-top"><span class="rcp-name">Niebla Salvia &amp; Olivo</span><span class="sw-row"><span class="sw" style="background:#edf2ec"></span><span class="sw" style="background:#556b46"></span><span class="sw" style="background:#2f7d6e"></span></span></div>
-        <div class="rcp-desc">Verde botánico ultra sereno, cero reflejo molesto en proyector o tablet.</div>
-      </button>
-      <button class="rcp-card" data-rcp="sand_petrol" data-active="false">
-        <div class="rcp-top"><span class="rcp-name">Marfil &amp; Azul Petróleo</span><span class="sw-row"><span class="sw" style="background:#f3ede4"></span><span class="sw" style="background:#1e526b"></span><span class="sw" style="background:#c2801f"></span></span></div>
-        <div class="rcp-desc">Clásico académico (estilo Braun / revista médica), limpio y sobrio.</div>
-      </button>
-      <button class="rcp-card" data-rcp="night_jade" data-active="false">
-        <div class="rcp-top"><span class="rcp-name">Noche Cálida &amp; Menta</span><span class="sw-row"><span class="sw" style="background:#171612"></span><span class="sw" style="background:#48b88c"></span><span class="sw" style="background:#d9a44b"></span></span></div>
-        <div class="rcp-desc">La versión nocturna exacta de Pergamino &amp; Jade para guardias sin encandilar.</div>
-      </button>
-      <button class="rcp-card" data-rcp="forest_gold" data-active="false">
-        <div class="rcp-top"><span class="rcp-name">Bosque Oscuro &amp; Oro</span><span class="sw-row"><span class="sw" style="background:#101714"></span><span class="sw" style="background:#d99b43"></span><span class="sw" style="background:#48b082"></span></span></div>
-        <div class="rcp-desc">Verde bosque profundo + dorado suave, muy descansado y con personalidad.</div>
-      </button>
-      <button class="rcp-card" data-rcp="porcelain_med" data-active="false">
-        <div class="rcp-top"><span class="rcp-name">Porcelana &amp; Cobalto</span><span class="sw-row"><span class="sw" style="background:#ffffff"></span><span class="sw" style="background:#1b56c6"></span><span class="sw" style="background:#148060"></span></span></div>
-        <div class="rcp-desc">Luminoso hospitalario escandinavo, lectura impecable desde atrás del aula.</div>
-      </button>
-      <button class="rcp-card" data-rcp="titanium_hud" data-active="false">
-        <div class="rcp-top"><span class="rcp-name">Titanio &amp; Naranja-Cian</span><span class="sw-row"><span class="sw" style="background:#101318"></span><span class="sw" style="background:#e86a33"></span><span class="sw" style="background:#38bbd8"></span></span></div>
-        <div class="rcp-desc">Consola táctica limpia con tacómetros y tórax 3D sin sobrecargar.</div>
-      </button>
-    </section>
-
-    <!-- MODULAR FINE-TUNER (7 ROWS) -->
-    <section class="builder" id="fine-builder">
-      <div class="row">
-        <div class="row-lbl"><span>01</span> Fondo (10)</div>
-        <div class="pills">
-          <button class="pill" data-set="bg" data-val="parchment" data-active="true"><span class="sw" style="background:#f6efe0"></span>Pergamino</button>
-          <button class="pill" data-set="bg" data-val="linen"><span class="sw" style="background:#f3ede4"></span>Lino</button>
-          <button class="pill" data-set="bg" data-val="sage_mist"><span class="sw" style="background:#edf2ec"></span>Salvia Clara</button>
-          <button class="pill" data-set="bg" data-val="sand_clay"><span class="sw" style="background:#f2e8dc"></span>Arena Tibia</button>
-          <button class="pill" data-set="bg" data-val="porcelain"><span class="sw" style="background:#ffffff"></span>Porcelana</button>
-          <button class="pill" data-set="bg" data-val="warm_night"><span class="sw" style="background:#171612"></span>Noche Cálida</button>
-          <button class="pill" data-set="bg" data-val="forest_dark"><span class="sw" style="background:#101714"></span>Bosque Oscuro</button>
-          <button class="pill" data-set="bg" data-val="carbon"><span class="sw" style="background:#131312"></span>Carbón</button>
-          <button class="pill" data-set="bg" data-val="titanium"><span class="sw" style="background:#101318"></span>Titanio</button>
-          <button class="pill" data-set="bg" data-val="slate_teal"><span class="sw" style="background:#10171a"></span>Piedra Azul</button>
+    <!-- 4-TAB ORGANIZED PERSONALIZATION WORKBENCH -->
+    <section class="studio-shell" aria-label="Panel de personalización">
+      <div class="studio-tabs">
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn" data-tab="recipes" data-active="true">1. Recetas (16)</button>
+          <button class="tab-btn" data-tab="colors" data-active="false">2. Colores, Picker &amp; Textura</button>
+          <button class="tab-btn" data-tab="type" data-active="false">3. Tipografía, Formas &amp; Aula</button>
+          <button class="tab-btn" data-tab="controls" data-active="false">4. Controles (7), Curvas &amp; Pulmón</button>
+        </div>
+        <div class="slots-bar" aria-label="Guardar y comparar favoritos">
+          <span class="slots-lbl">Tus Favoritos:</span>
+          <button class="slot-btn" data-slot="1" title="Clic para cargar · Shift+clic o botón Guardar para guardar">★ Fav 1</button>
+          <button class="slot-btn" data-slot="2">★ Fav 2</button>
+          <button class="slot-btn" data-slot="3">★ Fav 3</button>
+          <button class="btn-ghost" id="btn-save-slot" style="padding:4px 9px;font-size:0.71rem">💾 Guardar actual</button>
         </div>
       </div>
 
-      <div class="row">
-        <div class="row-lbl"><span>02</span> Paleta (12)</div>
-        <div class="pills">
-          <button class="pill" data-set="pal" data-val="jade_ochre" data-active="true"><span class="sw" style="background:#2c7a5b"></span><span class="sw" style="background:#c78b28"></span>Jade + Ocre</button>
-          <button class="pill" data-set="pal" data-val="olive_terra"><span class="sw" style="background:#556b46"></span><span class="sw" style="background:#c45338"></span>Olivo + Terracota</button>
-          <button class="pill" data-set="pal" data-val="petrol_amber"><span class="sw" style="background:#1e526b"></span><span class="sw" style="background:#c2801f"></span>Petróleo + Ámbar</button>
-          <button class="pill" data-set="pal" data-val="matcha_ink"><span class="sw" style="background:#4c855e"></span><span class="sw" style="background:#5b7c8a"></span>Matcha + Acero</button>
-          <button class="pill" data-set="pal" data-val="clay_sage"><span class="sw" style="background:#b85639"></span><span class="sw" style="background:#2e7860"></span>Arcilla + Salvia</button>
-          <button class="pill" data-set="pal" data-val="ocean_sand"><span class="sw" style="background:#266b85"></span><span class="sw" style="background:#388e73"></span>Océano + Musgo</button>
-          <button class="pill" data-set="pal" data-val="plum_teal"><span class="sw" style="background:#6c4668"></span><span class="sw" style="background:#2a7f78"></span>Ciruela + Jade</button>
-          <button class="pill" data-set="pal" data-val="cobalt_emer"><span class="sw" style="background:#1b56c6"></span><span class="sw" style="background:#148060"></span>Cobalto + Esmeralda</button>
-          <button class="pill" data-set="pal" data-val="mint_gold"><span class="sw" style="background:#48b88c"></span><span class="sw" style="background:#d9a44b"></span>Menta + Oro</button>
-          <button class="pill" data-set="pal" data-val="gold_sage"><span class="sw" style="background:#d99b43"></span><span class="sw" style="background:#48b082"></span>Oro + Salvia</button>
-          <button class="pill" data-set="pal" data-val="teal_gold"><span class="sw" style="background:#3bc4b6"></span><span class="sw" style="background:#cfa85c"></span>Turquesa + Oro</button>
-          <button class="pill" data-set="pal" data-val="orange_cyan"><span class="sw" style="background:#e86a33"></span><span class="sw" style="background:#38bbd8"></span>Naranja + Cian</button>
+      <!-- TAB 1: 16 CURATED RECIPES (8 LIGHT + 8 DARK) -->
+      <div class="tab-body show" id="tab-recipes">
+        <div class="rcp-filter-bar">
+          <div class="pills">
+            <button class="pill" data-rcp-filter="all" data-active="true">Todas (16)</button>
+            <button class="pill" data-rcp-filter="light">☀ Claras / Cálidas (8)</button>
+            <button class="pill" data-rcp-filter="dark">☾ Oscuras / Guardia (8)</button>
+          </div>
+          <span style="font-size:0.73rem;color:var(--muted)">Elige una base y luego afina cualquier pieza en las pestañas 2, 3 o 4.</span>
+        </div>
+        <div class="rcp-grid">
+          <!-- 8 LIGHT / WARM RECIPES -->
+          <button class="rcp-card" data-rcp="ghibli_jade" data-tone="light" data-active="true">
+            <div class="rcp-top"><span class="rcp-name">★ Pergamino &amp; Jade</span><span class="sw-row"><span class="sw" style="background:#f6efe0"></span><span class="sw" style="background:#2c7a5b"></span><span class="sw" style="background:#c78b28"></span></span></div>
+            <div class="rcp-desc">Tu favorita: pergamino tibio, verde jade, ocre y formas orgánicas suaves.</div>
+          </button>
+          <button class="rcp-card" data-rcp="rice_cypress" data-tone="light">
+            <div class="rcp-top"><span class="rcp-name">Papel Arroz &amp; Ciprés</span><span class="sw-row"><span class="sw" style="background:#faf8f2"></span><span class="sw" style="background:#225c49"></span><span class="sw" style="background:#9c7240"></span></span></div>
+            <div class="rcp-desc">Más luminosa que Pergamino, con verde ciprés profundo y bronce suave.</div>
+          </button>
+          <button class="rcp-card" data-rcp="linen_clay" data-tone="light">
+            <div class="rcp-top"><span class="rcp-name">Lino &amp; Terracota</span><span class="sw-row"><span class="sw" style="background:#f2e8dc"></span><span class="sw" style="background:#b85639"></span><span class="sw" style="background:#2e7860"></span></span></div>
+            <div class="rcp-desc">Arena tibia + arcilla + salvia, estilo atlas editorial cálido.</div>
+          </button>
+          <button class="rcp-card" data-rcp="sage_matcha" data-tone="light">
+            <div class="rcp-top"><span class="rcp-name">Niebla Salvia &amp; Olivo</span><span class="sw-row"><span class="sw" style="background:#edf2ec"></span><span class="sw" style="background:#556b46"></span><span class="sw" style="background:#2f7d6e"></span></span></div>
+            <div class="rcp-desc">Verde botánico ultra sereno, cero fatiga visual en clases largas.</div>
+          </button>
+          <button class="rcp-card" data-rcp="sand_petrol" data-tone="light">
+            <div class="rcp-top"><span class="rcp-name">Marfil &amp; Azul Petróleo</span><span class="sw-row"><span class="sw" style="background:#f3ede4"></span><span class="sw" style="background:#1e526b"></span><span class="sw" style="background:#c2801f"></span></span></div>
+            <div class="rcp-desc">Revista médica / Dieter Rams: sobrio, académico y muy legible.</div>
+          </button>
+          <button class="rcp-card" data-rcp="cream_plum" data-tone="light">
+            <div class="rcp-top"><span class="rcp-name">Crema &amp; Ciruela-Jade</span><span class="sw-row"><span class="sw" style="background:#f6eff0"></span><span class="sw" style="background:#6c4668"></span><span class="sw" style="background:#2a7f78"></span></span></div>
+            <div class="rcp-desc">Crema rosada muy sutil con acento ciruela y verde jade clínico.</div>
+          </button>
+          <button class="rcp-card" data-rcp="arena_copper" data-tone="light">
+            <div class="rcp-top"><span class="rcp-name">Arena &amp; Océano-Cobre</span><span class="sw-row"><span class="sw" style="background:#f2e8dc"></span><span class="sw" style="background:#266b85"></span><span class="sw" style="background:#b86c3a"></span></span></div>
+            <div class="rcp-desc">Azul mar tranquilo sobre arena cálida con detalles cobre.</div>
+          </button>
+          <button class="rcp-card" data-rcp="porcelain_med" data-tone="light">
+            <div class="rcp-top"><span class="rcp-name">Porcelana &amp; Cobalto</span><span class="sw-row"><span class="sw" style="background:#ffffff"></span><span class="sw" style="background:#1b56c6"></span><span class="sw" style="background:#148060"></span></span></div>
+            <div class="rcp-desc">Blanco hospitalario escandinavo, perfecto para proyectores luminosos.</div>
+          </button>
+
+          <!-- 8 DARK / NIGHT RECIPES -->
+          <button class="rcp-card" data-rcp="night_jade" data-tone="dark">
+            <div class="rcp-top"><span class="rcp-name">Noche Cálida &amp; Menta</span><span class="sw-row"><span class="sw" style="background:#171612"></span><span class="sw" style="background:#48b88c"></span><span class="sw" style="background:#d9a44b"></span></span></div>
+            <div class="rcp-desc">La pareja nocturna exacta de Pergamino &amp; Jade para guardias.</div>
+          </button>
+          <button class="rcp-card" data-rcp="forest_gold" data-tone="dark">
+            <div class="rcp-top"><span class="rcp-name">Bosque Oscuro &amp; Oro</span><span class="sw-row"><span class="sw" style="background:#101714"></span><span class="sw" style="background:#d99b43"></span><span class="sw" style="background:#48b082"></span></span></div>
+            <div class="rcp-desc">Verde bosque profundo + dorado cálido, personalidad única.</div>
+          </button>
+          <button class="rcp-card" data-rcp="espresso_jade" data-tone="dark">
+            <div class="rcp-top"><span class="rcp-name">Espresso &amp; Jade</span><span class="sw-row"><span class="sw" style="background:#181310"></span><span class="sw" style="background:#48b88c"></span><span class="sw" style="background:#d2b482"></span></span></div>
+            <div class="rcp-desc">Café oscuro tibio + menta orgánica, cero azul genérico.</div>
+          </button>
+          <button class="rcp-card" data-rcp="slate_sage" data-tone="dark">
+            <div class="rcp-top"><span class="rcp-name">Pizarra &amp; Salvia</span><span class="sw-row"><span class="sw" style="background:#10171a"></span><span class="sw" style="background:#6eb896"></span><span class="sw" style="background:#d2b482"></span></span></div>
+            <div class="rcp-desc">Piedra azulada suave + salvia luminosa y arena dorada.</div>
+          </button>
+          <button class="rcp-card" data-rcp="indigo_sand" data-tone="dark">
+            <div class="rcp-top"><span class="rcp-name">Índigo Suave &amp; Arena</span><span class="sw-row"><span class="sw" style="background:#12141e"></span><span class="sw" style="background:#d8b578"></span><span class="sw" style="background:#6ba5c8"></span></span></div>
+            <div class="rcp-desc">Azul noche apagado con tipografía arena dorada (sin neón).</div>
+          </button>
+          <button class="rcp-card" data-rcp="carbon_amber" data-tone="dark">
+            <div class="rcp-top"><span class="rcp-name">Carbón &amp; Ámbar</span><span class="sw-row"><span class="sw" style="background:#131312"></span><span class="sw" style="background:#d99b43"></span><span class="sw" style="background:#6eb896"></span></span></div>
+            <div class="rcp-desc">Negro carbón mate estilo consola de audio de precisión.</div>
+          </button>
+          <button class="rcp-card" data-rcp="obsidian_coral" data-tone="dark">
+            <div class="rcp-top"><span class="rcp-name">Obsidiana &amp; Coral</span><span class="sw-row"><span class="sw" style="background:#171612"></span><span class="sw" style="background:#de755b"></span><span class="sw" style="background:#4ec499"></span></span></div>
+            <div class="rcp-desc">Coral terracota suave sobre fondo cálido oscuro + menta.</div>
+          </button>
+          <button class="rcp-card" data-rcp="titanium_hud" data-tone="dark">
+            <div class="rcp-top"><span class="rcp-name">Titanio &amp; Naranja-Cian</span><span class="sw-row"><span class="sw" style="background:#101318"></span><span class="sw" style="background:#e86a33"></span><span class="sw" style="background:#38bbd8"></span></span></div>
+            <div class="rcp-desc">Instrumento táctico limpio con tacómetros y tórax 3D.</div>
+          </button>
         </div>
       </div>
 
-      <div class="row">
-        <div class="row-lbl"><span>03</span> Letras &amp; Tipog.</div>
-        <div class="pills">
-          <button class="pill" data-set="ink" data-val="warm" data-active="true">Tinta Cálida</button>
-          <button class="pill" data-set="ink" data-val="pure">Contraste Puro</button>
-          <button class="pill" data-set="ink" data-val="chrome">Acero Suave</button>
-          <span style="opacity:0.35">|</span>
-          <button class="pill" data-set="font" data-val="fraunces" data-active="true">Fraunces</button>
-          <button class="pill" data-set="font" data-val="outfit">Outfit</button>
-          <button class="pill" data-set="font" data-val="manrope">Manrope</button>
-          <button class="pill" data-set="font" data-val="space">Space Grotesk</button>
-          <button class="pill" data-set="font" data-val="sora">Sora</button>
-          <button class="pill" data-set="font" data-val="bricolage">Bricolage</button>
-          <button class="pill" data-set="font" data-val="cormorant">Cormorant</button>
-          <button class="pill" data-set="font" data-val="zilla">Zilla Slab</button>
-          <button class="pill" data-set="font" data-val="rajdhani">Rajdhani</button>
-          <button class="pill" data-set="font" data-val="chakra">Chakra Petch</button>
-          <span style="opacity:0.35">|</span>
-          <button class="pill" data-set="mono" data-val="ibm" data-active="true">IBM Mono</button>
-          <button class="pill" data-set="mono" data-val="jetbrains">JetBrains</button>
-          <button class="pill" data-set="mono" data-val="tech">Tech Mono</button>
+      <!-- TAB 2: COLORS, LIVE PICKERS & SURFACE TEXTURES -->
+      <div class="tab-body" id="tab-colors">
+        <div class="row">
+          <div class="row-lbl"><span>01</span> Fondo (14)</div>
+          <div class="pills">
+            <button class="pill" data-set="bg" data-val="parchment" data-active="true"><span class="sw" style="background:#f6efe0"></span>Pergamino</button>
+            <button class="pill" data-set="bg" data-val="rice_paper"><span class="sw" style="background:#faf8f2"></span>Papel Arroz</button>
+            <button class="pill" data-set="bg" data-val="linen"><span class="sw" style="background:#f3ede4"></span>Lino</button>
+            <button class="pill" data-set="bg" data-val="sage_mist"><span class="sw" style="background:#edf2ec"></span>Salvia Clara</button>
+            <button class="pill" data-set="bg" data-val="sand_clay"><span class="sw" style="background:#f2e8dc"></span>Arena Tibia</button>
+            <button class="pill" data-set="bg" data-val="cream_blush"><span class="sw" style="background:#f6eff0"></span>Crema Suave</button>
+            <button class="pill" data-set="bg" data-val="porcelain"><span class="sw" style="background:#ffffff"></span>Porcelana</button>
+            <button class="pill" data-set="bg" data-val="warm_night"><span class="sw" style="background:#171612"></span>Noche Cálida</button>
+            <button class="pill" data-set="bg" data-val="forest_dark"><span class="sw" style="background:#101714"></span>Bosque</button>
+            <button class="pill" data-set="bg" data-val="espresso"><span class="sw" style="background:#181310"></span>Espresso</button>
+            <button class="pill" data-set="bg" data-val="carbon"><span class="sw" style="background:#131312"></span>Carbón</button>
+            <button class="pill" data-set="bg" data-val="slate_teal"><span class="sw" style="background:#10171a"></span>Pizarra</button>
+            <button class="pill" data-set="bg" data-val="indigo_soft"><span class="sw" style="background:#12141e"></span>Índigo Suave</button>
+            <button class="pill" data-set="bg" data-val="titanium"><span class="sw" style="background:#101318"></span>Titanio</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-lbl"><span>02</span> Paleta (16)</div>
+          <div class="pills">
+            <button class="pill" data-set="pal" data-val="jade_ochre" data-active="true"><span class="sw" style="background:#2c7a5b"></span><span class="sw" style="background:#c78b28"></span>Jade + Ocre</button>
+            <button class="pill" data-set="pal" data-val="cypress_bronze"><span class="sw" style="background:#225c49"></span><span class="sw" style="background:#9c7240"></span>Ciprés + Bronce</button>
+            <button class="pill" data-set="pal" data-val="olive_terra"><span class="sw" style="background:#556b46"></span><span class="sw" style="background:#c45338"></span>Olivo + Terracota</button>
+            <button class="pill" data-set="pal" data-val="petrol_amber"><span class="sw" style="background:#1e526b"></span><span class="sw" style="background:#c2801f"></span>Petróleo + Ámbar</button>
+            <button class="pill" data-set="pal" data-val="matcha_ink"><span class="sw" style="background:#4c855e"></span><span class="sw" style="background:#5b7c8a"></span>Matcha + Acero</button>
+            <button class="pill" data-set="pal" data-val="clay_sage"><span class="sw" style="background:#b85639"></span><span class="sw" style="background:#2e7860"></span>Arcilla + Salvia</button>
+            <button class="pill" data-set="pal" data-val="ocean_copper"><span class="sw" style="background:#266b85"></span><span class="sw" style="background:#b86c3a"></span>Océano + Cobre</button>
+            <button class="pill" data-set="pal" data-val="plum_teal"><span class="sw" style="background:#6c4668"></span><span class="sw" style="background:#2a7f78"></span>Ciruela + Jade</button>
+            <button class="pill" data-set="pal" data-val="cobalt_emer"><span class="sw" style="background:#1b56c6"></span><span class="sw" style="background:#148060"></span>Cobalto + Esm.</button>
+            <button class="pill" data-set="pal" data-val="nordic_pine"><span class="sw" style="background:#2c5e63"></span><span class="sw" style="background:#6b8773"></span>Pino Nórdico</button>
+            <button class="pill" data-set="pal" data-val="mint_gold"><span class="sw" style="background:#48b88c"></span><span class="sw" style="background:#d9a44b"></span>Menta + Oro</button>
+            <button class="pill" data-set="pal" data-val="gold_sage"><span class="sw" style="background:#d99b43"></span><span class="sw" style="background:#48b082"></span>Oro + Salvia</button>
+            <button class="pill" data-set="pal" data-val="sage_sand"><span class="sw" style="background:#6eb896"></span><span class="sw" style="background:#d2b482"></span>Salvia + Arena</button>
+            <button class="pill" data-set="pal" data-val="sand_sky"><span class="sw" style="background:#d8b578"></span><span class="sw" style="background:#6ba5c8"></span>Arena + Cielo</button>
+            <button class="pill" data-set="pal" data-val="coral_mint"><span class="sw" style="background:#de755b"></span><span class="sw" style="background:#4ec499"></span>Coral + Menta</button>
+            <button class="pill" data-set="pal" data-val="orange_cyan"><span class="sw" style="background:#e86a33"></span><span class="sw" style="background:#38bbd8"></span>Naranja + Cian</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-lbl"><span>03</span> Color Libre</div>
+          <div class="picker-strip">
+            <label class="cp-item"><input type="color" id="cp-bg" value="#f6efe0" /> Fondo</label>
+            <label class="cp-item"><input type="color" id="cp-surf" value="#fffcf4" /> Tarjeta</label>
+            <label class="cp-item"><input type="color" id="cp-acc" value="#2c7a5b" /> Acento 1</label>
+            <label class="cp-item"><input type="color" id="cp-acc2" value="#3b8ea5" /> Acento 2</label>
+            <button class="btn-ghost" id="btn-clear-cp" style="padding:4px 9px;font-size:0.72rem">↺ Usar paleta base</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-lbl"><span>04</span> Textura &amp; Borde</div>
+          <div class="pills">
+            <button class="pill" data-set="tex" data-val="grain" data-active="true">★ Papel Grano Fino</button>
+            <button class="pill" data-set="tex" data-val="flat">Liso Mate</button>
+            <button class="pill" data-set="tex" data-val="grid">Milimetrado Clínico</button>
+            <button class="pill" data-set="tex" data-val="tactile">Relieve Táctil Braun</button>
+            <button class="pill" data-set="tex" data-val="glass">Brillo Suave</button>
+            <button class="pill" data-set="tex" data-val="editorial">Marco Doble</button>
+            <span style="opacity:0.35">|</span>
+            <button class="pill" data-set="border" data-val="none">Sin borde</button>
+            <button class="pill" data-set="border" data-val="normal" data-active="true">Borde sutil</button>
+            <button class="pill" data-set="border" data-val="bold">Borde marcado</button>
+          </div>
         </div>
       </div>
 
-      <div class="row">
-        <div class="row-lbl"><span>04</span> Formas (5)</div>
-        <div class="pills">
-          <button class="pill" data-set="shape" data-val="organic" data-active="true">★ Orgánico Suave (18px)</button>
-          <button class="pill" data-set="shape" data-val="soft">Moderno (12px)</button>
-          <button class="pill" data-set="shape" data-val="sharp">Recto Técnico (4px)</button>
-          <button class="pill" data-set="shape" data-val="bevel">Biselado 45°</button>
-          <button class="pill" data-set="shape" data-val="comic">Borde + Sombra</button>
+      <!-- TAB 3: TYPOGRAPHY, SHAPES, DENSITY & CLASSROOM SCALE -->
+      <div class="tab-body" id="tab-type">
+        <div class="row">
+          <div class="row-lbl"><span>01</span> Títulos (14)</div>
+          <div class="pills">
+            <button class="pill" data-set="font" data-val="fraunces" data-active="true">★ Fraunces</button>
+            <button class="pill" data-set="font" data-val="dmserif">DM Serif</button>
+            <button class="pill" data-set="font" data-val="newsreader">Newsreader</button>
+            <button class="pill" data-set="font" data-val="cormorant">Cormorant</button>
+            <button class="pill" data-set="font" data-val="zilla">Zilla Slab</button>
+            <button class="pill" data-set="font" data-val="cinzel">Cinzel</button>
+            <button class="pill" data-set="font" data-val="outfit">Outfit</button>
+            <button class="pill" data-set="font" data-val="manrope">Manrope</button>
+            <button class="pill" data-set="font" data-val="jakarta">Plus Jakarta</button>
+            <button class="pill" data-set="font" data-val="space">Space Grotesk</button>
+            <button class="pill" data-set="font" data-val="sora">Sora</button>
+            <button class="pill" data-set="font" data-val="bricolage">Bricolage</button>
+            <button class="pill" data-set="font" data-val="rajdhani">Rajdhani</button>
+            <button class="pill" data-set="font" data-val="syne">Syne</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-lbl"><span>02</span> Números &amp; Tinta</div>
+          <div class="pills">
+            <button class="pill" data-set="mono" data-val="ibm" data-active="true">IBM Plex Mono</button>
+            <button class="pill" data-set="mono" data-val="jetbrains">JetBrains Mono</button>
+            <button class="pill" data-set="mono" data-val="fira">Fira Code</button>
+            <button class="pill" data-set="mono" data-val="tech">Tech Mono</button>
+            <span style="opacity:0.35">|</span>
+            <button class="pill" data-set="ink" data-val="warm" data-active="true">Tinta Cálida</button>
+            <button class="pill" data-set="ink" data-val="pure">Contraste Puro</button>
+            <button class="pill" data-set="ink" data-val="chrome">Acero Suave</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-lbl"><span>03</span> Formas (6)</div>
+          <div class="pills">
+            <button class="pill" data-set="shape" data-val="organic" data-active="true">★ Orgánico (18px)</button>
+            <button class="pill" data-set="shape" data-val="pill_card">Ultra Suave (26px)</button>
+            <button class="pill" data-set="shape" data-val="soft">Moderno (12px)</button>
+            <button class="pill" data-set="shape" data-val="sharp">Recto Técnico (4px)</button>
+            <button class="pill" data-set="shape" data-val="bevel">Biselado 45°</button>
+            <button class="pill" data-set="shape" data-val="comic">Borde + Sombra</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-lbl"><span>04</span> Espaciado &amp; Aula</div>
+          <div class="pills">
+            <button class="pill" data-set="density" data-val="compact">Compacta</button>
+            <button class="pill" data-set="density" data-val="balanced" data-active="true">Equilibrada</button>
+            <button class="pill" data-set="density" data-val="airy">Aireada</button>
+            <span style="opacity:0.35">|</span>
+            <button class="pill" data-set="scale" data-val="normal" data-active="true">Texto A (100%)</button>
+            <button class="pill" data-set="scale" data-val="large">Texto A+ (112%)</button>
+            <button class="pill" data-set="scale" data-val="aula">Modo Aula A++ (122%)</button>
+          </div>
         </div>
       </div>
 
-      <div class="row">
-        <div class="row-lbl"><span>05</span> Controles (5)</div>
-        <div class="pills">
-          <button class="pill" data-set="ctrl" data-val="braun" data-active="true">① Dial Limpio (Braun)</button>
-          <button class="pill" data-set="ctrl" data-val="keypad">② Botonera Rápida (Celular/Clase)</button>
-          <button class="pill" data-set="ctrl" data-val="fader">③ Faders Verticales</button>
-          <button class="pill" data-set="ctrl" data-val="segments">④ Barras Segmentadas</button>
-          <button class="pill" data-set="ctrl" data-val="tach">⑤ Tacómetro de Aguja</button>
+      <!-- TAB 4: 7 CONTROLS, 5 WAVEFORMS, 6 LUNGS & USER PACK SELECTOR -->
+      <div class="tab-body" id="tab-controls">
+        <div class="row">
+          <div class="row-lbl"><span>01</span> Controles (7)</div>
+          <div class="pills">
+            <button class="pill" data-set="ctrl" data-val="braun" data-active="true">① Dial Braun</button>
+            <button class="pill" data-set="ctrl" data-val="keypad">② Botonera Rápida</button>
+            <button class="pill" data-set="ctrl" data-val="fader">③ Faders Verticales</button>
+            <button class="pill" data-set="ctrl" data-val="segments">④ Barras Segmentadas</button>
+            <button class="pill" data-set="ctrl" data-val="tach">⑤ Tacómetro Aguja</button>
+            <button class="pill" data-set="ctrl" data-val="drum">⑥ Tambor Numérico</button>
+            <button class="pill" data-set="ctrl" data-val="chips">⑦ Píldoras 1-Toque</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-lbl"><span>02</span> Curva Monitor (5)</div>
+          <div class="pills">
+            <button class="pill" data-set="wave" data-val="area" data-active="true">★ Área Suave</button>
+            <button class="pill" data-set="wave" data-val="clean">Línea Clínica Limpia</button>
+            <button class="pill" data-set="wave" data-val="glow">Osciloscopio Brillo</button>
+            <button class="pill" data-set="wave" data-val="projector">Trazo Grueso Proyector</button>
+            <button class="pill" data-set="wave" data-val="dual">Doble Curva (Presión + Flujo)</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-lbl"><span>03</span> Pulmón (6)</div>
+          <div class="pills">
+            <button class="pill" data-set="lung" data-val="mesh" data-active="true">Malla Hexagonal</button>
+            <button class="pill" data-set="lung" data-val="watercolor">Acuarela Botánica</button>
+            <button class="pill" data-set="lung" data-val="thorax3d">Tórax 3D</button>
+            <button class="pill" data-set="lung" data-val="etch">Lámina Grabado</button>
+            <button class="pill" data-set="lung" data-val="cad">Ingeniería CAD</button>
+            <button class="pill" data-set="lung" data-val="holo">Holograma</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-lbl"><span>04</span> Incluir en App</div>
+          <div class="pills" aria-label="Qué opciones ofrecer al usuario dentro de los simuladores">
+            <button class="pack-pill" data-pack="braun" data-on="true">✓ Dial Braun</button>
+            <button class="pack-pill" data-pack="keypad" data-on="true">✓ Botonera Rápida</button>
+            <button class="pack-pill" data-pack="fader" data-on="false">Faders</button>
+            <button class="pack-pill" data-pack="segments" data-on="true">✓ Barras</button>
+            <button class="pack-pill" data-pack="tach" data-on="false">Tacómetro</button>
+            <button class="pack-pill" data-pack="drum" data-on="false">Tambor</button>
+            <button class="pack-pill" data-pack="chips" data-on="true">✓ Píldoras 1-Toque</button>
+            <span style="opacity:0.35">|</span>
+            <button class="pack-pill" data-pack="day_night" data-on="true">✓ Botón Día / Noche</button>
+          </div>
         </div>
       </div>
 
-      <div class="row">
-        <div class="row-lbl"><span>06</span> Pulmón (6)</div>
-        <div class="pills">
-          <button class="pill" data-set="lung" data-val="mesh" data-active="true">Malla Alveolar Hexagonal</button>
-          <button class="pill" data-set="lung" data-val="watercolor">Acuarela Botánica</button>
-          <button class="pill" data-set="lung" data-val="thorax3d">Tórax 3D Translúcido</button>
-          <button class="pill" data-set="lung" data-val="etch">Lámina Grabado</button>
-          <button class="pill" data-set="lung" data-val="cad">Ingeniería CAD</button>
-          <button class="pill" data-set="lung" data-val="holo">Holograma Geométrico</button>
-        </div>
+      <div class="recipe-footer">
+        <div id="recipe-line"></div>
+        <span id="custom-badge" style="color:var(--accent);font-weight:700"></span>
       </div>
-
-      <div class="recipe-line" id="recipe-line"></div>
     </section>
 
     <!-- LIVE INTERACTIVE PREVIEW -->
     <main class="preview">
       <div class="pv-top">
         <div>
-          <div class="pv-title">Ventilación Mecánica · Vista Previa con Selector de Controles</div>
-          <div class="pv-sub">Prueba cambiar el tipo de control aquí mismo (como podrán hacerlo los usuarios en tus simuladores)</div>
+          <div class="pv-title">Ventilación Mecánica · Vista Previa Personalizada en Vivo</div>
+          <div class="pv-sub">Cambia aquí entre los 7 tipos de control para probar cuál se siente más cómodo en PC, tablet o clase</div>
         </div>
         <div class="pv-top-right">
           <div class="ctrl-switcher-mini" role="group" aria-label="Cambiar tipo de control">
@@ -588,27 +863,26 @@
             <button class="csw-btn" data-set="ctrl" data-val="fader">Faders</button>
             <button class="csw-btn" data-set="ctrl" data-val="segments">Bloques</button>
             <button class="csw-btn" data-set="ctrl" data-val="tach">Aguja</button>
+            <button class="csw-btn" data-set="ctrl" data-val="drum">Tambor</button>
+            <button class="csw-btn" data-set="ctrl" data-val="chips">Píldoras</button>
           </div>
           <div class="pv-status" id="pv-status">FASE ALTA · ESTABLE</div>
         </div>
       </div>
 
       <div class="pv-grid">
-        <!-- LEFT COLUMN: 5 COMPLETELY REDESIGNED INTERACTIVE CONTROLS -->
+        <!-- LEFT COLUMN: 7 REDESIGNED INTERACTIVE CONTROLS -->
         <aside class="col">
-          <div class="sec-h"><span>Controles Rediseñados</span><span id="ctrl-lbl">Dial Braun</span></div>
+          <div class="sec-h"><span>Controles Rediseñados</span><span id="ctrl-lbl">① Dial Braun</span></div>
 
-          <!-- 1. BRAUN MINIMALIST TACTILE DIALS -->
+          <!-- 1. BRAUN MINIMALIST DIALS -->
           <div id="panel-braun" class="ctrl-panel show">
             <div class="c-card braun-row">
               <div class="dial-wrap" id="br-ph" data-drag="ph"></div>
               <div class="braun-info">
                 <div class="c-name">P alta (PHigh)</div>
-                <div class="c-q">Presión que mantiene expandido el pulmón.</div>
-                <div class="step-pair">
-                  <button class="st-btn" data-adj="ph" data-d="-2">−</button>
-                  <button class="st-btn" data-adj="ph" data-d="2">+</button>
-                </div>
+                <div class="c-q">Presión que mantiene abierto el pulmón.</div>
+                <div class="step-pair"><button class="st-btn" data-adj="ph" data-d="-2">−</button><button class="st-btn" data-adj="ph" data-d="2">+</button></div>
               </div>
             </div>
             <div class="c-card braun-row">
@@ -616,74 +890,41 @@
               <div class="braun-info">
                 <div class="c-name">T baja (Liberación)</div>
                 <div class="c-q">Duración de salida de CO₂ (meta 50–75%).</div>
-                <div class="step-pair">
-                  <button class="st-btn" data-adj="tl" data-d="-0.05">−</button>
-                  <button class="st-btn" data-adj="tl" data-d="0.05">+</button>
-                </div>
+                <div class="step-pair"><button class="st-btn" data-adj="tl" data-d="-0.05">−</button><button class="st-btn" data-adj="tl" data-d="0.05">+</button></div>
               </div>
             </div>
             <div class="c-card braun-row">
               <div class="dial-wrap" id="br-pm" data-drag="pm"></div>
               <div class="braun-info">
                 <div class="c-name">Esfuerzo (Pmus)</div>
-                <div class="c-q">Fuerza del diafragma del paciente.</div>
-                <div class="step-pair">
-                  <button class="st-btn" data-adj="pm" data-d="-2">−</button>
-                  <button class="st-btn" data-adj="pm" data-d="2">+</button>
-                </div>
+                <div class="c-q">Fuerza espontánea del diafragma.</div>
+                <div class="step-pair"><button class="st-btn" data-adj="pm" data-d="-2">−</button><button class="st-btn" data-adj="pm" data-d="2">+</button></div>
               </div>
             </div>
           </div>
 
-          <!-- 2. CLINICAL QUICK-TAP KEYPAD (PERFECT FOR CLASS & PHONE!) -->
+          <!-- 2. CLINICAL QUICK-TAP KEYPAD -->
           <div id="panel-keypad" class="ctrl-panel">
             <div class="c-card">
               <div class="keypad-top">
                 <span class="c-name">P alta (cmH₂O)</span>
-                <div class="keypad-stepper">
-                  <button class="st-btn" data-adj="ph" data-d="-2">−</button>
-                  <span class="keypad-bigval" id="kp-ph">28</span>
-                  <button class="st-btn" data-adj="ph" data-d="2">+</button>
-                </div>
+                <div class="keypad-stepper"><button class="st-btn" data-adj="ph" data-d="-2">−</button><span class="keypad-bigval" id="kp-ph">28</span><button class="st-btn" data-adj="ph" data-d="2">+</button></div>
               </div>
-              <div class="quick-pills">
-                <button class="q-pill" data-q="ph" data-v="20">20</button>
-                <button class="q-pill" data-q="ph" data-v="24">24</button>
-                <button class="q-pill" data-q="ph" data-v="28">28</button>
-                <button class="q-pill" data-q="ph" data-v="32">32</button>
-              </div>
+              <div class="quick-pills"><button class="q-pill" data-q="ph" data-v="20">20</button><button class="q-pill" data-q="ph" data-v="24">24</button><button class="q-pill" data-q="ph" data-v="28">28</button><button class="q-pill" data-q="ph" data-v="32">32</button></div>
             </div>
             <div class="c-card">
               <div class="keypad-top">
                 <span class="c-name">T baja (seg)</span>
-                <div class="keypad-stepper">
-                  <button class="st-btn" data-adj="tl" data-d="-0.05">−</button>
-                  <span class="keypad-bigval" style="color:var(--warn)" id="kp-tl">0.45</span>
-                  <button class="st-btn" data-adj="tl" data-d="0.05">+</button>
-                </div>
+                <div class="keypad-stepper"><button class="st-btn" data-adj="tl" data-d="-0.05">−</button><span class="keypad-bigval" id="kp-tl">0.45</span><button class="st-btn" data-adj="tl" data-d="0.05">+</button></div>
               </div>
-              <div class="quick-pills">
-                <button class="q-pill" data-q="tl" data-v="0.35">0.35</button>
-                <button class="q-pill" data-q="tl" data-v="0.45">0.45</button>
-                <button class="q-pill" data-q="tl" data-v="0.70">0.70</button>
-                <button class="q-pill" data-q="tl" data-v="1.05">1.05</button>
-              </div>
+              <div class="quick-pills"><button class="q-pill" data-q="tl" data-v="0.35">0.35</button><button class="q-pill" data-q="tl" data-v="0.45">0.45</button><button class="q-pill" data-q="tl" data-v="0.65">0.65</button><button class="q-pill" data-q="tl" data-v="0.95">0.95</button></div>
             </div>
             <div class="c-card">
               <div class="keypad-top">
                 <span class="c-name">Esfuerzo Pmus</span>
-                <div class="keypad-stepper">
-                  <button class="st-btn" data-adj="pm" data-d="-2">−</button>
-                  <span class="keypad-bigval" style="color:var(--err)" id="kp-pm">5</span>
-                  <button class="st-btn" data-adj="pm" data-d="2">+</button>
-                </div>
+                <div class="keypad-stepper"><button class="st-btn" data-adj="pm" data-d="-2">−</button><span class="keypad-bigval" id="kp-pm">5</span><button class="st-btn" data-adj="pm" data-d="2">+</button></div>
               </div>
-              <div class="quick-pills">
-                <button class="q-pill" data-q="pm" data-v="0">0</button>
-                <button class="q-pill" data-q="pm" data-v="5">5</button>
-                <button class="q-pill" data-q="pm" data-v="12">12</button>
-                <button class="q-pill" data-q="pm" data-v="18">18</button>
-              </div>
+              <div class="quick-pills"><button class="q-pill" data-q="pm" data-v="0">0</button><button class="q-pill" data-q="pm" data-v="5">5</button><button class="q-pill" data-q="pm" data-v="12">12</button><button class="q-pill" data-q="pm" data-v="18">18</button></div>
             </div>
           </div>
 
@@ -691,63 +932,139 @@
           <div id="panel-fader" class="ctrl-panel">
             <div class="faders-wrap">
               <div class="fader-col">
-                <div class="c-name">P alta</div>
-                <div class="c-val" style="color:var(--accent)" id="fd-v-ph">28</div>
+                <span class="c-name" style="font-size:0.75rem">P alta</span>
+                <span class="c-val" id="fd-v-ph" style="color:var(--accent)">28</span>
                 <div class="fader-track" data-fader="ph"><div class="fader-fill" id="fd-f-ph"></div><div class="fader-thumb" id="fd-t-ph"></div></div>
                 <div class="step-pair"><button class="st-btn" data-adj="ph" data-d="-2">−</button><button class="st-btn" data-adj="ph" data-d="2">+</button></div>
               </div>
               <div class="fader-col">
-                <div class="c-name">T baja</div>
-                <div class="c-val" style="color:var(--warn)" id="fd-v-tl">0.45</div>
-                <div class="fader-track" data-fader="tl"><div class="fader-fill" id="fd-f-tl" style="background:var(--warn)"></div><div class="fader-thumb" id="fd-t-tl"></div></div>
+                <span class="c-name" style="font-size:0.75rem">T baja</span>
+                <span class="c-val" id="fd-v-tl" style="color:var(--accent)">0.45</span>
+                <div class="fader-track" data-fader="tl"><div class="fader-fill" id="fd-f-tl"></div><div class="fader-thumb" id="fd-t-tl"></div></div>
                 <div class="step-pair"><button class="st-btn" data-adj="tl" data-d="-0.05">−</button><button class="st-btn" data-adj="tl" data-d="0.05">+</button></div>
               </div>
               <div class="fader-col">
-                <div class="c-name">Pmus</div>
-                <div class="c-val" style="color:var(--err)" id="fd-v-pm">5</div>
-                <div class="fader-track" data-fader="pm"><div class="fader-fill" id="fd-f-pm" style="background:var(--err)"></div><div class="fader-thumb" id="fd-t-pm"></div></div>
+                <span class="c-name" style="font-size:0.75rem">Pmus</span>
+                <span class="c-val" id="fd-v-pm" style="color:var(--accent)">5</span>
+                <div class="fader-track" data-fader="pm"><div class="fader-fill" id="fd-f-pm"></div><div class="fader-thumb" id="fd-t-pm"></div></div>
                 <div class="step-pair"><button class="st-btn" data-adj="pm" data-d="-2">−</button><button class="st-btn" data-adj="pm" data-d="2">+</button></div>
               </div>
             </div>
-            <div class="c-q" style="text-align:center">Arrastra hacia arriba/abajo cada columna vertical o usa − / +.</div>
           </div>
 
-          <!-- 4. CLICKABLE SEGMENTED BLOCKS -->
+          <!-- 4. SEGMENTED ENERGY BARS -->
           <div id="panel-segments" class="ctrl-panel">
             <div class="c-card">
-              <div class="keypad-top" style="margin-bottom:2px"><span class="c-name">P alta</span><span class="c-val" style="color:var(--accent)" id="sg-v-ph">28 cmH₂O</span></div>
-              <div class="seg-bar" id="sg-b-ph" data-seg="ph"></div>
-              <div class="c-q">Toca cualquier bloque para saltar directo a esa presión.</div>
+              <div class="sec-h"><span class="c-name" style="color:var(--ink);text-transform:none">P alta</span><span class="c-val" id="sg-v-ph" style="color:var(--accent)">28 cmH₂O</span></div>
+              <div class="seg-bar" id="sg-b-ph"></div>
+              <div class="c-q">Haz clic en cualquier bloque para saltar directo.</div>
             </div>
             <div class="c-card">
-              <div class="keypad-top" style="margin-bottom:2px"><span class="c-name">T baja (Liberación)</span><span class="c-val" style="color:var(--warn)" id="sg-v-tl">0.45 s</span></div>
-              <div class="seg-bar" id="sg-b-tl" data-seg="tl"></div>
-              <div class="c-q">Bloques finales rojos avisan riesgo de colapso alveolar.</div>
+              <div class="sec-h"><span class="c-name" style="color:var(--ink);text-transform:none">T baja</span><span class="c-val" id="sg-v-tl" style="color:var(--accent)">0.45 s</span></div>
+              <div class="seg-bar" id="sg-b-tl"></div>
+              <div class="c-q">Verde = seguro · Ámbar/rojo = riesgo de colapso.</div>
             </div>
             <div class="c-card">
-              <div class="keypad-top" style="margin-bottom:2px"><span class="c-name">Esfuerzo Pmus</span><span class="c-val" style="color:var(--err)" id="sg-v-pm">5 cmH₂O</span></div>
-              <div class="seg-bar" id="sg-b-pm" data-seg="pm"></div>
-              <div class="c-q">Bloques altos disparan presión transpulmonar oculta.</div>
+              <div class="sec-h"><span class="c-name" style="color:var(--ink);text-transform:none">Esfuerzo Pmus</span><span class="c-val" id="sg-v-pm" style="color:var(--accent)">5 cmH₂O</span></div>
+              <div class="seg-bar" id="sg-b-pm"></div>
+              <div class="c-q">Bloques altos alertan riesgo de P-SILI.</div>
             </div>
           </div>
 
-          <!-- 5. NEEDLE TACHOMETERS -->
+          <!-- 5. TACHOMETER NEEDLE GAUGE -->
           <div id="panel-tach" class="ctrl-panel">
             <div class="tach-grid">
               <div class="tach-card">
-                <div class="c-name">P alta</div>
+                <span class="c-name" style="font-size:0.75rem">P alta</span>
                 <div class="dial-wrap" id="tc-ph" data-drag="ph"></div>
                 <div class="step-pair"><button class="st-btn" data-adj="ph" data-d="-2">−</button><button class="st-btn" data-adj="ph" data-d="2">+</button></div>
               </div>
               <div class="tach-card">
-                <div class="c-name">T baja</div>
+                <span class="c-name" style="font-size:0.75rem">T baja</span>
                 <div class="dial-wrap" id="tc-tl" data-drag="tl"></div>
                 <div class="step-pair"><button class="st-btn" data-adj="tl" data-d="-0.05">−</button><button class="st-btn" data-adj="tl" data-d="0.05">+</button></div>
               </div>
               <div class="tach-card wide">
-                <div class="c-name">Esfuerzo paciente (Pmus)</div>
+                <span class="c-name" style="font-size:0.75rem">Esfuerzo Espontáneo (Pmus)</span>
                 <div class="dial-wrap" id="tc-pm" data-drag="pm"></div>
                 <div class="step-pair"><button class="st-btn" data-adj="pm" data-d="-2">−</button><button class="st-btn" data-adj="pm" data-d="2">+</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. NUMERIC SCROLL DRUM (VENTILATOR TUMBLER!) -->
+          <div id="panel-drum" class="ctrl-panel">
+            <div class="drum-grid">
+              <div class="drum-col">
+                <span class="c-name" style="font-size:0.75rem">P alta</span>
+                <button class="drum-btn" data-adj="ph" data-d="1">▲</button>
+                <div class="drum-window" data-drag="ph">
+                  <span class="drum-ghost" id="dr-hi-ph">29</span>
+                  <span class="drum-now" id="dr-v-ph">28</span>
+                  <span class="drum-ghost" id="dr-lo-ph">27</span>
+                </div>
+                <button class="drum-btn" data-adj="ph" data-d="-1">▼</button>
+                <small style="font-family:var(--f-mono);font-size:0.65rem;color:var(--muted)">cmH₂O</small>
+              </div>
+              <div class="drum-col">
+                <span class="c-name" style="font-size:0.75rem">T baja</span>
+                <button class="drum-btn" data-adj="tl" data-d="0.05">▲</button>
+                <div class="drum-window" data-drag="tl">
+                  <span class="drum-ghost" id="dr-hi-tl">0.50</span>
+                  <span class="drum-now" id="dr-v-tl">0.45</span>
+                  <span class="drum-ghost" id="dr-lo-tl">0.40</span>
+                </div>
+                <button class="drum-btn" data-adj="tl" data-d="-0.05">▼</button>
+                <small style="font-family:var(--f-mono);font-size:0.65rem;color:var(--muted)">seg</small>
+              </div>
+              <div class="drum-col">
+                <span class="c-name" style="font-size:0.75rem">Pmus</span>
+                <button class="drum-btn" data-adj="pm" data-d="1">▲</button>
+                <div class="drum-window" data-drag="pm">
+                  <span class="drum-ghost" id="dr-hi-pm">6</span>
+                  <span class="drum-now" id="dr-v-pm">5</span>
+                  <span class="drum-ghost" id="dr-lo-pm">4</span>
+                </div>
+                <button class="drum-btn" data-adj="pm" data-d="-1">▼</button>
+                <small style="font-family:var(--f-mono);font-size:0.65rem;color:var(--muted)">cmH₂O</small>
+              </div>
+            </div>
+            <div class="c-q" style="text-align:center">Arrastra verticalmente, usa la rueda del mouse o toca ▲ / ▼.</div>
+          </div>
+
+          <!-- 7. DIRECT-TAP CLINICAL SCALE CHIPS (ZERO DRAG!) -->
+          <div id="panel-chips" class="ctrl-panel">
+            <div class="c-card">
+              <div class="sec-h"><span class="c-name" style="color:var(--ink);text-transform:none">P alta (cmH₂O)</span><span class="c-val" id="ch-v-ph" style="color:var(--accent)">28</span></div>
+              <div class="chips-row">
+                <button class="chip-v" data-q="ph" data-v="18">18</button>
+                <button class="chip-v" data-q="ph" data-v="22">22</button>
+                <button class="chip-v" data-q="ph" data-v="26">26</button>
+                <button class="chip-v" data-q="ph" data-v="28">28</button>
+                <button class="chip-v" data-q="ph" data-v="32">32</button>
+                <button class="chip-v" data-q="ph" data-v="35">35</button>
+              </div>
+            </div>
+            <div class="c-card">
+              <div class="sec-h"><span class="c-name" style="color:var(--ink);text-transform:none">T baja (seg)</span><span class="c-val" id="ch-v-tl" style="color:var(--accent)">0.45</span></div>
+              <div class="chips-row">
+                <button class="chip-v" data-q="tl" data-v="0.30">0.30</button>
+                <button class="chip-v" data-q="tl" data-v="0.40">0.40</button>
+                <button class="chip-v" data-q="tl" data-v="0.45">0.45</button>
+                <button class="chip-v" data-q="tl" data-v="0.60">0.60</button>
+                <button class="chip-v" data-q="tl" data-v="0.80">0.80</button>
+                <button class="chip-v" data-q="tl" data-v="1.05">1.05</button>
+              </div>
+            </div>
+            <div class="c-card">
+              <div class="sec-h"><span class="c-name" style="color:var(--ink);text-transform:none">Esfuerzo Pmus</span><span class="c-val" id="ch-v-pm" style="color:var(--accent)">5</span></div>
+              <div class="chips-row">
+                <button class="chip-v" data-q="pm" data-v="0">0</button>
+                <button class="chip-v" data-q="pm" data-v="3">3</button>
+                <button class="chip-v" data-q="pm" data-v="5">5</button>
+                <button class="chip-v" data-q="pm" data-v="9">9</button>
+                <button class="chip-v" data-q="pm" data-v="14">14</button>
+                <button class="chip-v" data-q="pm" data-v="18">18</button>
               </div>
             </div>
           </div>
@@ -758,14 +1075,14 @@
         <!-- CENTER STAGE -->
         <section class="col">
           <div>
-            <div class="sec-h"><span>Modelo Visual del Pulmón</span><span id="lung-lbl">Malla Alveolar Hexagonal</span></div>
+            <div class="sec-h"><span>Modelo Visual del Pulmón</span><span id="lung-lbl">Malla Hexagonal</span></div>
             <div class="lung-box">
               <div id="thorax-layer"><img id="thorax-img" src="./thorax_core.jpg" alt="Tórax 3D" /></div>
               <canvas id="c-lung"></canvas>
             </div>
           </div>
           <div>
-            <div class="sec-h"><span>Curva Presión &amp; Liberación</span><span id="wave-lbl">Pm 25.5 · Corte 69% PEF</span></div>
+            <div class="sec-h"><span>Curva del Monitor</span><span id="wave-lbl">Pm 25.5 · Corte 69% PEF</span></div>
             <div class="wave-box"><canvas id="c-wave"></canvas></div>
           </div>
         </section>
@@ -792,7 +1109,7 @@
 
           <div class="verdict">
             <strong id="v-title">Pulmón abierto y armónico</strong>
-            <span id="v-desc">Prueba arriba los 5 estilos de control (Dial, Botones, Faders, Bloques, Aguja) junto a tus combinaciones de color favoritas.</span>
+            <span id="v-desc">Explora las 4 pestañas arriba y guarda hasta 3 combinaciones en "Tus Favoritos" para compararlas con un clic.</span>
           </div>
         </aside>
       </div>
@@ -805,77 +1122,122 @@
   const root = document.documentElement;
 
   const RECIPES = {
-    ghibli_jade:   { bg:'parchment',  pal:'jade_ochre',  ink:'warm',   font:'fraunces', mono:'ibm',       shape:'organic', ctrl:'braun',    lung:'mesh' },
-    linen_clay:    { bg:'sand_clay',  pal:'clay_sage',   ink:'warm',   font:'fraunces', mono:'ibm',       shape:'organic', ctrl:'keypad',   lung:'watercolor' },
-    sage_matcha:   { bg:'sage_mist',  pal:'olive_terra', ink:'warm',   font:'outfit',   mono:'ibm',       shape:'soft',    ctrl:'fader',    lung:'mesh' },
-    sand_petrol:   { bg:'linen',      pal:'petrol_amber',ink:'warm',   font:'zilla',    mono:'ibm',       shape:'sharp',   ctrl:'braun',    lung:'etch' },
-    night_jade:    { bg:'warm_night', pal:'mint_gold',   ink:'warm',   font:'fraunces', mono:'jetbrains', shape:'organic', ctrl:'braun',    lung:'mesh' },
-    forest_gold:   { bg:'forest_dark',pal:'gold_sage',   ink:'warm',   font:'cormorant',mono:'ibm',       shape:'soft',    ctrl:'segments', lung:'holo' },
-    porcelain_med: { bg:'porcelain',  pal:'cobalt_emer', ink:'pure',   font:'manrope',  mono:'jetbrains', shape:'soft',    ctrl:'keypad',   lung:'cad' },
-    titanium_hud:  { bg:'titanium',   pal:'orange_cyan', ink:'chrome', font:'rajdhani', mono:'tech',      shape:'bevel',   ctrl:'tach',     lung:'thorax3d' }
+    ghibli_jade:    { bg:'parchment',   pal:'jade_ochre',    ink:'warm',   font:'fraunces',   mono:'ibm',       shape:'organic',   tex:'grain',     border:'normal', density:'balanced', scale:'normal', wave:'area',      ctrl:'braun',    lung:'mesh' },
+    rice_cypress:   { bg:'rice_paper',  pal:'cypress_bronze',ink:'warm',   font:'newsreader', mono:'ibm',       shape:'organic',   tex:'flat',      border:'normal', density:'airy',     scale:'normal', wave:'clean',     ctrl:'braun',    lung:'watercolor' },
+    linen_clay:     { bg:'sand_clay',   pal:'clay_sage',     ink:'warm',   font:'dmserif',    mono:'ibm',       shape:'organic',   tex:'grain',     border:'normal', density:'balanced', scale:'normal', wave:'area',      ctrl:'keypad',   lung:'watercolor' },
+    sage_matcha:    { bg:'sage_mist',   pal:'olive_terra',   ink:'warm',   font:'outfit',     mono:'ibm',       shape:'pill_card', tex:'flat',      border:'normal', density:'balanced', scale:'normal', wave:'area',      ctrl:'fader',    lung:'mesh' },
+    sand_petrol:    { bg:'linen',       pal:'petrol_amber',  ink:'warm',   font:'zilla',      mono:'ibm',       shape:'sharp',     tex:'tactile',   border:'normal', density:'balanced', scale:'normal', wave:'clean',     ctrl:'braun',    lung:'etch' },
+    cream_plum:     { bg:'cream_blush', pal:'plum_teal',     ink:'warm',   font:'cormorant',  mono:'ibm',       shape:'organic',   tex:'editorial', border:'normal', density:'airy',     scale:'normal', wave:'area',      ctrl:'chips',    lung:'watercolor' },
+    arena_copper:   { bg:'sand_clay',   pal:'ocean_copper',  ink:'warm',   font:'bricolage',  mono:'fira',      shape:'soft',      tex:'grain',     border:'normal', density:'balanced', scale:'normal', wave:'dual',      ctrl:'drum',     lung:'mesh' },
+    porcelain_med:  { bg:'porcelain',   pal:'cobalt_emer',   ink:'pure',   font:'manrope',    mono:'jetbrains', shape:'soft',      tex:'grid',      border:'normal', density:'balanced', scale:'large',  wave:'projector', ctrl:'keypad',   lung:'cad' },
+    night_jade:     { bg:'warm_night',  pal:'mint_gold',     ink:'warm',   font:'fraunces',   mono:'jetbrains', shape:'organic',   tex:'grain',     border:'normal', density:'balanced', scale:'normal', wave:'glow',      ctrl:'braun',    lung:'mesh' },
+    forest_gold:    { bg:'forest_dark', pal:'gold_sage',     ink:'warm',   font:'cormorant',  mono:'ibm',       shape:'soft',      tex:'glass',     border:'normal', density:'balanced', scale:'normal', wave:'glow',      ctrl:'segments', lung:'holo' },
+    espresso_jade:  { bg:'espresso',    pal:'mint_gold',     ink:'warm',   font:'newsreader', mono:'fira',      shape:'organic',   tex:'grain',     border:'normal', density:'balanced', scale:'normal', wave:'area',      ctrl:'drum',     lung:'mesh' },
+    slate_sage:     { bg:'slate_teal',  pal:'sage_sand',     ink:'chrome', font:'jakarta',    mono:'jetbrains', shape:'soft',      tex:'glass',     border:'normal', density:'balanced', scale:'normal', wave:'dual',      ctrl:'chips',    lung:'mesh' },
+    indigo_sand:    { bg:'indigo_soft', pal:'sand_sky',      ink:'warm',   font:'sora',       mono:'fira',      shape:'organic',   tex:'glass',     border:'normal', density:'balanced', scale:'normal', wave:'glow',      ctrl:'fader',    lung:'holo' },
+    carbon_amber:   { bg:'carbon',      pal:'gold_sage',     ink:'warm',   font:'space',      mono:'ibm',       shape:'sharp',     tex:'tactile',   border:'normal', density:'compact',  scale:'normal', wave:'clean',     ctrl:'segments', lung:'cad' },
+    obsidian_coral: { bg:'warm_night',  pal:'coral_mint',    ink:'warm',   font:'bricolage',  mono:'jetbrains', shape:'organic',   tex:'flat',      border:'normal', density:'balanced', scale:'normal', wave:'area',      ctrl:'keypad',   lung:'watercolor' },
+    titanium_hud:   { bg:'titanium',    pal:'orange_cyan',   ink:'chrome', font:'rajdhani',   mono:'tech',      shape:'bevel',     tex:'grid',      border:'bold',   density:'compact',  scale:'normal', wave:'dual',      ctrl:'tach',     lung:'thorax3d' }
   };
 
-  const st = { ...RECIPES.ghibli_jade, rcp: 'ghibli_jade', ph: 28, tl: 0.45, pm: 5, t: 0 };
+  const STYLE_KEYS = ['bg','pal','ink','font','mono','shape','tex','border','density','scale','wave','ctrl','lung'];
+  const st = {
+    ...RECIPES.ghibli_jade,
+    rcp: 'ghibli_jade',
+    customColors: null,
+    pack: { braun: true, keypad: true, fader: false, segments: true, tach: false, drum: false, chips: true, day_night: true },
+    activeSlot: 1,
+    ph: 28, tl: 0.45, pm: 5, t: 0
+  };
 
   const CFG = {
     ph: { min: 14, max: 36, step: 1,    warnAt: 29, errAt: 32, unit: 'cmH₂O', fmt: v => String(Math.round(v)) },
     tl: { min: 0.20, max: 1.20, step: 0.05, warnAt: 0.65, errAt: 0.85, unit: 's', fmt: v => Number(v).toFixed(2) },
     pm: { min: 0, max: 20, step: 1,     warnAt: 10, errAt: 14, unit: 'cmH₂O', fmt: v => String(Math.round(v)) }
   };
-  const CTRL_LBL = { braun:'① Dial Braun', keypad:'② Botonera Rápida', fader:'③ Faders Verticales', segments:'④ Barras Segmentadas', tach:'⑤ Tacómetro de Aguja' };
-  const LUNG_LBL = { mesh:'Malla Alveolar Hexagonal', watercolor:'Acuarela Botánica', thorax3d:'Tórax 3D Translúcido', etch:'Lámina Grabado', cad:'Ingeniería CAD', holo:'Holograma Geométrico' };
-
-  function recipeSummary() {
-    return `Fondo: ${st.bg} | Paleta: ${st.pal} | Letras: ${st.ink} | Fuente: ${st.font}+${st.mono} | Formas: ${st.shape} | Controles: ${CTRL_LBL[st.ctrl]} | Pulmón: ${LUNG_LBL[st.lung]}`;
-  }
+  const CTRL_LBL = { braun:'① Dial Braun', keypad:'② Botonera Rápida', fader:'③ Faders Verticales', segments:'④ Barras Segmentadas', tach:'⑤ Tacómetro Aguja', drum:'⑥ Tambor Numérico', chips:'⑦ Píldoras 1-Toque' };
+  const LUNG_LBL = { mesh:'Malla Hexagonal', watercolor:'Acuarela Botánica', thorax3d:'Tórax 3D Translúcido', etch:'Lámina Grabado', cad:'Ingeniería CAD', holo:'Holograma Geométrico' };
 
   function cssVar(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
+  function hexToLuma(hex) {
+    const h = (hex || '#000000').replace('#', '');
+    if (h.length !== 6) return 0.5;
+    const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
 
-  // 1. Minimalist Braun Arc Dial SVG
+  function applyCustomColors() {
+    const c = st.customColors;
+    const vars = ['--bg','--surface','--accent','--accent-2','--accent-ink','--ok'];
+    if (!c) {
+      vars.forEach(v => root.style.removeProperty(v));
+      document.getElementById('custom-badge').textContent = '';
+      return;
+    }
+    root.style.setProperty('--bg', c.bg);
+    root.style.setProperty('--surface', c.surf);
+    root.style.setProperty('--accent', c.acc);
+    root.style.setProperty('--accent-2', c.acc2);
+    root.style.setProperty('--ok', c.acc);
+    root.style.setProperty('--accent-ink', hexToLuma(c.acc) > 0.62 ? '#141210' : '#fffcf4');
+    document.getElementById('custom-badge').textContent = `Color libre activo (${c.bg} / ${c.acc})`;
+  }
+
+  function syncPickersFromComputed() {
+    if (st.customColors) return;
+    const toHex = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
+    const bg = toHex(cssVar('--bg')), sf = toHex(cssVar('--surface')), ac = toHex(cssVar('--accent')), ac2 = toHex(cssVar('--accent-2'));
+    if (bg) document.getElementById('cp-bg').value = bg;
+    if (sf) document.getElementById('cp-surf').value = sf;
+    if (ac) document.getElementById('cp-acc').value = ac;
+    if (ac2) document.getElementById('cp-acc2').value = ac2;
+  }
+
+  function recipeSummary() {
+    const enabledPack = Object.keys(st.pack).filter(k => st.pack[k]).join(', ');
+    const cp = st.customColors ? ` | Custom(${st.customColors.bg}, ${st.customColors.surf}, ${st.customColors.acc}, ${st.customColors.acc2})` : '';
+    return `Fondo: ${st.bg} | Paleta: ${st.pal}${cp} | Textura: ${st.tex} | Borde: ${st.border} | Fuente: ${st.font}+${st.mono} | Tinta: ${st.ink} | Formas: ${st.shape} | Densidad: ${st.density} | Escala: ${st.scale} | Curva: ${st.wave} | Control activo: ${CTRL_LBL[st.ctrl]} | Pulmón: ${LUNG_LBL[st.lung]} | Pack App: [${enabledPack}]`;
+  }
+
   function drawBraunDial(k) {
     const el = document.getElementById(`br-${k}`), c = CFG[k], v = st[k];
     const f = Math.max(0, Math.min(1, (v - c.min) / (c.max - c.min)));
-    const r = 38, cx = 46, cy = 46, circ = 2 * Math.PI * r, sweep = circ * 0.75;
-    const dash = sweep * f;
-    const deg = -135 + f * 270;
-    const rad = (deg - 90) * Math.PI / 180;
-    const kx = cx + 24 * Math.cos(rad), ky = cy + 24 * Math.sin(rad);
+    const r = 37, cx = 45, cy = 45, circ = 2 * Math.PI * r, sweep = circ * 0.75;
+    const dash = sweep * f, deg = -135 + f * 270, rad = (deg - 90) * Math.PI / 180;
+    const kx = cx + 23 * Math.cos(rad), ky = cy + 23 * Math.sin(rad);
     const col = v >= c.errAt ? cssVar('--err') : (v >= c.warnAt ? cssVar('--warn') : cssVar('--accent'));
     const line = cssVar('--line'), surf = cssVar('--surface');
-    el.innerHTML = `<svg viewBox="0 0 92 92">
+    el.innerHTML = `<svg viewBox="0 0 90 90">
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${line}" stroke-width="6" stroke-dasharray="${sweep.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(135 ${cx} ${cy})"/>
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(135 ${cx} ${cy})"/>
-      <circle cx="${cx}" cy="${cy}" r="29" fill="${surf}" stroke="${line}" stroke-width="1.5"/>
+      <circle cx="${cx}" cy="${cy}" r="28" fill="${surf}" stroke="${line}" stroke-width="1.4"/>
       <circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="3" fill="${col}"/>
     </svg><div class="dial-center"><strong style="color:${col}">${c.fmt(v)}</strong><small>${c.unit}</small></div>`;
   }
 
-  // 5. Needle Tachometer SVG
   function drawTachDial(k) {
     const el = document.getElementById(`tc-${k}`), c = CFG[k], v = st[k];
     const f = Math.max(0, Math.min(1, (v - c.min) / (c.max - c.min)));
-    const cx = 46, cy = 46, deg = -135 + f * 270;
+    const cx = 45, cy = 45, deg = -135 + f * 270;
     const pt = (r, d) => { const a = (d - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
     const acc = cssVar('--accent'), line = cssVar('--line'), err = cssVar('--err'), surf = cssVar('--surface');
     let ticks = '';
     for (let i = 0; i < 15; i++) {
       const tf = i / 14, d = -135 + tf * 270, lit = tf <= f + 0.01;
-      const [x1, y1] = pt(31, d), [x2, y2] = pt(40, d);
-      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${!lit ? line : (tf > 0.78 ? err : acc)}" stroke-width="${lit ? 2.6 : 1.6}" stroke-linecap="round"/>`;
+      const [x1, y1] = pt(30, d), [x2, y2] = pt(39, d);
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${!lit ? line : (tf > 0.78 ? err : acc)}" stroke-width="${lit ? 2.5 : 1.5}" stroke-linecap="round"/>`;
     }
-    const [nx, ny] = pt(40, deg), [bx, by] = pt(20, deg);
-    el.innerHTML = `<svg viewBox="0 0 92 92"><circle cx="${cx}" cy="${cy}" r="43" fill="${surf}" stroke="${line}" stroke-width="1.8"/>${ticks}<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${v >= c.errAt ? err : acc}" stroke-width="2.6" stroke-linecap="round"/></svg><div class="dial-center"><strong>${c.fmt(v)}</strong><small>${c.unit}</small></div>`;
+    const [nx, ny] = pt(39, deg), [bx, by] = pt(19, deg);
+    el.innerHTML = `<svg viewBox="0 0 90 90"><circle cx="${cx}" cy="${cy}" r="42" fill="${surf}" stroke="${line}" stroke-width="1.6"/>${ticks}<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${v >= c.errAt ? err : acc}" stroke-width="2.5" stroke-linecap="round"/></svg><div class="dial-center"><strong>${c.fmt(v)}</strong><small>${c.unit}</small></div>`;
   }
 
-  // 4. Clickable Segmented Bars
   function drawSegments(k) {
     const bar = document.getElementById(`sg-b-${k}`), c = CFG[k], v = st[k];
     const f = Math.max(0, Math.min(1, (v - c.min) / (c.max - c.min)));
     const N = 12, litN = Math.max(1, Math.round(f * N));
     document.getElementById(`sg-v-${k}`).textContent = `${c.fmt(v)} ${c.unit}`;
     bar.innerHTML = Array.from({ length: N }, (_, i) => {
-      const segF = (i + 1) / N;
-      const valAt = c.min + segF * (c.max - c.min);
+      const valAt = c.min + ((i + 1) / N) * (c.max - c.min);
       const cls = i < litN ? ('lit' + (valAt >= c.errAt ? ' err' : (valAt >= c.warnAt ? ' warn' : ''))) : '';
       return `<div class="seg-cell ${cls}" data-seg-idx="${i}"></div>`;
     }).join('');
@@ -885,18 +1247,18 @@
         const raw = c.min + (idx / (N - 1)) * (c.max - c.min);
         const dec = (String(c.step).split('.')[1] || '').length;
         st[k] = Number((Math.round(raw / c.step) * c.step).toFixed(dec));
-        syncAll();
+        syncControlsUI();
       });
     });
   }
 
   function syncControlsUI() {
-    ['braun','keypad','fader','segments','tach'].forEach(p => {
+    ['braun','keypad','fader','segments','tach','drum','chips'].forEach(p => {
       document.getElementById(`panel-${p}`).classList.toggle('show', st.ctrl === p);
     });
     document.getElementById('ctrl-lbl').textContent = CTRL_LBL[st.ctrl];
     ['ph','tl','pm'].forEach(k => {
-      const c = CFG[k], v = st[k];
+      const c = CFG[k], v = st[k], dec = (String(c.step).split('.')[1] || '').length;
       const f = Math.max(0, Math.min(1, (v - c.min) / (c.max - c.min)));
       drawBraunDial(k);
       drawTachDial(k);
@@ -905,6 +1267,12 @@
       document.getElementById(`fd-v-${k}`).textContent = c.fmt(v);
       document.getElementById(`fd-f-${k}`).style.height = `${Math.round(f * 100)}%`;
       document.getElementById(`fd-t-${k}`).style.bottom = `${Math.round(f * 100)}%`;
+      document.getElementById(`ch-v-${k}`).textContent = c.fmt(v);
+      const hi = Math.min(c.max, Number((v + c.step).toFixed(dec)));
+      const lo = Math.max(c.min, Number((v - c.step).toFixed(dec)));
+      document.getElementById(`dr-hi-${k}`).textContent = v >= c.max ? '·' : c.fmt(hi);
+      document.getElementById(`dr-v-${k}`).textContent = c.fmt(v);
+      document.getElementById(`dr-lo-${k}`).textContent = v <= c.min ? '·' : c.fmt(lo);
     });
     document.querySelectorAll('[data-q]').forEach(b => {
       b.dataset.active = Math.abs(st[b.dataset.q] - Number(b.dataset.v)) < 0.01 ? 'true' : 'false';
@@ -912,16 +1280,24 @@
   }
 
   function syncAll() {
-    ['bg','pal','ink','font','mono','shape','ctrl','lung'].forEach(k => root.dataset[k] = st[k]);
+    STYLE_KEYS.forEach(k => root.dataset[k] = st[k]);
+    applyCustomColors();
+    syncPickersFromComputed();
     document.querySelectorAll('[data-set]').forEach(b => {
       b.dataset.active = st[b.dataset.set] === b.dataset.val ? 'true' : 'false';
     });
     document.querySelectorAll('[data-rcp]').forEach(b => {
       b.dataset.active = b.dataset.rcp === st.rcp ? 'true' : 'false';
     });
+    document.querySelectorAll('[data-pack]').forEach(b => {
+      const on = !!st.pack[b.dataset.pack];
+      b.dataset.on = on ? 'true' : 'false';
+      const raw = b.textContent.replace(/^✓\s*/, '');
+      b.textContent = on ? `✓ ${raw}` : raw;
+    });
     document.getElementById('thorax-layer').classList.toggle('show', st.lung === 'thorax3d');
     document.getElementById('lung-lbl').textContent = LUNG_LBL[st.lung];
-    document.getElementById('recipe-line').innerHTML = `<strong>Tu receta actual:</strong> ${recipeSummary()}`;
+    document.getElementById('recipe-line').innerHTML = `<strong>Tu receta:</strong> ${recipeSummary()}`;
     syncControlsUI();
   }
 
@@ -931,20 +1307,137 @@
     syncControlsUI();
   }
 
+  // Tabs
+  document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+    const t = btn.dataset.tab;
+    document.querySelectorAll('[data-tab]').forEach(b => b.dataset.active = b.dataset.tab === t ? 'true' : 'false');
+    ['recipes','colors','type','controls'].forEach(id => document.getElementById(`tab-${id}`).classList.toggle('show', id === t));
+  }));
+
+  // Recipe day/night filter
+  document.querySelectorAll('[data-rcp-filter]').forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.rcpFilter;
+    document.querySelectorAll('[data-rcp-filter]').forEach(b => b.dataset.active = b.dataset.rcpFilter === f ? 'true' : 'false');
+    document.querySelectorAll('[data-rcp]').forEach(card => {
+      card.classList.toggle('hidden', f !== 'all' && card.dataset.tone !== f);
+    });
+  }));
+
+  // Curated recipes
   document.querySelectorAll('[data-rcp]').forEach(b => b.addEventListener('click', () => {
     st.rcp = b.dataset.rcp;
+    st.customColors = null;
     Object.assign(st, RECIPES[st.rcp]);
     syncAll();
   }));
+
+  // Modular property buttons
   document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
-    st[b.dataset.set] = b.dataset.val;
+    const prop = b.dataset.set;
+    if (prop === 'bg' || prop === 'pal') st.customColors = null;
+    st[prop] = b.dataset.val;
     st.rcp = 'custom';
     syncAll();
   }));
+
+  // Multi-select simulator user pack
+  document.querySelectorAll('[data-pack]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.pack;
+    st.pack[k] = !st.pack[k];
+    syncAll();
+  }));
+
+  // Custom Color Pickers
+  ['cp-bg','cp-surf','cp-acc','cp-acc2'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      st.customColors = {
+        bg: document.getElementById('cp-bg').value,
+        surf: document.getElementById('cp-surf').value,
+        acc: document.getElementById('cp-acc').value,
+        acc2: document.getElementById('cp-acc2').value
+      };
+      st.rcp = 'custom';
+      syncAll();
+    });
+  });
+  document.getElementById('btn-clear-cp').addEventListener('click', () => { st.customColors = null; syncAll(); });
+
+  // Harmonious Randomizer ("Sorpréndeme")
+  const LIGHT_BGS = ['parchment','rice_paper','linen','sage_mist','sand_clay','cream_blush','porcelain'];
+  const DARK_BGS  = ['warm_night','forest_dark','espresso','carbon','slate_teal','indigo_soft','titanium'];
+  const LIGHT_PALS = ['jade_ochre','cypress_bronze','olive_terra','petrol_amber','matcha_ink','clay_sage','ocean_copper','plum_teal','cobalt_emer','nordic_pine'];
+  const DARK_PALS  = ['mint_gold','gold_sage','sage_sand','sand_sky','coral_mint','orange_cyan'];
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  document.getElementById('btn-random').addEventListener('click', () => {
+    const isLight = Math.random() > 0.42;
+    st.customColors = null;
+    st.rcp = 'custom';
+    st.bg = pick(isLight ? LIGHT_BGS : DARK_BGS);
+    st.pal = pick(isLight ? LIGHT_PALS : DARK_PALS);
+    st.ink = pick(['warm','pure','chrome']);
+    st.font = pick(['fraunces','dmserif','newsreader','cormorant','zilla','outfit','manrope','jakarta','space','sora','bricolage']);
+    st.mono = pick(['ibm','jetbrains','fira','tech']);
+    st.shape = pick(['organic','pill_card','soft','sharp','bevel']);
+    st.tex = pick(['grain','flat','grid','tactile','glass','editorial']);
+    st.wave = pick(['area','clean','glow','projector','dual']);
+    st.ctrl = pick(['braun','keypad','fader','segments','tach','drum','chips']);
+    st.lung = pick(['mesh','watercolor','etch','cad','holo']);
+    syncAll();
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    st.customColors = null;
+    st.rcp = 'ghibli_jade';
+    Object.assign(st, RECIPES.ghibli_jade);
+    syncAll();
+  });
+
+  // 3 LocalStorage Favorite Slots
+  const SLOT_KEY = 'vm_estilo_slots_v2';
+  function readSlots() {
+    try { return JSON.parse(localStorage.getItem(SLOT_KEY) || '{}'); } catch { return {}; }
+  }
+  function writeSlots(obj) {
+    try { localStorage.setItem(SLOT_KEY, JSON.stringify(obj)); } catch {}
+  }
+  function refreshSlotsUI() {
+    const slots = readSlots();
+    document.querySelectorAll('[data-slot]').forEach(b => {
+      const id = b.dataset.slot;
+      const saved = !!slots[id];
+      b.classList.toggle('saved', saved);
+      b.textContent = saved ? `★ Fav ${id} ✓` : `☆ Fav ${id}`;
+      b.style.outline = Number(id) === st.activeSlot ? '2px solid var(--accent)' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.slot;
+    st.activeSlot = Number(id);
+    const slots = readSlots();
+    if (slots[id]) {
+      STYLE_KEYS.forEach(k => { if (slots[id][k]) st[k] = slots[id][k]; });
+      st.customColors = slots[id].customColors || null;
+      st.rcp = slots[id].rcp || 'custom';
+      syncAll();
+    }
+    refreshSlotsUI();
+  }));
+  document.getElementById('btn-save-slot').addEventListener('click', e => {
+    const slots = readSlots();
+    const snap = { rcp: st.rcp, customColors: st.customColors };
+    STYLE_KEYS.forEach(k => snap[k] = st[k]);
+    slots[String(st.activeSlot)] = snap;
+    writeSlots(slots);
+    refreshSlotsUI();
+    e.target.textContent = `✓ Guardado en Fav ${st.activeSlot}`;
+    setTimeout(() => { e.target.textContent = '💾 Guardar actual'; }, 1400);
+  });
+
+  // Control buttons & drags
   document.querySelectorAll('[data-adj]').forEach(b => b.addEventListener('click', () => adj(b.dataset.adj, Number(b.dataset.d))));
   document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { st[b.dataset.q] = Number(b.dataset.v); syncControlsUI(); }));
 
-  // Drag & wheel on Braun & Tachometer Dials
   document.querySelectorAll('[data-drag]').forEach(el => {
     const k = el.dataset.drag;
     let drag = false, sy = 0, acc = 0;
@@ -958,7 +1451,6 @@
     el.addEventListener('wheel', e => { e.preventDefault(); adj(k, e.deltaY < 0 ? CFG[k].step : -CFG[k].step); }, { passive: false });
   });
 
-  // Drag & click on Vertical Console Faders
   document.querySelectorAll('[data-fader]').forEach(track => {
     const k = track.dataset.fader, c = CFG[k];
     const setFromY = clientY => {
@@ -974,12 +1466,6 @@
     window.addEventListener('pointerup', () => { down = false; });
   });
 
-  document.getElementById('btn-toggle-fine').addEventListener('click', e => {
-    const fb = document.getElementById('fine-builder');
-    const hidden = fb.style.display === 'none';
-    fb.style.display = hidden ? 'flex' : 'none';
-    e.target.textContent = hidden ? '⚙ Ocultar ajuste fino ▴' : '⚙ Ajustar pieza por pieza ▾';
-  });
   document.getElementById('btn-rel').addEventListener('click', () => { const cyc = 5.0 + st.tl; st.t = Math.floor(st.t / cyc) * cyc + 5.05; });
   document.getElementById('btn-copy').addEventListener('click', e => {
     const txt = recipeSummary();
@@ -988,6 +1474,7 @@
     setTimeout(() => { e.target.textContent = '📋 Copiar mi configuración'; }, 1800);
   });
 
+  // CANVAS RENDERERS (6 LUNGS + 5 WAVEFORM STYLES)
   function tk() {
     const cs = getComputedStyle(root), g = k => cs.getPropertyValue(k).trim();
     return { bg:g('--canvas-bg'), ink:g('--ink'), muted:g('--muted'), line:g('--line'), grid:g('--grid'), acc:g('--accent'), acc2:g('--accent-2'), ok:g('--ok'), warn:g('--warn'), err:g('--err'), mono:g('--f-mono') };
@@ -1055,7 +1542,6 @@
       ctx.fillStyle = (collapse > 0.35 || stress > 0.35) ? c.err : c.acc;
       ctx.globalAlpha = st.lung === 'watercolor' ? 0.18 : 0.11; ctx.fill(); ctx.globalAlpha = 1;
       ctx.clip();
-
       if (st.lung === 'mesh') {
         const r = 9.5, dx = r * Math.sqrt(3), dy = r * 1.5; let row = 0;
         for (let y = cy - ry; y <= cy + ry; y += dy, row++) {
@@ -1134,22 +1620,62 @@
       ctx.fillStyle = c.muted; ctx.font = `600 10px ${c.mono}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v, padL - 6, y);
     });
     for (let px = 0; px <= pw; px += 3) {
-      if ((((px / pw) * winSec + st.t) % cyc) >= 5.0) { ctx.fillStyle = c.warn; ctx.globalAlpha = 0.16; ctx.fillRect(padL + px, padT, 3.5, ph); }
+      if ((((px / pw) * winSec + st.t) % cyc) >= 5.0) { ctx.fillStyle = c.warn; ctx.globalAlpha = 0.15; ctx.fillRect(padL + px, padT, 3.5, ph); }
     }
     ctx.globalAlpha = 1;
+
+    // Mean airway pressure reference line
     ctx.beginPath(); ctx.strokeStyle = c.ok; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4;
     ctx.moveTo(padL, mapY(pmean)); ctx.lineTo(padL + pw, mapY(pmean)); ctx.stroke(); ctx.setLineDash([]);
 
-    ctx.beginPath(); ctx.strokeStyle = c.acc; ctx.lineWidth = 2.5;
+    // Optional soft area fill (wave === 'area' or 'glow')
+    if (st.wave === 'area' || st.wave === 'glow') {
+      ctx.beginPath();
+      ctx.moveTo(padL, mapY(0));
+      for (let px = 0; px <= pw; px += 2) {
+        const s = (px / pw) * winSec + st.t;
+        const val = (s % cyc) < 5.0 ? st.ph + Math.sin(s * 2.8) * (st.pm * 0.16) : 0;
+        ctx.lineTo(padL + px, mapY(val));
+      }
+      ctx.lineTo(padL + pw, mapY(0)); ctx.closePath();
+      ctx.fillStyle = c.acc; ctx.globalAlpha = st.wave === 'glow' ? 0.12 : 0.18; ctx.fill(); ctx.globalAlpha = 1;
+    }
+
+    // Optional dual curve: secondary flow trace
+    if (st.wave === 'dual') {
+      ctx.beginPath(); ctx.strokeStyle = c.acc2; ctx.lineWidth = 1.8; ctx.globalAlpha = 0.8;
+      for (let px = 0; px <= pw; px += 2) {
+        const s = (px / pw) * winSec + st.t, phS = s % cyc;
+        let fl = 14;
+        if (phS >= 5.0) {
+          const dtR = phS - 5.0;
+          fl = 14 - 13 * Math.exp(-dtR / 0.55);
+        } else if (phS < 0.35) {
+          fl = 14 + 12 * Math.exp(-phS / 0.16);
+        } else {
+          fl = 14 + Math.cos(s * 2.8) * (st.pm * 0.25);
+        }
+        px === 0 ? ctx.moveTo(padL + px, mapY(fl)) : ctx.lineTo(padL + px, mapY(fl));
+      }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
+
+    // Main Pressure waveform
+    ctx.save();
+    if (st.wave === 'glow') { ctx.shadowColor = c.acc; ctx.shadowBlur = 10; }
+    ctx.beginPath(); ctx.strokeStyle = c.acc;
+    ctx.lineWidth = st.wave === 'projector' ? 3.8 : 2.5;
     for (let px = 0; px <= pw; px += 2) {
       const s = (px / pw) * winSec + st.t;
       const val = (s % cyc) < 5.0 ? st.ph + Math.sin(s * 2.8) * (st.pm * 0.16) : 0;
       px === 0 ? ctx.moveTo(padL + px, mapY(val)) : ctx.lineTo(padL + px, mapY(val));
     }
     ctx.stroke();
+    ctx.restore();
+
     ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(padL, padT, pw, ph);
     ctx.fillStyle = c.muted; ctx.font = `600 10px ${c.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText(`Pm ${pmean.toFixed(1)} cmH₂O`, padL + 6, h - 5);
+    ctx.fillText(`Pm ${pmean.toFixed(1)} cmH₂O${st.wave === 'dual' ? ' · +Flujo' : ''}`, padL + 6, h - 5);
     ctx.textAlign = 'right'; ctx.fillStyle = pctPef < 50 ? c.err : c.ok; ctx.fillText(`Corte ${pctPef}% PEF`, padL + pw - 4, h - 5);
   }
 
@@ -1184,7 +1710,7 @@
       document.getElementById('v-desc').textContent = 'Salió demasiado aire durante la liberación y las bases pulmonares alcanzan a colapsar.';
     } else {
       document.getElementById('v-title').textContent = 'Pulmón abierto y armónico';
-      document.getElementById('v-desc').textContent = 'Prueba cambiar los 5 tipos de control (Dial, Botones, Faders, Bloques, Aguja) y elige cuáles llevar a tus 4 simuladores.';
+      document.getElementById('v-desc').textContent = 'Explora las 4 pestañas arriba y guarda hasta 3 combinaciones en "Tus Favoritos" para compararlas con un clic.';
     }
 
     drawLung(inRel, pctPef, ptp);
@@ -1193,6 +1719,7 @@
   }
 
   syncAll();
+  refreshSlotsUI();
   requestAnimationFrame(frame);
 })();
 </script>
