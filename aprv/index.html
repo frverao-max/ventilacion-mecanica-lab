@@ -52,13 +52,16 @@
     canvas { display: block; width: 100%; height: 100%; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-    [data-tip] { cursor: help; text-decoration: underline dotted var(--border); text-underline-offset: 2px; }
-    button[data-tip], .seg-btn[data-tip] { text-decoration: none; cursor: pointer; }
+    [data-tip] { cursor: help; }
+    span[data-tip], label[data-tip] { text-decoration: underline dotted var(--border); text-underline-offset: 2px; }
+    div[data-tip], button[data-tip], select[data-tip], canvas[data-tip] { text-decoration: none; }
+    button[data-tip], select[data-tip] { cursor: pointer; }
+    div[data-tip] { cursor: default; }
     #hover-popover {
-      position: fixed; z-index: 90; max-width: 280px; pointer-events: none;
+      position: fixed; z-index: 95; max-width: 295px; pointer-events: none;
       background: var(--card); color: var(--foreground);
       border: 1.5px solid var(--primary); border-radius: 0.65rem;
-      padding: 0.55rem 0.7rem; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      padding: 0.55rem 0.7rem; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
       font-size: 11.5px; line-height: 1.38;
     }
   </style>
@@ -69,25 +72,25 @@
   <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap items-center gap-2 min-w-0">
       <div class="flex items-center gap-0.5 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)] shrink-0">
-        <button id="lvl-1" class="seg-btn px-2 py-1 text-xs font-bold rounded-md cursor-pointer" data-lvl="1" data-active="false">1 · Básico</button>
-        <button id="lvl-2" class="seg-btn px-2 py-1 text-xs font-bold rounded-md cursor-pointer" data-lvl="2" data-active="true">2 · TCAV™</button>
-        <button id="lvl-3" class="seg-btn px-2 py-1 text-xs font-bold rounded-md cursor-pointer" data-lvl="3" data-active="false">3 · Avanzado</button>
+        <button id="lvl-1" class="seg-btn px-2 py-1 text-xs font-bold rounded-md cursor-pointer" data-lvl="1" data-active="false" data-tip="lvl1">1 · Básico</button>
+        <button id="lvl-2" class="seg-btn px-2 py-1 text-xs font-bold rounded-md cursor-pointer" data-lvl="2" data-active="true" data-tip="lvl2">2 · TCAV™</button>
+        <button id="lvl-3" class="seg-btn px-2 py-1 text-xs font-bold rounded-md cursor-pointer" data-lvl="3" data-active="false" data-tip="lvl3">3 · Avanzado</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-1 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)]">
-        <button class="seg-btn px-2 py-1 text-xs font-semibold rounded-md cursor-pointer" data-case="tcav_optimal" data-active="true">1 · TCAV™ Óptimo</button>
-        <button class="seg-btn px-2 py-1 text-xs font-semibold rounded-md cursor-pointer" data-case="tlow_long" data-active="false">2 · T-low Largo (Colapso)</button>
-        <button class="seg-btn px-2 py-1 text-xs font-semibold rounded-md cursor-pointer" data-case="pendelluft" data-active="false">3 · Pendelluft (Pmus)</button>
-        <button class="seg-btn px-2 py-1 text-xs font-semibold rounded-md cursor-pointer" data-case="copd_danger" data-active="false">4 · EPOC (Peligro)</button>
+        <button class="seg-btn px-2 py-1 text-xs font-semibold rounded-md cursor-pointer" data-case="tcav_optimal" data-active="true" data-tip="case_tcav">1 · TCAV™ Óptimo</button>
+        <button class="seg-btn px-2 py-1 text-xs font-semibold rounded-md cursor-pointer" data-case="tlow_long" data-active="false" data-tip="case_tlow">2 · T-low Largo (Colapso)</button>
+        <button class="seg-btn px-2 py-1 text-xs font-semibold rounded-md cursor-pointer" data-case="pendelluft" data-active="false" data-tip="case_pend">3 · Pendelluft (Pmus)</button>
+        <button class="seg-btn px-2 py-1 text-xs font-semibold rounded-md cursor-pointer" data-case="copd_danger" data-active="false" data-tip="case_copd">4 · EPOC (Peligro)</button>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-1.5">
-      <span id="alarm-banner" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">✓ TCAV™ Estable</span>
+      <span id="alarm-banner" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--content)]" data-tip="alarm">✓ TCAV™ Estable</span>
       <button id="btn-release-now" class="px-2 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer" data-tip="release_now">↓ Soltar ahora</button>
-      <button id="btn-glossary" class="px-2 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">? Siglas</button>
-      <button id="btn-pause" class="px-2 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" title="Pausar/Reanudar">⏸</button>
-      <button id="btn-theme" class="px-2 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" title="Claro/Oscuro">☀/☾</button>
+      <button id="btn-glossary" class="px-2 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer" data-tip="glossary">? Siglas</button>
+      <button id="btn-pause" class="px-2 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tip="pause">⏸</button>
+      <button id="btn-theme" class="px-2 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tip="theme">☀/☾</button>
     </div>
   </header>
 
@@ -97,15 +100,15 @@
     <!-- COLUMN 1 (3/12): TACTILE 4-KNOB APRV DECK -->
     <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-2 lg:overflow-y-auto min-h-0">
       <div class="grid grid-cols-2 gap-1 bg-[var(--content)] p-1 rounded-lg border border-[var(--border)] shrink-0">
-        <button id="tab-vent" class="seg-btn py-1 rounded-md text-xs font-semibold cursor-pointer" data-active="true">🎛 Controles APRV</button>
-        <button id="tab-pat" class="seg-btn py-1 rounded-md text-xs font-semibold cursor-pointer" data-active="false">🫁 Pulmón</button>
+        <button id="tab-vent" class="seg-btn py-1 rounded-md text-xs font-semibold cursor-pointer" data-active="true" data-tip="tab_vent">🎛 Controles APRV</button>
+        <button id="tab-pat" class="seg-btn py-1 rounded-md text-xs font-semibold cursor-pointer" data-active="false" data-tip="tab_pat">🫁 Pulmón</button>
       </div>
 
       <!-- APRV CONTROLS PANE -->
       <div id="pane-vent" class="flex-1 flex flex-col justify-between gap-2 min-h-0">
         <div class="space-y-2">
           <!-- 1. P-high -->
-          <div class="knob-card space-y-1.5" id="tile-phigh">
+          <div class="knob-card space-y-1.5" id="tile-phigh" data-tip="phigh">
             <div class="flex items-center justify-between gap-1">
               <div>
                 <label for="c-phigh" id="lbl-phigh" class="text-xs font-bold text-[var(--primary)]" data-tip="phigh">P-high</label>
@@ -127,7 +130,7 @@
           </div>
 
           <!-- 2. T-low (THE STAR KNOB OF TCAV!) -->
-          <div class="knob-card space-y-1.5" id="tile-tlow">
+          <div class="knob-card space-y-1.5" id="tile-tlow" data-tip="tlow">
             <div class="flex items-center justify-between gap-1">
               <div>
                 <label for="c-tlow" id="lbl-tlow" class="text-xs font-bold text-[var(--primary)]" data-tip="tlow">T-low</label>
@@ -149,7 +152,7 @@
           </div>
 
           <!-- 3. T-high -->
-          <div class="knob-card space-y-1.5" id="tile-thigh">
+          <div class="knob-card space-y-1.5" id="tile-thigh" data-tip="thigh">
             <div class="flex items-center justify-between gap-1">
               <div>
                 <label for="c-thigh" id="lbl-thigh" class="text-xs font-semibold" data-tip="thigh">T-high</label>
@@ -171,7 +174,7 @@
           </div>
 
           <!-- 4. P-low -->
-          <div class="knob-card space-y-1" id="tile-plow">
+          <div class="knob-card space-y-1" id="tile-plow" data-tip="plow">
             <div class="flex items-center justify-between gap-1">
               <div>
                 <label for="c-plow" id="lbl-plow" class="text-xs font-semibold" data-tip="plow">P-low</label>
@@ -193,7 +196,7 @@
 
           <!-- 5. Spontaneous Effort (Pmus) + FiO2 -->
           <div id="box-extra" class="space-y-1.5">
-            <div class="knob-card space-y-1" id="tile-pmus">
+            <div class="knob-card space-y-1" id="tile-pmus" data-tip="pmus">
               <div class="flex items-center justify-between gap-1">
                 <div>
                   <label for="c-pmus" class="text-xs font-semibold" data-tip="pmus">Esfuerzo (P<sub>mus</sub>)</label>
@@ -214,14 +217,14 @@
               </div>
             </div>
 
-            <div class="knob-card" id="tile-fio2">
+            <div class="knob-card" id="tile-fio2" data-tip="fio2">
               <div class="flex justify-between text-[11.5px]"><label for="c-fio2" class="font-medium" data-tip="fio2">FiO₂</label><span class="font-mono font-bold"><span id="vc-fio2">55</span> %</span></div>
               <input id="c-fio2" type="range" min="21" max="100" step="1" value="55" class="w-full mt-1" />
             </div>
           </div>
 
           <!-- LIVE ORDERED IMPACT FEED (IN THE SPACE BELOW CONTROLS!) -->
-          <div id="live-change-feed" class="bg-[var(--content)] border border-[var(--primary)]/50 rounded-lg p-2 space-y-1.5">
+          <div id="live-change-feed" class="bg-[var(--content)] border border-[var(--primary)]/50 rounded-lg p-2 space-y-1.5" data-tip="live_feed">
             <div class="flex items-center justify-between gap-1 border-b border-[var(--card-border)] pb-1">
               <span class="text-[11px] font-bold text-[var(--primary)]">⚡ Efecto de tu cambio (en vivo)</span>
               <span id="feed-action-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)]">Listo</span>
@@ -233,8 +236,8 @@
         </div>
 
         <div class="pt-1 border-t border-[var(--card-border)] flex items-center justify-between text-[11px] font-mono text-[var(--muted-foreground)]">
-          <span>Ciclos/min: <strong id="m-rr-rel" class="text-[var(--foreground)]">12.4</strong></span>
-          <span>Relación: <strong id="m-th-pct" class="text-[var(--primary)]">93%</strong> en T-high</span>
+          <span data-tip="rr_rel">Ciclos/min: <strong id="m-rr-rel" class="text-[var(--foreground)]">12.4</strong></span>
+          <span data-tip="th_pct">Relación: <strong id="m-th-pct" class="text-[var(--primary)]">93%</strong> en T-high</span>
         </div>
       </div>
 
@@ -243,19 +246,19 @@
         <div class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">
           Ajusta el pulmón base para explorar cómo responde APRV en SDRA rígido, heterogéneo o EPOC obstructivo.
         </div>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1">
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1" data-tip="cst">
           <div class="flex justify-between font-medium"><span data-tip="cst">Complianza (C<sub>st</sub>)</span><span class="font-mono font-bold"><span id="v-cst">34</span> mL/cmH₂O</span></div>
           <input id="p-cst" type="range" min="18" max="75" step="1" value="34" class="w-full" />
         </div>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1">
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1" data-tip="raw">
           <div class="flex justify-between font-medium"><span data-tip="raw">Resistencia (R<sub>aw</sub>)</span><span class="font-mono font-bold"><span id="v-raw">10</span> cmH₂O/L/s</span></div>
           <input id="p-raw" type="range" min="6" max="26" step="1" value="10" class="w-full" />
         </div>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1">
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1" data-tip="shunt">
           <div class="flex justify-between font-medium"><span data-tip="shunt">Shunt basal (sin PEEP)</span><span class="font-mono font-bold"><span id="v-shunt">48</span> %</span></div>
           <input id="p-shunt" type="range" min="5" max="60" step="1" value="48" class="w-full" />
         </div>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1">
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1" data-tip="thresh">
           <div class="flex justify-between font-semibold text-[var(--warning)]"><span data-tip="thresh">Umbral Sobredistensión</span><span class="font-mono font-bold"><span id="v-thresh">28</span> cmH₂O</span></div>
           <input id="p-thresh" type="range" min="18" max="34" step="1" value="28" class="w-full" />
           <div class="text-[11px] text-[var(--muted-foreground)]">Al superar este P-high (o en EPOC con atrapamiento), los capilares ventrales se aplastan (Zona 1).</div>
@@ -270,18 +273,18 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col flex-[1.08] min-h-[240px] lg:min-h-0 relative">
         <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-1.5 shrink-0">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold">Pulmón Vivo APRV (Tráquea → Alvéolos → Sangre)</span>
-            <span id="phase-pill" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold border border-[var(--primary)] bg-[var(--content)] text-[var(--primary)]">INFLADO · T-high</span>
+            <span class="text-xs font-bold" data-tip="lung_stage">Pulmón Vivo APRV (Tráquea → Alvéolos → Sangre)</span>
+            <span id="phase-pill" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold border border-[var(--primary)] bg-[var(--content)] text-[var(--primary)]" data-tip="phase_pill">INFLADO · T-high</span>
           </div>
           <div class="flex items-center gap-2.5 text-[11px] text-[var(--muted-foreground)]">
-            <span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--venous)"></span>Sangre sin O₂</span>
-            <span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--arterial)"></span>Sangre con O₂</span>
-            <span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--warning)"></span>Aplasta vaso / Pendelluft</span>
+            <span data-tip="shunt"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--venous)"></span>Sangre sin O₂</span>
+            <span data-tip="spo2"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--arterial)"></span>Sangre con O₂</span>
+            <span data-tip="pend"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--warning)"></span>Aplasta vaso / Pendelluft</span>
           </div>
         </div>
 
         <div class="relative flex-1 min-h-0 rounded-lg border border-[var(--card-border)] overflow-hidden">
-          <canvas id="canvas-lung" class="cursor-pointer"></canvas>
+          <canvas id="canvas-lung" class="cursor-help"></canvas>
           <div id="lung-tooltip" class="hidden pointer-events-none absolute bottom-2 left-2 right-2 px-2.5 py-1.5 rounded-lg bg-[var(--card)]/95 border border-[var(--primary)] text-xs leading-snug shadow-lg"></div>
         </div>
       </div>
@@ -300,7 +303,7 @@
           <div class="flex items-center gap-1 relative">
             <button id="btn-capno-quick" class="seg-btn px-1.5 py-0.5 text-[10.5px] font-semibold rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-active="true" data-tip="capno">Capno</button>
             <button id="btn-curves-menu" class="seg-btn px-1.5 py-0.5 text-[10.5px] font-semibold rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-active="false" data-tip="curves">Curvas ▾</button>
-            <select id="sel-window" class="px-1 py-0.5 text-[10.5px] font-mono rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer" title="Escala de tiempo">
+            <select id="sel-window" class="px-1 py-0.5 text-[10.5px] font-mono rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer" data-tip="window_sec">
               <option value="12" selected>12s</option>
               <option value="18">18s</option>
               <option value="30">30s</option>
@@ -311,17 +314,17 @@
                 <span class="font-bold text-[11px]">Todas las curvas</span>
                 <button id="btn-curves-all" class="text-[10.5px] text-[var(--primary)] font-semibold hover:underline cursor-pointer">Activar todas</button>
               </div>
-              <label class="flex items-center gap-2 cursor-pointer"><input id="chk-c-paw" type="checkbox" checked class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--chart-1)"></span><span>Presión (Paw)</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input id="chk-c-flow" type="checkbox" checked class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--chart-2)"></span><span>Flujo (L/min · %PEF)</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input id="chk-c-capno" type="checkbox" checked class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--foreground)"></span><span>Capnografía (EtCO₂)</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input id="chk-c-vol" type="checkbox" class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--chart-5)"></span><span>Volumen (mL)</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input id="chk-c-palv" type="checkbox" checked class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--muted-foreground)"></span><span>P<sub>alv</sub> (alveolar punteada)</span></label>
-              <label class="flex items-center gap-2 cursor-pointer"><input id="chk-c-pmus" type="checkbox" class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:#d946ef"></span><span>P<sub>mus</sub> (esfuerzo diafragma)</span></label>
+              <label class="flex items-center gap-2 cursor-pointer" data-tip="c_paw"><input id="chk-c-paw" type="checkbox" checked class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--chart-1)"></span><span>Presión (Paw)</span></label>
+              <label class="flex items-center gap-2 cursor-pointer" data-tip="pef"><input id="chk-c-flow" type="checkbox" checked class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--chart-2)"></span><span>Flujo (L/min · %PEF)</span></label>
+              <label class="flex items-center gap-2 cursor-pointer" data-tip="capno"><input id="chk-c-capno" type="checkbox" checked class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--foreground)"></span><span>Capnografía (EtCO₂)</span></label>
+              <label class="flex items-center gap-2 cursor-pointer" data-tip="vrel"><input id="chk-c-vol" type="checkbox" class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--chart-5)"></span><span>Volumen (mL)</span></label>
+              <label class="flex items-center gap-2 cursor-pointer" data-tip="c_palv"><input id="chk-c-palv" type="checkbox" checked class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:var(--muted-foreground)"></span><span>P<sub>alv</sub> (alveolar punteada)</span></label>
+              <label class="flex items-center gap-2 cursor-pointer" data-tip="pmus"><input id="chk-c-pmus" type="checkbox" class="accent-[var(--primary)]" /><span class="w-2.5 h-0.5 rounded" style="background:#d946ef"></span><span>P<sub>mus</sub> (esfuerzo diafragma)</span></label>
             </div>
           </div>
         </div>
 
-        <div class="relative flex-1 min-h-0 rounded-lg border border-[var(--card-border)] overflow-hidden">
+        <div class="relative flex-1 min-h-0 rounded-lg border border-[var(--card-border)] overflow-hidden" data-tip="waves_box">
           <canvas id="canvas-wave"></canvas>
         </div>
       </div>
@@ -332,7 +335,7 @@
 
       <!-- 1. HERO VITALS WITH LIVE DELTA CHIPS -->
       <div class="grid grid-cols-2 gap-1.5 shrink-0">
-        <div id="card-spo2" class="vital-card">
+        <div id="card-spo2" class="vital-card" data-tip="spo2">
           <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
             <span class="font-semibold" data-tip="spo2">SpO₂</span>
             <span id="delta-spo2" class="delta-pill bg-[var(--card)] text-[var(--muted-foreground)]">basal</span>
@@ -344,7 +347,7 @@
           <div class="h-4 mt-1"><canvas id="canvas-pleth"></canvas></div>
         </div>
 
-        <div id="card-co2" class="vital-card">
+        <div id="card-co2" class="vital-card" data-tip="paco2">
           <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
             <span class="font-semibold" data-tip="paco2">PaCO₂</span>
             <span id="delta-co2" class="delta-pill bg-[var(--card)] text-[var(--muted-foreground)]">basal</span>
@@ -358,14 +361,14 @@
             <span id="m-co2-grad" data-tip="co2grad" class="font-bold text-[var(--success)]">Δ 4</span>
           </div>
           <div class="text-[9.5px] font-mono text-[var(--muted-foreground)] flex justify-between mt-0.5">
-            <span>Capnografía</span><span id="m-mv-mini">MV 7.2</span>
+            <span data-tip="capno">Capnografía</span><span id="m-mv-mini" data-tip="mv">MV 7.2</span>
           </div>
         </div>
       </div>
 
       <!-- 2. TCAV %PEF GAUGE + SHUNT / VD / MAP -->
       <div class="vital-card space-y-1.5 shrink-0">
-        <div>
+        <div data-tip="pef">
           <div class="flex items-center justify-between text-[11px]">
             <span class="font-semibold" data-tip="pef">Corte Espiratorio (%PEF)</span>
             <div class="flex items-center gap-1 font-mono">
@@ -384,11 +387,11 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-1 border-t border-[var(--card-border)] text-[11px]">
-          <div>
+          <div data-tip="shunt">
             <div class="flex justify-between"><span data-tip="shunt">Shunt <span class="text-[9.5px] text-[var(--muted-foreground)]">(sin O₂)</span></span><strong id="m-shunt" class="font-mono">14%</strong></div>
             <div class="h-1.5 mt-0.5 rounded-full bg-[var(--card)] overflow-hidden"><div id="bar-shunt" class="h-full" style="width:20%;background:var(--success)"></div></div>
           </div>
-          <div>
+          <div data-tip="vdvt">
             <div class="flex justify-between"><span data-tip="vdvt">Esp. muerto <span class="text-[9.5px] text-[var(--muted-foreground)]">(VD/VT)</span></span><strong id="m-vd" class="font-mono">38%</strong></div>
             <div class="h-1.5 mt-0.5 rounded-full bg-[var(--card)] overflow-hidden"><div id="bar-vd" class="h-full" style="width:38%;background:var(--success)"></div></div>
           </div>
@@ -402,13 +405,13 @@
       </div>
 
       <!-- 3. LIVE TREND <-> T-LOW %PEF MAP -->
-      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 flex flex-col gap-1 flex-1 min-h-[140px]">
+      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 flex flex-col gap-1 flex-1 min-h-[140px]" data-tip="trend_box">
         <div class="flex items-center justify-between gap-1 shrink-0">
           <div class="flex items-center gap-0.5 bg-[var(--card)] p-0.5 rounded-md border border-[var(--border)]">
-            <button id="rtab-trend" class="seg-btn px-2 py-0.5 text-[10.5px] font-semibold rounded cursor-pointer" data-active="true">📈 Tendencia</button>
-            <button id="rtab-tlow" class="seg-btn px-2 py-0.5 text-[10.5px] font-semibold rounded cursor-pointer" data-active="false">📊 Mapa T-low</button>
+            <button id="rtab-trend" class="seg-btn px-2 py-0.5 text-[10.5px] font-semibold rounded cursor-pointer" data-active="true" data-tip="rtab_trend">📈 Tendencia</button>
+            <button id="rtab-tlow" class="seg-btn px-2 py-0.5 text-[10.5px] font-semibold rounded cursor-pointer" data-active="false" data-tip="rtab_tlow">📊 Mapa T-low</button>
           </div>
-          <button id="btn-clear-trend" class="px-1.5 py-0.5 text-[10px] font-medium rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">↺ Limpiar</button>
+          <button id="btn-clear-trend" class="px-1.5 py-0.5 text-[10px] font-medium rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tip="clear_trend">↺ Limpiar</button>
         </div>
 
         <div class="flex-1 min-h-[95px] rounded overflow-hidden">
@@ -416,14 +419,14 @@
         </div>
 
         <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)] shrink-0">
-          <span><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--success)"></span><span id="leg-1">SpO₂</span></span>
-          <span><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--warning)"></span><span id="leg-2">PaCO₂</span></span>
-          <span><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--primary)"></span><span id="leg-3">%PEF</span></span>
+          <span data-tip="spo2"><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--success)"></span><span id="leg-1">SpO₂</span></span>
+          <span data-tip="paco2"><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--warning)"></span><span id="leg-2">PaCO₂</span></span>
+          <span data-tip="pef"><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--primary)"></span><span id="leg-3">%PEF</span></span>
         </div>
       </div>
 
       <!-- 4. PLAIN-SPANISH CAUSE -> EFFECT VERDICT -->
-      <div id="verdict-card" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-1 shrink-0">
+      <div id="verdict-card" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-1 shrink-0" data-tip="verdict">
         <div id="phys-title" class="text-xs font-bold text-[var(--success)]">✓ TCAV™ Óptimo (Pulmón Abierto y Protegido)</div>
         <p id="phys-desc" class="text-[11.5px] leading-snug text-[var(--foreground)]">
           Pulsa <strong>T-low 1.10s</strong> a la izquierda para ver cómo los alvéolos dorsales colapsan de golpe, o sube <strong>Pmus a 15</strong> para ver el Pendelluft.
@@ -452,10 +455,13 @@
     </div>
   </div>
 
-  <!-- FLOATING MOUSE-HOVER CLINICAL POPOVER -->
+  <!-- FLOATING MOUSE-HOVER CLINICAL POPOVER (STARTS WITH SIGLA!) -->
   <div id="hover-popover" class="hidden">
-    <div id="hp-title" class="font-bold text-[var(--primary)] mb-0.5"></div>
-    <div id="hp-body" class="text-[var(--foreground)]"></div>
+    <div class="flex items-center gap-1.5 mb-1">
+      <span id="hp-sigla" class="px-1.5 py-0.5 rounded font-mono text-[10.5px] font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
+      <span id="hp-title" class="font-bold text-[11.5px] text-[var(--primary)] leading-tight"></span>
+    </div>
+    <div id="hp-body" class="text-[var(--foreground)] text-[11px] leading-snug"></div>
   </div>
 
 <script>
@@ -1521,19 +1527,29 @@
     drawLivingLung(0); drawWaveforms(); drawRightChart();
   }
 
-  // Hover/click inspection on living lung
+  // Hover/click inspection on living lung -> opens floating popover right at mouse cursor!
   const lungCanvas = document.getElementById('canvas-lung');
   const lungTip = document.getElementById('lung-tooltip');
   function inspectLungAt(clientX, clientY) {
     const r = lungCanvas.getBoundingClientRect();
     const x = clientX - r.left, y = clientY - r.top;
     const hit = sim.hitZones.find(z => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
-    if (hit) { state.hoverZone = hit.zoneIdx ?? null; lungTip.textContent = hit.msg; lungTip.classList.remove('hidden'); }
-    else { state.hoverZone = null; lungTip.classList.add('hidden'); }
+    if (hit) {
+      state.hoverZone = hit.zoneIdx ?? null;
+      const meta = hit.zoneIdx === 0 ? ['ZONA 1', 'Pulmón Superior (Ventral)']
+        : hit.zoneIdx === 1 ? ['ZONA 2', 'Pulmón Medio']
+        : hit.zoneIdx === 2 ? ['ZONA 3', 'Bases del Pulmón (Dorsal)']
+        : (hit.msg.startsWith('Diafragma') ? ['Pmus', 'Diafragma (Esfuerzo Muscular)'] : ['TRÁQUEA', 'Vía Aérea y Bronquios']);
+      showCustomTip(meta[0], meta[1], hit.msg, clientX, clientY);
+    } else {
+      state.hoverZone = null;
+      hideTip();
+    }
+    if (lungTip) lungTip.classList.add('hidden');
   }
   lungCanvas.addEventListener('mousemove', e => inspectLungAt(e.clientX, e.clientY));
   lungCanvas.addEventListener('click', e => inspectLungAt(e.clientX, e.clientY));
-  lungCanvas.addEventListener('mouseleave', () => { state.hoverZone = null; lungTip.classList.add('hidden'); });
+  lungCanvas.addEventListener('mouseleave', () => { state.hoverZone = null; hideTip(); });
 
   // Levels & cases
   [1, 2, 3].forEach(n => document.getElementById(`lvl-${n}`).addEventListener('click', () => applyLevel(n)));
@@ -1649,41 +1665,70 @@
   syncCurvesUI();
 
   /* =====================================================================
-     FLOATING MOUSE-HOVER CLINICAL TOOLTIP POPOVER (STYLE xLung Pro)
+     FLOATING MOUSE-HOVER CLINICAL TOOLTIP POPOVER (STARTS WITH SIGLA!)
      ===================================================================== */
   const TIP_DICT = {
-    release_now: ['Soltar ahora (Liberación T-low)', 'Dispara inmediatamente una breve caída a P-low para observar en vivo el pico de flujo espiratorio, el corte %PEF y la onda de capnografía.'],
-    phigh: ['P-high (Presión Alta Sostenida)', 'Presión continua que mantiene los alvéolos reclutados y abiertos durante T-high. Si supera el umbral del pulmón, sobredistiende la zona ventral (Zona 1) y baja la MAP.'],
-    tlow: ['T-low (Tiempo de Liberación · Freno del Colapso)', 'El control estrella de TCAV™ (0.25–0.55s). Debe ser tan breve que corte el flujo espiratorio al 50–75% del pico (%PEF): bota CO₂ pero impide que los alvéolos dorsales se cierren.'],
-    thigh: ['T-high (Tiempo en Presión Alta)', 'Tiempo que el pulmón pasa inflado (80–95% del ciclo). Recluta lentamente unidades rígidas. Si es demasiado largo hay menos liberaciones por minuto y sube la PaCO₂.'],
-    plow: ['P-low (Presión Baja durante T-low)', 'En protocolo TCAV™ siempre se fija en 0 cmH₂O para maximizar el gradiente de salida de flujo; la protección anti-colapso NO viene de P-low sino de cortar rápido T-low (PEEPi).'],
-    pmus: ['Pmus (Esfuerzo Espontáneo del Diafragma)', 'Respirar suavemente sobre P-high (4–7 cmH₂O) mejora el retorno venoso y airea bases. Si el esfuerzo es excesivo (>10) roba aire ventral hacia dorsal (Pendelluft) y dispara P-SILI.'],
-    fio2: ['FiO₂ (Fracción Inspirada de Oxígeno)', 'Porcentaje de O₂ entregado (21–100%). No reemplaza el reclutamiento: si T-low es demasiado largo y colapsa las bases (shunt alto), subir FiO₂ apenas compensa.'],
-    cst: ['Cst (Complianza Estática)', 'Elasticidad pulmonar (mL/cmH₂O). En SDRA rígido (25–38) la constante τ es corta y el pulmón colapsa muy rápido; en EPOC (>60) tarda mucho en vaciarse y atrapa presión.'],
-    raw: ['Raw (Resistencia de Vía Aérea)', 'Resistencia bronquial y del tubo (cmH₂O/L/s). Si es alta (EPOC ≥18), alarga τ_exp, atrapa PEEPi peligrosa e inclina la capnografía en "aleta de tiburón".'],
-    shunt: ['Shunt Basal (Qs/Qt sin reclutamiento)', 'Fracción de sangre venosa que atraviesa alvéolos colapsados sin oxigenarse. APRV/TCAV™ recluta estos alvéolos y baja el shunt automáticamente.'],
-    thresh: ['Umbral de Sobredistensión', 'Presión a partir de la cual el pulmón ya no recluta más: aplasta capilares ventrales (Zona 1), sube VD/VT, abre la brecha PaCO₂−EtCO₂ y cae la MAP.'],
-    peepi: ['PEEPi (Presión Intrínseca Terapéutica)', 'Colchón de presión atrapado intencionalmente al cortar T-low rápido (50–75% PEF). Sostiene abiertos los alvéolos dorsales sin poner P-low alto.'],
-    mpaw: ['mPaw (Presión Media de Vía Aérea)', 'Principal determinante de la oxigenación en APRV. Si es excesiva (>26–28) comprime venas cavas y reduce el gasto cardíaco y la MAP.'],
-    vrel: ['Vrel (Volumen Liberado en T-low)', 'Volumen (mL) que sale durante cada breve liberación. Si T-low es muy largo (>0.8s), Vrel supera 600–750 mL → atelectrauma + volutrauma.'],
-    pl: ['PL (Presión Transpulmonar = P-high − Pes + Pmus)', 'Tensión real sobre el parénquima alveolar. Un esfuerzo inspiratorio fuerte sumado a P-high elevado dispara PL > 25 cmH₂O → lesión autoinfligida (P-SILI).'],
-    pend: ['Pendelluft Oculto (mL)', 'Trasvase interno de aire desde alvéolos ventrales hacia dorsales al inicio de un esfuerzo diafragmático intenso, sobredistendiendo el pulmón dorsal sin que el ventilador lo note.'],
-    pef: ['%PEF (Corte del Flujo Pico Espiratorio · TCAV™)', 'Porcentaje del flujo espiratorio máximo al que se corta T-low. Meta TCAV™: 50–75%. <50% = colapso alveolar; >80% = T-low demasiado corto y retención de CO₂.'],
-    capno: ['Capnografía APRV (mmHg en tiempo real)', 'Muestra un pico marcado de CO₂ en cada liberación T-low y ondas menores en cada respiración espontánea (Pmus) sobre T-high.'],
-    curves: ['Selector "Todas las curvas"', 'Activa o desactiva simultáneamente Presión (Paw), Flujo (%PEF), Capnografía (EtCO₂), Volumen pulmonar, Palv punteada y Pmus (esfuerzo del diafragma).'],
-    spo2: ['SpO₂ (Saturación Arterial de Oxígeno)', 'Responde al reclutamiento sostenido en T-high y se desploma cuando T-low es demasiado largo (colapso cíclico dorsal).'],
-    pf: ['Índice PaO₂/FiO₂ (Kirby)', 'Severidad de hipoxemia: >300 normal · 200–300 leve · 100–200 moderada · <100 SDRA severo.'],
-    paco2: ['PaCO₂ (Presión Arterial de CO₂)', 'Normal: 35–45 mmHg. En APRV se controla ajustando la frecuencia de liberaciones (T-high) y la duración de T-low dentro del rango protector.'],
-    ph: ['pH Arterial', 'Equilibrio ácido-base (7.35–7.45). Cae si T-high es demasiado largo o si el espacio muerto (Zona 1 / EPOC) impide eliminar CO₂.'],
-    etco2: ['EtCO₂ (CO₂ al Final de la Espiración)', 'Pico de CO₂ espirado en capnografía. En sobredistensión (Zona 1) o EPOC con caída de MAP, el EtCO₂ cae mientras la PaCO₂ sube.'],
-    co2grad: ['Gradiente PaCO₂ − EtCO₂ (ΔCO₂)', 'Brecha entre CO₂ arterial y espirado (normal ≤5 mmHg). Si supera 12–15 mmHg alerta de espacio muerto alveolar (Zona 1) o bajo gasto cardíaco.'],
-    vdvt: ['VD/VT (Espacio Muerto Fisiológico)', 'Porcentaje del volumen que ventila zonas sin perfusión capilar. Sube cuando P-high o atrapamiento en EPOC aplastan los capilares ventrales.'],
-    map: ['MAP (Presión Arterial Media)', 'Objetivo ≥65 mmHg. En APRV un Pmus suave ayuda al retorno venoso, pero mPaw excesivo o atrapamiento en EPOC desploman la MAP.'],
-    tau: ['τ_exp (Constante de Tiempo Espiratoria = Rexp × Cst)', 'Rapidez con la que se vacía el pulmón. En SDRA rígido es corta (~0.4–0.5s → colapsa rápido); en EPOC es larguísima (>1.5s → atrapamiento severo).'],
-    mp: ['MP (Mechanical Power · J/min)', 'Energía mecánica transferida por minuto al pulmón. Sube peligrosamente cuando T-low es muy largo (gran Vrel) o hay Pendelluft intenso (>20 J/min).']
+    lvl1: ['NIVEL 1', 'Modo Básico (Lenguaje Simple)', 'Muestra los controles en español directo (Presión Alta, Tiempo Soltar) y oculta parámetros avanzados para aprender los fundamentos de APRV.'],
+    lvl2: ['TCAV™', 'Nivel 2 · Time-Controlled Adaptive Ventilation', 'Protocolo clínico estándar de APRV: P-low en 0 cmH₂O y T-low ajustado para cortar el flujo espiratorio entre 50% y 75% del pico (%PEF).'],
+    lvl3: ['NIVEL 3', 'Modo Avanzado (Mecánica Completa)', 'Desbloquea Presión Transpulmonar (PL) y Pendelluft oculto para analizar lesión autoinfligida (P-SILI) por esfuerzo diafragmático alto.'],
+    case_tcav: ['TCAV™', 'Caso 1 · APRV Óptimo (Pulmón Abierto)', 'Paciente con SDRA reclutado correctamente: T-low 0.30s corta en 59% PEF, mantiene PEEPi protectora y evita colapso dorsal.'],
+    case_tlow: ['T-low ↑', 'Caso 2 · Liberación Larga (Colapso)', 'T-low demasiado largo (1.10s → 17% PEF): se escapa el colchón PEEPi, los alvéolos basales colapsan en cada ciclo (atelectrauma) y cae SpO₂.'],
+    case_pend: ['P-SILI', 'Caso 3 · Pendelluft por Esfuerzo Alto', 'Diafragma con Pmus 15 cmH₂O: tracciona tan fuerte que roba aire de zona ventral hacia dorsal (>100 mL) y eleva PL > 30 cmH₂O.'],
+    case_copd: ['EPOC', 'Caso 4 · Obstructivo (Peligro en APRV)', 'En EPOC la constante de tiempo τ es larguísima (>1.5s): APRV atrapa presión severa, aplasta capilares, dispara PaCO₂ y desploma la MAP.'],
+    alarm: ['ESTADO', 'Monitor de Seguridad / Alarmas', 'Resume en vivo las alertas críticas activas: colapso (%PEF <50%), Pendelluft/P-SILI, sobredistensión Zona 1, hipercapnia o hipotensión.'],
+    release_now: ['T-low ↓', 'Soltar Ahora (Liberación Manual)', 'Dispara inmediatamente una caída a P-low para observar en vivo el pico de flujo espiratorio, el corte %PEF y la onda de capnografía.'],
+    glossary: ['SIGLAS', 'Glosario Rápido APRV / TCAV™', 'Abre la tabla completa de siglas médicas de APRV en un solo cuadro de referencia rápida.'],
+    pause: ['PAUSA', 'Congelar / Reanudar Simulación', 'Congela todas las curvas y el pulmón en el instante exacto para analizar ondas en clase o con colegas.'],
+    theme: ['TEMA', 'Modo Oscuro / Claro', 'Alterna entre modo UCI oscuro y fondo claro para proyectores o lectura con luz natural.'],
+    tab_vent: ['APRV', 'Pestaña Controles del Ventilador', 'Ajusta en vivo P-high, T-low, T-high, P-low, Pmus y FiO₂ y observa los efectos ordenados en paralelo.'],
+    tab_pat: ['PULMÓN', 'Pestaña Mecánica del Paciente', 'Modifica complianza (Cst), resistencia (Raw), Shunt basal y umbral de sobredistensión del pulmón simulado.'],
+    phigh: ['P-high', 'Presión Alta Sostenida (cmH₂O)', 'Presión continua que mantiene el pulmón abierto el ~90% del ciclo. Sube SpO₂ al abrir bases; si pasa el umbral aplasta capilares (Zona 1) y baja la MAP.'],
+    tlow: ['T-low', 'Tiempo de Liberación (segundos)', 'Control clave de TCAV™ (0.25–0.55s): bota CO₂ pero corta tan rápido (50–75% PEF) que los alvéolos dorsales no alcanzan a cerrarse.'],
+    thigh: ['T-high', 'Tiempo en Presión Alta (segundos)', 'Tiempo que el pulmón permanece inflado (80–95% del ciclo). Si es muy largo hay menos liberaciones por minuto y sube la PaCO₂.'],
+    plow: ['P-low', 'Presión Baja durante T-low (cmH₂O)', 'En protocolo TCAV™ siempre se fija en 0 cmH₂O para que el flujo salga libre y rápido; el freno anti-colapso viene del tiempo T-low (PEEPi).'],
+    pmus: ['Pmus', 'Esfuerzo Muscular del Diafragma (cmH₂O)', 'Respiración espontánea sobre P-high. Suave (4–7) ayuda al retorno venoso y ventila bases; excesivo (>10) provoca Pendelluft y lesión P-SILI.'],
+    fio2: ['FiO₂', 'Fracción Inspirada de Oxígeno (%)', 'Porcentaje de O₂ entregado (21–100%). Ayuda en alvéolos abiertos, pero NO corrige un Shunt alto por bases colapsadas.'],
+    live_feed: ['EN VIVO', 'Monitor de Efecto de tu Cambio', 'Cada vez que mueves un control arriba, lista en orden exacto (1, 2, 3, 4) qué sube, qué baja y el mecanismo fisiológico.'],
+    rr_rel: ['FR rel', 'Liberaciones por Minuto (Ciclos/min)', 'Número de liberaciones T-low por minuto = 60 / (T-high + T-low). Más liberaciones ayudan a lavar CO₂.'],
+    th_pct: ['% T-high', 'Porcentaje del Ciclo en Presión Alta', 'Fracción del tiempo total que el pulmón pasa inflado (objetivo APRV clásico: 80–95% del ciclo).'],
+    cst: ['Cst', 'Complianza Estática (mL/cmH₂O)', 'Elasticidad pulmonar. SDRA rígido: 25–38 (colapsa rápido); EPOC: >60 (muy distensible pero atrapa aire).'],
+    raw: ['Raw', 'Resistencia de Vía Aérea (cmH₂O/L/s)', 'Oposición al paso de aire en bronquios y tubo. Alta en EPOC (≥18): alarga τ_exp, atrapa PEEPi e inclina la capnografía ("aleta de tiburón").'],
+    shunt: ['Qs/Qt', 'Shunt Intrapulmonar (Sangre sin O₂)', 'Porcentaje de sangre venosa que cruza por alvéolos cerrados sin oxigenarse. Al reclutar con P-high y T-low corto, baja automáticamente.'],
+    thresh: ['UMBRAL', 'Umbral de Sobredistensión (cmH₂O)', 'Presión límite sobre la cual el pulmón ya no recluta más: aplasta capilares (Zona 1), sube VD/VT, abre la brecha ΔCO₂ y baja MAP.'],
+    lung_stage: ['PULMÓN', 'Animación Fisiológica en Tiempo Real', 'Pasa el mouse sobre la Tráquea, cada Zona (1, 2, 3) o el Diafragma abajo para ver su explicación exacta en vivo.'],
+    phase_pill: ['FASE', 'Fase Actual del Ciclo APRV', 'Indica si el ventilador está manteniendo el pulmón inflado (T-high) o ejecutando la breve soltada de aire (T-low).'],
+    peepi: ['PEEPi', 'PEEP Intrínseca Terapéutica (cmH₂O)', 'Colchón de presión atrapado a propósito al cortar T-low rápido (50–75% PEF). Mantiene abiertas las bases sin subir P-low.'],
+    mpaw: ['mPaw', 'Presión Media de Vía Aérea (cmH₂O)', 'Principal motor de la oxigenación en APRV. Si es excesiva (>26–28) comprime el retorno venoso y hace caer la MAP.'],
+    vrel: ['Vrel', 'Volumen Liberado en T-low (mL)', 'Aire que sale en cada liberación. Si T-low es muy largo, Vrel supera 600–750 mL → volutrauma y atelectrauma.'],
+    pl: ['PL', 'Presión Transpulmonar (P-high − Pes + Pmus)', 'Tensión real sobre el tejido alveolar. Si supera 25 cmH₂O (por Pmus alto sumado a P-high) produce lesión autoinfligida (P-SILI).'],
+    pend: ['PEND.', 'Pendelluft Oculto (mL)', 'Trasvase interno de aire desde la zona superior hacia las bases cuando el diafragma tracciona demasiado fuerte, sobredistendiendo bases.'],
+    pef: ['%PEF', 'Corte del Flujo Pico Espiratorio (TCAV™)', 'Porcentaje del flujo espiratorio máximo donde se corta T-low. Meta TCAV™: 50–75% (banda verde). <50% = colapso; >80% = retiene CO₂.'],
+    capno: ['EtCO₂', 'Capnografía en Tiempo Real (mmHg)', 'Muestra un pico de CO₂ en cada liberación T-low y ondas menores en cada respiración espontánea (Pmus) sobre T-high.'],
+    curves: ['CURVAS', 'Menú "Todas las Curvas"', 'Activa o desactiva simultáneamente Presión (Paw), Flujo (%PEF), Capnografía, Volumen, Palv punteada y Pmus.'],
+    window_sec: ['TIEMPO', 'Escala Horizontal de Curvas (s)', 'Cambia cuántos segundos de curvas se ven en pantalla (12s, 18s o 30s) para ver más ciclos APRV a la vez.'],
+    c_paw: ['Paw', 'Curva de Presión en Vía Aérea (cmH₂O)', 'Muestra la meseta sostenida en P-high, las caídas breves a P-low y la línea punteada del colchón PEEPi.'],
+    c_palv: ['Palv', 'Presión Alveolar Real (Línea Punteada)', 'Presión verdadera dentro del alvéolo: durante T-low nunca cae a 0 si el corte %PEF se hace a tiempo (se frena en PEEPi).'],
+    waves_box: ['ONDAS', 'Monitor Multiparamétrico de Curvas', 'Presión (azul), Flujo con banda verde TCAV 50–75% PEF (verde), Capnografía (blanca), Volumen (violeta) y Pmus (magenta).'],
+    spo2: ['SpO₂', 'Saturación Periférica de Oxígeno (%)', 'Porcentaje de hemoglobina con O₂. Sube al abrir alvéolos basales y cae si T-low deja colapsar las bases o si sobredistiende Zona 1.'],
+    pf: ['PaO₂/FiO₂', 'Índice de Kirby (Oxigenación)', 'Gravedad de hipoxemia: >300 normal · 200–300 leve · 100–200 moderada · <100 SDRA severo.'],
+    paco2: ['PaCO₂', 'Presión Arterial de CO₂ (mmHg)', 'Normal: 35–45 mmHg. Sube si hay pocas liberaciones (T-high largo), T-low demasiado corto o mucho Espacio Muerto (VD/VT).'],
+    ph: ['pH', 'Equilibrio Ácido-Base Arterial', 'Normal: 7.35–7.45. Disminuye (acidosis respiratoria) cuando se acumula PaCO₂.'],
+    etco2: ['EtCO₂', 'CO₂ al Final de la Espiración (mmHg)', 'Pico final del capnograma (normal 3–5 mmHg bajo PaCO₂). Si hay sobredistensión (Zona 1), EtCO₂ CAE mientras PaCO₂ SUBE.'],
+    co2grad: ['ΔCO₂', 'Gradiente PaCO₂ − EtCO₂ (mmHg)', 'Brecha entre CO₂ arterial y espirado (normal ≤5 mmHg). Si pasa de 12–15 mmHg delata Espacio Muerto alveolar o bajo gasto cardíaco.'],
+    mv: ['MV', 'Ventilación Minuto Total (L/min)', 'Volumen total movilizado por minuto (liberaciones T-low + respiración espontánea sobre T-high).'],
+    vdvt: ['VD/VT', 'Espacio Muerto Fisiológico (%)', 'Porcentaje del aire que llega a alvéolos SIN sangre capilar (no intercambia CO₂). Sube cuando P-high o EPOC aplastan los vasos.'],
+    map: ['MAP', 'Presión Arterial Media (mmHg)', 'Objetivo ≥65 mmHg. Presión intratorácica excesiva (mPaw alta o atrapamiento en EPOC) frena el retorno venoso y hace caer la MAP.'],
+    tau: ['τ_exp', 'Constante de Tiempo Espiratoria (s)', 'Producto Rexp × Cst: velocidad de vaciado pulmonar. Corta en SDRA (~0.4–0.5s → colapsa rápido); larga en EPOC (>1.5s → atrapa aire).'],
+    mp: ['MP', 'Mechanical Power (Potencia Mecánica · J/min)', 'Energía entregada por minuto al pulmón. Sube peligrosamente (>20 J/min) con T-low muy largo o Pendelluft severo.'],
+    trend_box: ['GRÁFICO', 'Tendencia Temporal / Mapa T-low', 'Permite seguir en vivo cómo evolucionan SpO₂, PaCO₂ y %PEF tras cada cambio, o ver el mapa completo de T-low.'],
+    rtab_trend: ['TENDENCIA', 'Curva Histórica en Vivo', 'Registra paso a paso tus cambios de SpO₂ (verde), PaCO₂ (ámbar) y %PEF (azul) en el tiempo.'],
+    rtab_tlow: ['MAPA', 'Mapa T-low vs %PEF y SpO₂', 'Muestra de un vistazo qué valores de T-low caen dentro de la franja verde segura de TCAV™ (50–75% PEF).'],
+    clear_trend: ['LIMPIAR', 'Reiniciar Tendencia', 'Borra el historial del gráfico de tendencia para iniciar una nueva titulación desde cero.'],
+    verdict: ['RESUMEN', 'Diagnóstico Fisiológico en Vivo', 'Interpreta automáticamente el estado actual del pulmón y sugiere qué parámetro ajustar para estabilizarlo.']
   };
 
   const popover = document.getElementById('hover-popover');
+  const hpSigla = document.getElementById('hp-sigla');
   const hpTitle = document.getElementById('hp-title');
   const hpBody = document.getElementById('hp-body');
   let activeTipEl = null;
@@ -1692,7 +1737,7 @@
     if (!popover || popover.classList.contains('hidden')) return;
     const pad = 14;
     const vw = window.innerWidth || 1280, vh = window.innerHeight || 720;
-    const w = popover.offsetWidth || 260, h = popover.offsetHeight || 90;
+    const w = popover.offsetWidth || 280, h = popover.offsetHeight || 96;
     let left = clientX + pad;
     let top = clientY + pad;
     if (left + w + 8 > vw) left = Math.max(8, clientX - w - pad);
@@ -1700,27 +1745,34 @@
     popover.style.left = `${Math.round(left)}px`;
     popover.style.top = `${Math.round(top)}px`;
   }
+  function showCustomTip(sigla, title, body, clientX, clientY) {
+    if (!popover) return;
+    if (hpSigla) hpSigla.textContent = sigla;
+    if (hpTitle) hpTitle.textContent = title;
+    if (hpBody) hpBody.textContent = body;
+    popover.classList.remove('hidden');
+    positionPopover(clientX, clientY);
+  }
   function showTip(el, clientX, clientY) {
     if (!popover || !el) return;
     const key = el.getAttribute('data-tip');
     const entry = TIP_DICT[key];
     if (!entry) return;
     activeTipEl = el;
-    hpTitle.textContent = entry[0];
-    hpBody.textContent = entry[1];
-    popover.classList.remove('hidden');
-    positionPopover(clientX, clientY);
+    showCustomTip(entry[0], entry[1], entry[2], clientX, clientY);
   }
   function hideTip() {
     activeTipEl = null;
     if (popover) popover.classList.add('hidden');
   }
   document.addEventListener('mouseover', e => {
+    if (e.target && e.target.id === 'canvas-lung') return;
     const target = e.target?.closest?.('[data-tip]');
     if (target) showTip(target, e.clientX || 200, e.clientY || 200);
     else if (activeTipEl) hideTip();
   });
   document.addEventListener('mousemove', e => {
+    if (e.target && e.target.id === 'canvas-lung') return;
     if (activeTipEl) positionPopover(e.clientX || 200, e.clientY || 200);
   });
   document.addEventListener('mouseout', e => {
