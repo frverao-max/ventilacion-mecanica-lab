@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de 12 Tipografías — Simuladores de Ventilación Mecánica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@500;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;600;700&family=Bebas+Neue&family=Bricolage+Grotesque:wght@600;800&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;600;700&family=Exo+2:wght@400;600;700&family=Fira+Code:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&family=Orbitron:wght@600;800&family=Outfit:wght@400;600;700&family=Oxanium:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Quantico:wght@400;700&family=Rajdhani:wght@600;700&family=Saira:wght@400;600;700&family=Share+Tech+Mono&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root, html[data-mode="dark"] {
+      --bg: #0d0d0c;
+      --surface: #161614;
+      --surface-2: #1f1e1b;
+      --ink: #f1ede4;
+      --muted: #9b9588;
+      --line: #2d2b25;
+      --accent: #e0a449;
+      --accent-ink: #11100d;
+      --ok: #38c996;
+      --warn: #e8584a;
+    }
+    html[data-mode="light"] {
+      --bg: #f5f1e8;
+      --surface: #fffdf8;
+      --surface-2: #eee8da;
+      --ink: #191815;
+      --muted: #615b4f;
+      --line: #d6cebc;
+      --accent: #1d4e6b;
+      --accent-ink: #fffdf8;
+      --ok: #1d7a57;
+      --warn: #c73c2e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scrollbar-gutter: stable; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.45; min-height: 100vh; overflow-x: hidden;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 20px 22px 48px; }
+
+    header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; padding-bottom: 16px; border-bottom: 1.5px solid var(--line); margin-bottom: 18px;
+    }
+    .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+    h1 { font-family: 'Fraunces', serif; font-size: clamp(1.5rem, 2.8vw, 2.25rem); line-height: 1.1; margin-top: 4px; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 5px; max-width: 64ch; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 18px;
+    }
+    .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn {
+      font-family: inherit; font-size: 0.78rem; font-weight: 700;
+      padding: 6px 11px; border-radius: 5px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+      transition: all 0.14s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn[data-active="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .fav-bar {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: var(--surface); border: 1.5px solid var(--accent); border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 18px; font-size: 0.82rem;
+    }
+    .fav-bar.show { display: flex; }
+    .fav-bar strong { color: var(--accent); }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+    }
+    @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1.5px solid var(--line); border-radius: 8px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--muted); }
+    .card[data-fav="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent); }
+    .card.hidden { display: none; }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .meta-tag {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
+    }
+    .game-ref { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .fav-btn {
+      padding: 4px 9px; font-size: 0.74rem; font-weight: 700; border-radius: 4px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); white-space: nowrap;
+    }
+    .card[data-fav="true"] .fav-btn { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .sample-title {
+      font-size: calc(1.38rem * var(--zoom, 1)); line-height: 1.12; letter-spacing: -0.015em;
+      color: var(--ink); padding-bottom: 10px; border-bottom: 1px solid var(--line);
+    }
+    .sample-body {
+      font-size: calc(0.84rem * var(--zoom, 1)); color: var(--muted); line-height: 1.48;
+    }
+
+    .metrics-row {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 10px;
+    }
+    .m-k { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+    .m-v {
+      font-size: calc(1.22rem * var(--zoom, 1)); font-weight: 700; line-height: 1.15;
+      font-variant-numeric: tabular-nums; margin-top: 2px;
+    }
+    .m-u { font-size: 0.68rem; color: var(--muted); font-weight: 500; }
+
+    .font-stack {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--muted);
+      padding-top: 8px; border-top: 1px dashed var(--line);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+    }
+    .font-stack strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="kicker">Laboratorio Tipográfico · 12 Familias de Autor</div>
+        <h1>Elige la Tipografía de tus Simuladores</h1>
+        <p class="sub">
+          Compara cómo se leen <strong>títulos, explicaciones clínicas y números reales</strong> (`SpO₂ 96%`, `P alta 28`, `T baja 0.45 s`) en 12 combinaciones inspiradas en videojuegos, anime y diseño editorial. Marca tus favoritas con ★ y dime el número que más te gusta.
+        </p>
+      </div>
+      <div class="group">
+        <button class="btn" id="btn-dark" data-active="true">☾ Fondo Oscuro</button>
+        <button class="btn" id="btn-light" data-active="false">☀ Fondo Claro</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="group">
+        <button class="btn cat-btn" data-cat="all" data-active="true">Todas (12)</button>
+        <button class="btn cat-btn" data-cat="editorial" data-active="false">🎭 Artísticas / RPG (4)</button>
+        <button class="btn cat-btn" data-cat="tactical" data-active="false">🎯 Tácticas / Sci-Fi (4)</button>
+        <button class="btn cat-btn" data-cat="kinetic" data-active="false">⚡ Cinéticas / Modernas (4)</button>
+        <button class="btn cat-btn" data-cat="favs" data-active="false">★ Solo Favoritas (<span id="fav-count">0</span>)</button>
+      </div>
+      <div class="group">
+        <span style="font-size:0.74rem;color:var(--muted);font-weight:700;">Tamaño:</span>
+        <button class="btn zoom-btn" data-zoom="1" data-active="true">A</button>
+        <button class="btn zoom-btn" data-zoom="1.13" data-active="false">A+</button>
+        <button class="btn zoom-btn" data-zoom="1.25" data-active="false">A++</button>
+      </div>
+    </div>
+
+    <div class="fav-bar" id="fav-bar">
+      <div>Tus favoritas elegidas: <strong id="fav-list">—</strong></div>
+      <button class="btn" id="btn-clear-favs">Limpiar ★</button>
+    </div>
+
+    <main class="grid" id="cards-grid"></main>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const FONTS = [
+    {
+      id: '01', cat: 'editorial',
+      name: 'Cormorant Garamond + DM Sans',
+      ref: 'Clair Obscur: Expedition 33 · Claroscuro Belle Époque',
+      disp: "'Cormorant Garamond', Georgia, serif",
+      ui: "'DM Sans', sans-serif",
+      mono: "'IBM Plex Mono', monospace",
+      dispWeight: 700,
+      note: 'Elegancia parisina cinematográfica con números técnicos ultra limpios.'
+    },
+    {
+      id: '02', cat: 'editorial',
+      name: 'Cinzel + Plus Jakarta Sans',
+      ref: 'God of War Ragnarök / Zelda · Monumental AAA',
+      disp: "'Cinzel', Georgia, serif",
+      ui: "'Plus Jakarta Sans', sans-serif",
+      mono: "'IBM Plex Mono', monospace",
+      dispWeight: 700,
+      note: 'Títulos cincelados con peso noble y texto clínico súper legible.'
+    },
+    {
+      id: '03', cat: 'editorial',
+      name: 'Fraunces + Nunito Sans',
+      ref: 'Studio Ghibli / Atlas Vivo · Orgánica y Cálida',
+      disp: "'Fraunces', Georgia, serif",
+      ui: "'Nunito Sans', sans-serif",
+      mono: "'JetBrains Mono', monospace",
+      dispWeight: 700,
+      note: 'Serif suave y expresiva que hace la fisiología cercana y nada fría.'
+    },
+    {
+      id: '04', cat: 'editorial',
+      name: 'Playfair Display + Manrope',
+      ref: 'Metaphor: ReFantazio / Revista Médica de Lujo',
+      disp: "'Playfair Display', Georgia, serif",
+      ui: "'Manrope', sans-serif",
+      mono: "'Azeret Mono', monospace",
+      dispWeight: 700,
+      note: 'Contraste dramático de alta moda editorial combinado con Manrope geométrica.'
+    },
+    {
+      id: '05', cat: 'tactical',
+      name: 'Chakra Petch + Exo 2',
+      ref: 'Evangelion NERV / Cyberpunk · HUD Táctico Anime',
+      disp: "'Chakra Petch', sans-serif",
+      ui: "'Exo 2', sans-serif",
+      mono: "'Share Tech Mono', monospace",
+      dispWeight: 700,
+      note: 'Trazos angulares biselados que lucen como consola japonesa de precisión.'
+    },
+    {
+      id: '06', cat: 'tactical',
+      name: 'Rajdhani + Barlow',
+      ref: 'Metal Gear Solid iDroid / Horizon Focus AR',
+      disp: "'Rajdhani', sans-serif",
+      ui: "'Barlow', sans-serif",
+      mono: "'JetBrains Mono', monospace",
+      dispWeight: 700,
+      note: 'Estética militar-médica Mother Base: ultra compacta, seria y nítida.'
+    },
+    {
+      id: '07', cat: 'tactical',
+      name: 'Orbitron + Saira',
+      ref: 'DOOM Eternal / DMC5 · Visor de Acción Sci-Fi',
+      disp: "'Orbitron', sans-serif",
+      ui: "'Saira', sans-serif",
+      mono: "'Share Tech Mono', monospace",
+      dispWeight: 800,
+      note: 'Títulos de alto impacto futurista con cuerpo Saira muy rápido de leer.'
+    },
+    {
+      id: '08', cat: 'tactical',
+      name: 'Oxanium + Quantico',
+      ref: 'Consola Biomédica Futurista / Hardware UCI',
+      disp: "'Oxanium', sans-serif",
+      ui: "'Sora', sans-serif",
+      mono: "'Azeret Mono', monospace",
+      dispWeight: 700,
+      note: 'Cuadrada y técnica sin perder suavidad: ideal para monitores de cabecera.'
+    },
+    {
+      id: '09', cat: 'kinetic',
+      name: 'Syne + Space Grotesk',
+      ref: 'Persona / Vanguardia Gráfica Japonesa',
+      disp: "'Syne', sans-serif",
+      ui: "'Space Grotesk', sans-serif",
+      mono: "'Space Mono', monospace",
+      dispWeight: 800,
+      note: 'Títulos anchos e imposibles de confundir con ninguna web genérica.'
+    },
+    {
+      id: '10', cat: 'kinetic',
+      name: 'Bebas Neue + Barlow Condensed',
+      ref: 'Persona 5 / Streets of Rage 4 · Impacto Cinético',
+      disp: "'Bebas Neue', sans-serif",
+      ui: "'Barlow', sans-serif",
+      mono: "'JetBrains Mono', monospace",
+      dispWeight: 400,
+      note: 'Letras altas y contundentes de póster RPG; cifras gigantes en monitor.'
+    },
+    {
+      id: '11', cat: 'kinetic',
+      name: 'Bricolage Grotesque + Outfit',
+      ref: 'Metaphor / Estudio Indie Moderno',
+      disp: "'Bricolage Grotesque', sans-serif",
+      ui: "'Outfit', sans-serif",
+      mono: "'Fira Code', monospace",
+      dispWeight: 800,
+      note: 'Personalidad moderna, juguetona y elegante a la vez; excelente en español.'
+    },
+    {
+      id: '12', cat: 'kinetic',
+      name: 'Unbounded + Sora',
+      ref: 'Futurismo Minimalista / Diseño Industrial Limpio',
+      disp: "'Unbounded', sans-serif",
+      ui: "'Sora', sans-serif",
+      mono: "'IBM Plex Mono', monospace",
+      dispWeight: 700,
+      note: 'Geométrica ancha de última generación, ultra limpia en proyector y celular.'
+    }
+  ];
+
+  const favs = new Set();
+  let activeCat = 'all';
+
+  const grid = document.getElementById('cards-grid');
+  grid.innerHTML = FONTS.map(f => `
+    <article class="card" data-id="${f.id}" data-cat="${f.cat}" data-fav="false">
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div class="card-top">
+          <div>
+            <div class="meta-tag">${f.id} · ${f.name}</div>
+            <div class="game-ref">${f.ref}</div>
+          </div>
+          <button class="fav-btn" data-toggle-fav="${f.id}">☆ Favorita</button>
+        </div>
+
+        <div class="sample-title" style="font-family:${f.disp};font-weight:${f.dispWeight};">
+          Ventilación APRV · Fase de Liberación
+        </div>
+
+        <p class="sample-body" style="font-family:${f.ui};">
+          Mantiene el pulmón abierto en <strong>P alta (28 cmH₂O)</strong> durante 5,0 s y libera presión solo 0,45 s para barrer CO₂ sin colapsar los alvéolos. ${f.note}
+        </p>
+
+        <div class="metrics-row">
+          <div>
+            <div class="m-k" style="font-family:${f.ui};">SpO₂</div>
+            <div class="m-v" style="font-family:${f.mono};color:var(--ok);">96<span class="m-u">%</span></div>
+          </div>
+          <div>
+            <div class="m-k" style="font-family:${f.ui};">P alta</div>
+            <div class="m-v" style="font-family:${f.mono};color:var(--accent);">28<span class="m-u"> cmH₂O</span></div>
+          </div>
+          <div>
+            <div class="m-k" style="font-family:${f.ui};">PaCO₂</div>
+            <div class="m-v" style="font-family:${f.mono};">42<span class="m-u"> mmHg</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="font-stack">
+        <span>Títulos: <strong>${f.disp.split(',')[0].replace(/'/g,'')}</strong></span>
+        <span>Números: <strong>${f.mono.split(',')[0].replace(/'/g,'')}</strong></span>
+      </div>
+    </article>
+  `).join('');
+
+  function refreshFilter() {
+    document.querySelectorAll('.card').forEach(card => {
+      const id = card.dataset.id;
+      const isFav = favs.has(id);
+      card.dataset.fav = isFav ? 'true' : 'false';
+      card.querySelector('.fav-btn').textContent = isFav ? '★ Favorita' : '☆ Favorita';
+      const show = activeCat === 'all' || (activeCat === 'favs' ? isFav : card.dataset.cat === activeCat);
+      card.classList.toggle('hidden', !show);
+    });
+    document.getElementById('fav-count').textContent = String(favs.size);
+    const bar = document.getElementById('fav-bar');
+    bar.classList.toggle('show', favs.size > 0);
+    const names = [...favs].sort().map(id => {
+      const f = FONTS.find(x => x.id === id);
+      return `${f.id} (${f.name.split(' + ')[0]})`;
+    });
+    document.getElementById('fav-list').textContent = names.join(' · ') || '—';
+  }
+
+  document.querySelectorAll('[data-toggle-fav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.toggleFav;
+      if (favs.has(id)) favs.delete(id); else favs.add(id);
+      refreshFilter();
+    });
+  });
+
+  document.getElementById('btn-clear-favs').addEventListener('click', () => { favs.clear(); refreshFilter(); });
+
+  document.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => {
+    activeCat = b.dataset.cat;
+    document.querySelectorAll('.cat-btn').forEach(x => x.dataset.active = (x === b) ? 'true' : 'false');
+    refreshFilter();
+  }));
+
+  document.querySelectorAll('.zoom-btn').forEach(b => b.addEventListener('click', () => {
+    document.documentElement.style.setProperty('--zoom', b.dataset.zoom);
+    document.querySelectorAll('.zoom-btn').forEach(x => x.dataset.active = (x === b) ? 'true' : 'false');
+  }));
+
+  document.getElementById('btn-dark').addEventListener('click', () => {
+    document.documentElement.dataset.mode = 'dark';
+    document.getElementById('btn-dark').dataset.active = 'true';
+    document.getElementById('btn-light').dataset.active = 'false';
+  });
+  document.getElementById('btn-light').addEventListener('click', () => {
+    document.documentElement.dataset.mode = 'light';
+    document.getElementById('btn-dark').dataset.active = 'false';
+    document.getElementById('btn-light').dataset.active = 'true';
+  });
+})();
+</script>
+</body>
+</html>
