@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="atlas" data-font="editorial" data-radius="crisp" data-art="mesh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudio de Identidad Visual — Simuladores de Ventilación Mecánica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       4 COMPLETELY ORIGINAL VISUAL IDENTITIES (ZERO GENERIC AI DARK-BLUE SLATE)
+       ========================================================================= */
+
+    /* 1. ATLAS EDITORIAL — Papel marfil clínico, tinta grafito, bermellón (Braun / NEJM) */
+    :root, html[data-theme="atlas"] {
+      --bg: #f5f1e8;
+      --surface: #fbf9f4;
+      --surface-2: #ede7da;
+      --ink: #1a1916;
+      --ink-muted: #5d594e;
+      --line: #d4cbb9;
+      --line-strong: #1a1916;
+      --accent: #1d4e6b;
+      --accent-ink: #fbf9f4;
+      --warm: #c64428;
+      --ok: #266b4f;
+      --amber: #b37414;
+      --shadow: 0 1px 0 rgba(26,25,22,0.08);
+      --canvas-bg: #f9f6ef;
+      --grid-line: rgba(26,25,22,0.08);
+      --texture: radial-gradient(rgba(26,25,22,0.035) 1px, transparent 0);
+      --texture-size: 16px 16px;
+      --knob-bevel: inset 0 1px 0 rgba(255,255,255,0.85), 0 1px 2px rgba(26,25,22,0.12);
+    }
+
+    /* 2. INSTRUMENTO SUIZO — Hardware biomédico carbón neutro + naranja señal (Dräger / Teenage Eng.) */
+    html[data-theme="swiss"] {
+      --bg: #161719;
+      --surface: #1f2124;
+      --surface-2: #282b2f;
+      --ink: #f1efe9;
+      --ink-muted: #9a9da3;
+      --line: #34383e;
+      --line-strong: #4e535c;
+      --accent: #ff5c28;
+      --accent-ink: #111214;
+      --warm: #ff4747;
+      --ok: #4bd178;
+      --amber: #f2be38;
+      --shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 20px rgba(0,0,0,0.35);
+      --canvas-bg: #121315;
+      --grid-line: rgba(241,239,233,0.07);
+      --texture: none;
+      --texture-size: auto;
+      --knob-bevel: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -2px 0 rgba(0,0,0,0.45);
+    }
+
+    /* 3. CLÍNICA NÓRDICA — Porcelana luminosa + cobalto limpio (Proyector de clase / Escandinavo) */
+    html[data-theme="nordic"] {
+      --bg: #f3f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef3f7;
+      --ink: #101828;
+      --ink-muted: #526175;
+      --line: #dde5ee;
+      --line-strong: #c2d0e0;
+      --accent: #1854c9;
+      --accent-ink: #ffffff;
+      --warm: #d93830;
+      --ok: #0e7c5b;
+      --amber: #c47a10;
+      --shadow: 0 6px 24px rgba(16,24,40,0.06), 0 1px 2px rgba(16,24,40,0.04);
+      --canvas-bg: #fafcfe;
+      --grid-line: rgba(16,24,40,0.06);
+      --texture: none;
+      --texture-size: auto;
+      --knob-bevel: 0 2px 6px rgba(16,24,40,0.08);
+    }
+
+    /* 4. OBSIDIANA LEICA — Negro carbón cálido + ámbar dorado y turquesa clínico (cero azul/morado) */
+    html[data-theme="leica"] {
+      --bg: #0c0c0a;
+      --surface: #151411;
+      --surface-2: #1e1d19;
+      --ink: #ede8dc;
+      --ink-muted: #969082;
+      --line: #2d2b25;
+      --line-strong: #4a463b;
+      --accent: #e0a449;
+      --accent-ink: #12100c;
+      --warm: #d94d48;
+      --ok: #37b39e;
+      --amber: #e0a449;
+      --shadow: 0 10px 28px rgba(0,0,0,0.5);
+      --canvas-bg: #0e0e0c;
+      --grid-line: rgba(237,232,220,0.06);
+      --texture: none;
+      --texture-size: auto;
+      --knob-bevel: inset 0 1px 0 rgba(237,232,220,0.08);
+    }
+
+    /* Typography pairings */
+    html[data-font="editorial"] {
+      --font-display: 'Newsreader', Georgia, serif;
+      --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+    html[data-font="swiss"] {
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-ui: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    html[data-font="nordic"] {
+      --font-display: 'Outfit', system-ui, sans-serif;
+      --font-ui: 'Outfit', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+    html[data-font="character"] {
+      --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* Geometry tokens */
+    html[data-radius="crisp"]   { --r-panel: 4px;  --r-ctrl: 3px;  --r-pill: 3px; }
+    html[data-radius="soft"]    { --r-panel: 12px; --r-ctrl: 8px;  --r-pill: 999px; }
+    html[data-radius="organic"] { --r-panel: 20px; --r-ctrl: 12px; --r-pill: 999px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scrollbar-gutter: stable; }
+    body {
+      background-color: var(--bg);
+      background-image: var(--texture);
+      background-size: var(--texture-size);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 20px 22px 44px; }
+
+    /* Top Editorial Masthead */
+    .masthead {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; padding-bottom: 18px; border-bottom: 1.5px solid var(--line-strong);
+      margin-bottom: 20px;
+    }
+    .kicker {
+      font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent); font-weight: 700;
+    }
+    h1 {
+      font-family: var(--font-display); font-size: clamp(1.55rem, 2.8vw, 2.35rem);
+      font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; margin-top: 4px;
+    }
+    .subtitle { color: var(--ink-muted); font-size: 0.9rem; max-width: 60ch; margin-top: 6px; }
+    .selected-recipe {
+      font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-muted);
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctrl);
+      padding: 8px 12px; box-shadow: var(--shadow);
+    }
+    .selected-recipe strong { color: var(--ink); }
+
+    /* 4 Identity Selector Cards */
+    .themes-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    @media (max-width: 960px) { .themes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .themes-grid { grid-template-columns: 1fr; } }
+
+    .theme-card {
+      text-align: left; cursor: pointer; background: var(--surface);
+      border: 1.5px solid var(--line); border-radius: var(--r-panel);
+      padding: 14px 15px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .theme-card:hover { transform: translateY(-2px); border-color: var(--ink-muted); }
+    .theme-card[data-active="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent), var(--shadow);
+    }
+    .theme-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .theme-num {
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+      padding: 2px 7px; border-radius: var(--r-pill);
+      background: var(--surface-2); color: var(--ink-muted);
+    }
+    .theme-card[data-active="true"] .theme-num { background: var(--accent); color: var(--accent-ink); }
+    .swatches { display: flex; gap: 4px; }
+    .sw { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.35); }
+    .theme-name { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; color: var(--ink); line-height: 1.15; }
+    .theme-desc { font-size: 0.78rem; color: var(--ink-muted); line-height: 1.38; }
+
+    /* Mix & Match Bar */
+    .mixer {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel);
+      padding: 10px 14px; margin-bottom: 22px; box-shadow: var(--shadow);
+    }
+    .mix-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .mix-lbl {
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-right: 4px;
+    }
+    .mix-btn {
+      font-family: var(--font-ui); font-size: 0.76rem; font-weight: 600;
+      padding: 5px 10px; border-radius: var(--r-ctrl);
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .mix-btn:hover { border-color: var(--accent); }
+    .mix-btn[data-active="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    /* LIVE INTERACTIVE VENTILATOR PREVIEW */
+    .preview-shell {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: var(--r-panel); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .preview-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--surface-2);
+    }
+    .brand-mark { display: flex; align-items: center; gap: 10px; }
+    .brand-glyph {
+      width: 30px; height: 30px; border-radius: var(--r-ctrl);
+      background: var(--accent); color: var(--accent-ink);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-weight: 700; font-size: 0.75rem;
+    }
+    .brand-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: -0.015em; }
+    .brand-sub { font-size: 0.74rem; color: var(--ink-muted); }
+    .phase-tag {
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
+      padding: 4px 10px; border-radius: var(--r-pill);
+      border: 1px solid var(--line); background: var(--surface); color: var(--ok);
+    }
+
+    .preview-grid {
+      display: grid; grid-template-columns: 310px 1fr 290px;
+      min-height: 490px;
+    }
+    @media (max-width: 1060px) { .preview-grid { grid-template-columns: 1fr; } }
+
+    .col { padding: 18px; min-width: 0; }
+    .col + .col { border-left: 1px solid var(--line); }
+    @media (max-width: 1060px) { .col + .col { border-left: none; border-top: 1px solid var(--line); } }
+
+    .sec-head {
+      font-family: var(--font-mono); font-size: 0.69rem; font-weight: 700;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-muted);
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Tactile Knobs */
+    .knob-list { display: flex; flex-direction: column; gap: 12px; }
+    .knob {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: var(--r-ctrl); padding: 11px 12px; box-shadow: var(--knob-bevel);
+    }
+    .knob-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .knob-name { font-weight: 700; font-size: 0.84rem; }
+    .knob-val {
+      font-family: var(--font-mono); font-weight: 700; font-size: 1.08rem;
+      font-variant-numeric: tabular-nums; color: var(--accent);
+    }
+    .knob-q { font-size: 0.74rem; color: var(--ink-muted); margin-top: 5px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px; }
+
+    .action-btn {
+      width: 100%; margin-top: 12px; padding: 10px 12px; cursor: pointer;
+      font-family: var(--font-ui); font-weight: 700; font-size: 0.82rem;
+      border-radius: var(--r-ctrl); border: 1px solid var(--accent);
+      background: var(--accent); color: var(--accent-ink); box-shadow: var(--knob-bevel);
+      transition: opacity 0.14s ease;
+    }
+    .action-btn:hover { opacity: 0.9; }
+
+    /* Center Stage */
+    .stage-stack { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+    .canvas-frame {
+      background: var(--canvas-bg); border: 1px solid var(--line);
+      border-radius: var(--r-ctrl); overflow: hidden; position: relative;
+    }
+    .canvas-lung { height: 245px; }
+    .canvas-wave { height: 195px; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Right Column: Vitals + Gasometry + Typography Specimen */
+    .vitals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .vital {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: var(--r-ctrl); padding: 10px 11px;
+    }
+    .vital-k { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .vital-v {
+      font-family: var(--font-mono); font-size: 1.48rem; font-weight: 700;
+      font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 3px;
+    }
+    .vital-u { font-size: 0.72rem; color: var(--ink-muted); font-weight: 500; }
+
+    .gas-box {
+      border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 14px;
+    }
+    .gas-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .gas-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 0.78rem; padding: 5px 8px;
+      background: var(--surface-2); border-radius: var(--r-ctrl); border: 1px solid var(--line);
+    }
+    .gas-badge {
+      padding: 2px 7px; border-radius: var(--r-pill); font-weight: 700; color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .note-box {
+      background: var(--surface-2); border-left: 3px solid var(--accent);
+      border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0; padding: 10px 12px;
+      font-size: 0.8rem; line-height: 1.45;
+    }
+    .note-box h3 { font-family: var(--font-display); font-size: 0.96rem; margin-bottom: 3px; }
+
+    .specimen-strip {
+      margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line);
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px;
+      font-size: 0.78rem; color: var(--ink-muted);
+    }
+    .specimen-big { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="masthead">
+      <div>
+        <div class="kicker">Estudio de Identidad Visual · Tu Propio Sello</div>
+        <h1>Elige la Estética, Letra y Gráfica de tus Simuladores</h1>
+        <p class="subtitle">
+          Adiós al estilo genérico "azul oscuro de IA". Prueba en vivo estas <strong>4 direcciones originales</strong> con el mismo simulador real funcionando abajo — o mezcla paleta, tipografía, formas y estilo de pulmón a tu gusto.
+        </p>
+      </div>
+      <div class="selected-recipe" id="recipe-out">
+        Selección actual: <strong>1 · Atlas Editorial</strong> · Serif+Sans · Recto · Malla
+      </div>
+    </header>
+
+    <!-- 4 DISTINCT ORIGINAL DIRECTIONS -->
+    <section class="themes-grid" aria-label="Estilos propuestos">
+      <button class="theme-card" data-pick-theme="atlas" data-active="true">
+        <div class="theme-head">
+          <span class="theme-num">01 · ATLAS EDITORIAL</span>
+          <span class="swatches">
+            <span class="sw" style="background:#f5f1e8"></span>
+            <span class="sw" style="background:#1d4e6b"></span>
+            <span class="sw" style="background:#c64428"></span>
+          </span>
+        </div>
+        <div class="theme-name">Papel Clínico &amp; Tinta</div>
+        <div class="theme-desc">Inspirado en atlas anatómico + Dieter Rams (Braun). Marfil cálido, líneas finas de grafito, serif elegante y bermellón. <strong>Cero look IA.</strong></div>
+      </button>
+
+      <button class="theme-card" data-pick-theme="swiss" data-active="false">
+        <div class="theme-head">
+          <span class="theme-num">02 · INSTRUMENTO SUIZO</span>
+          <span class="swatches">
+            <span class="sw" style="background:#161719"></span>
+            <span class="sw" style="background:#ff5c28"></span>
+            <span class="sw" style="background:#4bd178"></span>
+          </span>
+        </div>
+        <div class="theme-name">Consola Biomédica Real</div>
+        <div class="theme-desc">Carbón aluminio neutro (sin azul), biseles táctiles tipo equipo físico Dräger / Teenage Engineering y naranja señal industrial.</div>
+      </button>
+
+      <button class="theme-card" data-pick-theme="nordic" data-active="false">
+        <div class="theme-head">
+          <span class="theme-num">03 · CLÍNICA NÓRDICA</span>
+          <span class="swatches">
+            <span class="sw" style="background:#ffffff"></span>
+            <span class="sw" style="background:#1854c9"></span>
+            <span class="sw" style="background:#0e7c5b"></span>
+          </span>
+        </div>
+        <div class="theme-name">Porcelana &amp; Cobalto</div>
+        <div class="theme-desc">Luminoso, espacioso y quirúrgico. Ideal para proyectar en clases de beca donde las pantallas negras se ven mal.</div>
+      </button>
+
+      <button class="theme-card" data-pick-theme="leica" data-active="false">
+        <div class="theme-head">
+          <span class="theme-num">04 · OBSIDIANA LEICA</span>
+          <span class="swatches">
+            <span class="sw" style="background:#0c0c0a"></span>
+            <span class="sw" style="background:#e0a449"></span>
+            <span class="sw" style="background:#37b39e"></span>
+          </span>
+        </div>
+        <div class="theme-name">Negro Cálido &amp; Ámbar</div>
+        <div class="theme-desc">Oscuro de guardia nocturna con clase: negro cálido, líneas bronce y dorado óptico. Elimina por completo el azul/morado típico.</div>
+      </button>
+    </section>
+
+    <!-- MIX & MATCH CONTROLS -->
+    <section class="mixer" aria-label="Personalización libre">
+      <div class="mix-group">
+        <span class="mix-lbl">Letra:</span>
+        <button class="mix-btn" data-pick-font="editorial" data-active="true">Newsreader + Jakarta</button>
+        <button class="mix-btn" data-pick-font="swiss" data-active="false">Space Grotesk + JetBrains</button>
+        <button class="mix-btn" data-pick-font="nordic" data-active="false">Outfit + IBM Mono</button>
+        <button class="mix-btn" data-pick-font="character" data-active="false">Bricolage + JetBrains</button>
+      </div>
+      <div class="mix-group">
+        <span class="mix-lbl">Formas:</span>
+        <button class="mix-btn" data-pick-radius="crisp" data-active="true">Recto técnico (3px)</button>
+        <button class="mix-btn" data-pick-radius="soft" data-active="false">Suave (12px)</button>
+        <button class="mix-btn" data-pick-radius="organic" data-active="false">Orgánico (20px)</button>
+      </div>
+      <div class="mix-group">
+        <span class="mix-lbl">Gráfica pulmón:</span>
+        <button class="mix-btn" data-pick-art="mesh" data-active="true">Malla Hexagonal</button>
+        <button class="mix-btn" data-pick-art="etch" data-active="false">Lámina Grabado</button>
+        <button class="mix-btn" data-pick-art="cad" data-active="false">Ingeniería CAD</button>
+      </div>
+    </section>
+
+    <!-- LIVE REAL-TIME VENTILATOR PREVIEW -->
+    <main class="preview-shell">
+      <div class="preview-topbar">
+        <div class="brand-mark">
+          <div class="brand-glyph">VM</div>
+          <div>
+            <div class="brand-title">Ventilación Mecánica · Laboratorio Clínico</div>
+            <div class="brand-sub">Vista en vivo con tus controles, malla pulmonar, curva y gasometría</div>
+          </div>
+        </div>
+        <div class="phase-tag" id="pv-phase">FASE ALTA · MALLA ABIERTA</div>
+      </div>
+
+      <div class="preview-grid">
+        <!-- LEFT: KNOBS -->
+        <div class="col">
+          <div class="sec-head"><span>Controles Principales</span><span>APRV / TCAV</span></div>
+          <div class="knob-list">
+            <div class="knob">
+              <div class="knob-top">
+                <span class="knob-name">P alta (PHigh)</span>
+                <span class="knob-val"><span id="v-ph">28</span> cmH₂O</span>
+              </div>
+              <input id="in-ph" type="range" min="16" max="34" step="1" value="28" />
+              <div class="knob-q">¿Con cuánta presión mantengo expandido el pulmón?</div>
+            </div>
+
+            <div class="knob">
+              <div class="knob-top">
+                <span class="knob-name">T baja (Liberación)</span>
+                <span class="knob-val" style="color:var(--amber)"><span id="v-tl">0.45</span> s</span>
+              </div>
+              <input id="in-tl" type="range" min="0.25" max="1.15" step="0.05" value="0.45" />
+              <div class="knob-q">¿Cuánto tiempo permito que salga el aire con CO₂?</div>
+            </div>
+
+            <div class="knob">
+              <div class="knob-top">
+                <span class="knob-name">Esfuerzo paciente (Pmus)</span>
+                <span class="knob-val" style="color:var(--warm)"><span id="v-pm">5</span> cmH₂O</span>
+              </div>
+              <input id="in-pm" type="range" min="0" max="20" step="1" value="5" />
+              <div class="knob-q">Fuerza inspiratoria del diafragma sobre la meseta.</div>
+            </div>
+          </div>
+          <button class="action-btn" id="btn-rel">⚡ Disparar Fase de Liberación</button>
+        </div>
+
+        <!-- CENTER: LUNG + WAVEFORM -->
+        <div class="col">
+          <div class="stage-stack">
+            <div>
+              <div class="sec-head"><span>Modelo Anatómico en Vivo</span><span id="art-label">Estilo: Malla Hexagonal</span></div>
+              <div class="canvas-frame canvas-lung"><canvas id="c-lung"></canvas></div>
+            </div>
+            <div>
+              <div class="sec-head"><span>Curva Presión &amp; Liberación</span><span id="wave-label">P media 25.5 · Corte 72% PEF</span></div>
+              <div class="canvas-frame canvas-wave"><canvas id="c-wave"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: VITALS + GASOMETRY + INTERPRETATION -->
+        <div class="col">
+          <div class="sec-head"><span>Monitor Fisiológico</span><span>Tiempo real</span></div>
+          <div class="vitals-grid">
+            <div class="vital">
+              <div class="vital-k">SpO₂</div>
+              <div class="vital-v" id="m-spo2" style="color:var(--accent)">96<span class="vital-u">%</span></div>
+            </div>
+            <div class="vital">
+              <div class="vital-k">PaCO₂</div>
+              <div class="vital-v" id="m-co2" style="color:var(--ok)">42<span class="vital-u"> mmHg</span></div>
+            </div>
+            <div class="vital">
+              <div class="vital-k">Corte PEF</div>
+              <div class="vital-v" id="m-pef">72<span class="vital-u">%</span></div>
+            </div>
+            <div class="vital">
+              <div class="vital-k">Ptp Real</div>
+              <div class="vital-v" id="m-ptp">29<span class="vital-u"> cmH₂O</span></div>
+            </div>
+          </div>
+
+          <div class="gas-box">
+            <div class="sec-head"><span>Gasometría Rápida</span><span>Arterial</span></div>
+            <div class="gas-grid">
+              <div class="gas-row"><span>pH</span><span class="gas-badge" id="g-ph" style="background:var(--ok)">7.38</span></div>
+              <div class="gas-row"><span>PaO₂</span><span class="gas-badge" id="g-po2" style="background:var(--ok)">88</span></div>
+              <div class="gas-row"><span>HCO₃⁻</span><span class="gas-badge" style="background:var(--accent)">24.0</span></div>
+              <div class="gas-row"><span>DO₂</span><span class="gas-badge" id="g-do2" style="background:var(--ok)">910</span></div>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <h3 id="note-title">Reclutamiento estable</h3>
+            <p id="note-body">Mueve las perillas de la izquierda y compara cómo se siente cada estilo visual al leer curvas, números y anatomía.</p>
+          </div>
+
+          <div class="specimen-strip">
+            <span class="specimen-big">Aa Bb 0123</span>
+            <span>cmH₂O · L/min · PaCO₂</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+  const html = document.documentElement;
+  const st = { theme: 'atlas', font: 'editorial', radius: 'crisp', art: 'mesh', ph: 28, tl: 0.45, pm: 5, t: 0 };
+
+  const THEME_DEFAULTS = {
+    atlas:  { font: 'editorial', radius: 'crisp',   art: 'mesh', label: '01 · Atlas Editorial' },
+    swiss:  { font: 'swiss',     radius: 'crisp',   art: 'cad',  label: '02 · Instrumento Suizo' },
+    nordic: { font: 'nordic',    radius: 'soft',    art: 'mesh', label: '03 · Clínica Nórdica' },
+    leica:  { font: 'character', radius: 'crisp',   art: 'etch', label: '04 · Obsidiana Leica' }
+  };
+  const FONT_LBL = { editorial: 'Newsreader + Jakarta', swiss: 'Space Grotesk + JetBrains', nordic: 'Outfit + IBM Mono', character: 'Bricolage + JetBrains' };
+  const RAD_LBL  = { crisp: 'Recto 3px', soft: 'Suave 12px', organic: 'Orgánico 20px' };
+  const ART_LBL  = { mesh: 'Malla Hexagonal', etch: 'Lámina Grabado', cad: 'Ingeniería CAD' };
+
+  function syncRecipe() {
+    html.dataset.theme = st.theme;
+    html.dataset.font = st.font;
+    html.dataset.radius = st.radius;
+    html.dataset.art = st.art;
+    document.querySelectorAll('[data-pick-theme]').forEach(b => b.dataset.active = b.dataset.pickTheme === st.theme ? 'true' : 'false');
+    document.querySelectorAll('[data-pick-font]').forEach(b => b.dataset.active = b.dataset.pickFont === st.font ? 'true' : 'false');
+    document.querySelectorAll('[data-pick-radius]').forEach(b => b.dataset.active = b.dataset.pickRadius === st.radius ? 'true' : 'false');
+    document.querySelectorAll('[data-pick-art]').forEach(b => b.dataset.active = b.dataset.pickArt === st.art ? 'true' : 'false');
+    document.getElementById('art-label').textContent = `Estilo: ${ART_LBL[st.art]}`;
+    document.getElementById('recipe-out').innerHTML =
+      `Tu receta: <strong>${THEME_DEFAULTS[st.theme].label}</strong> · ${FONT_LBL[st.font]} · ${RAD_LBL[st.radius]} · ${ART_LBL[st.art]}`;
+  }
+
+  document.querySelectorAll('[data-pick-theme]').forEach(b => b.addEventListener('click', () => {
+    st.theme = b.dataset.pickTheme;
+    const d = THEME_DEFAULTS[st.theme];
+    st.font = d.font; st.radius = d.radius; st.art = d.art;
+    syncRecipe();
+  }));
+  document.querySelectorAll('[data-pick-font]').forEach(b => b.addEventListener('click', () => { st.font = b.dataset.pickFont; syncRecipe(); }));
+  document.querySelectorAll('[data-pick-radius]').forEach(b => b.addEventListener('click', () => { st.radius = b.dataset.pickRadius; syncRecipe(); }));
+  document.querySelectorAll('[data-pick-art]').forEach(b => b.addEventListener('click', () => { st.art = b.dataset.pickArt; syncRecipe(); }));
+
+  document.getElementById('in-ph').addEventListener('input', e => { st.ph = Number(e.target.value); document.getElementById('v-ph').textContent = st.ph; });
+  document.getElementById('in-tl').addEventListener('input', e => { st.tl = Number(e.target.value); document.getElementById('v-tl').textContent = st.tl.toFixed(2); });
+  document.getElementById('in-pm').addEventListener('input', e => { st.pm = Number(e.target.value); document.getElementById('v-pm').textContent = st.pm; });
+  document.getElementById('btn-rel').addEventListener('click', () => { const cyc = 5.0 + st.tl; st.t = Math.floor(st.t / cyc) * cyc + 5.05; });
+
+  function getTokens() {
+    const cs = getComputedStyle(html);
+    const g = k => cs.getPropertyValue(k).trim();
+    return {
+      bg: g('--canvas-bg'), ink: g('--ink'), muted: g('--ink-muted'), line: g('--line'),
+      grid: g('--grid-line'), accent: g('--accent'), warm: g('--warm'), ok: g('--ok'), amber: g('--amber'),
+      mono: g('--font-mono') || 'monospace'
+    };
+  }
+
+  function sizeCanvas(c) {
+    const dpr = window.devicePixelRatio || 1;
+    const r = c.getBoundingClientRect();
+    const w = Math.max(240, Math.round(r.width || 520)), h = Math.max(140, Math.round(r.height || 220));
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    }
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function traceLung(ctx, cx, cy, s, rx, ry) {
+    ctx.beginPath();
+    ctx.moveTo(cx + s * rx * 0.14, cy - ry * 0.96);
+    ctx.bezierCurveTo(cx + s * rx * 0.72, cy - ry * 0.94, cx + s * rx * 1.12, cy - ry * 0.25, cx + s * rx * 1.04, cy + ry * 0.62);
+    ctx.bezierCurveTo(cx + s * rx * 0.98, cy + ry * 0.94, cx + s * rx * 0.56, cy + ry * 0.86, cx + s * rx * 0.12, cy + ry * 0.78);
+    if (s > 0) {
+      ctx.bezierCurveTo(cx + s * rx * 0.34, cy + ry * 0.54, cx + s * rx * 0.30, cy + ry * 0.12, cx + s * rx * 0.06, cy - ry * 0.18);
+      ctx.bezierCurveTo(cx - s * rx * 0.02, cy - ry * 0.55, cx + s * rx * 0.02, cy - ry * 0.88, cx + s * rx * 0.14, cy - ry * 0.96);
+    } else {
+      ctx.bezierCurveTo(cx + s * rx * 0.02, cy + ry * 0.36, cx + s * rx * 0.02, cy - ry * 0.45, cx + s * rx * 0.14, cy - ry * 0.96);
+    }
+    ctx.closePath();
+  }
+
+  function drawLungPreview(inRel, pctPef, ptp) {
+    const { ctx, w, h } = sizeCanvas(document.getElementById('c-lung'));
+    const tk = getTokens();
+    ctx.fillStyle = tk.bg; ctx.fillRect(0, 0, w, h);
+
+    // Subtle style-specific backdrop
+    if (st.art === 'cad' || st.theme === 'atlas') {
+      ctx.strokeStyle = tk.grid; ctx.lineWidth = 1;
+      const step = st.art === 'cad' ? 20 : 28;
+      for (let x = step; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = step; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    }
+
+    const cx = w * 0.5, cy = h * 0.54;
+    const sc = 0.86 + (st.ph - 16) / 18 * 0.14 - (inRel ? 0.10 : 0) + Math.sin(st.t * 2.2) * 0.015;
+    const rx = Math.min(w * 0.23, 94) * sc, ry = Math.min(h * 0.36, 82) * sc;
+    const collapse = pctPef < 50 ? Math.min(1, (50 - pctPef) / 30) : 0;
+    const stress = ptp > 32 ? Math.min(1, (ptp - 30) / 16) : 0;
+
+    [-1, 1].forEach(side => {
+      const lx = cx + side * 8;
+      ctx.save();
+      traceLung(ctx, lx, cy, side, rx, ry);
+      ctx.fillStyle = collapse > 0.35 ? tk.warm : (stress > 0.35 ? tk.warm : tk.accent);
+      ctx.globalAlpha = st.art === 'etch' ? 0.08 : 0.12;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.clip();
+
+      if (st.art === 'mesh') {
+        // Hexagonal alveolar mesh
+        const r = 9.5, dx = r * Math.sqrt(3), dy = r * 1.5;
+        let row = 0;
+        for (let y = cy - ry; y <= cy + ry; y += dy, row++) {
+          const yN = (y - (cy - ry)) / (2 * ry);
+          const locC = yN > 0.58 ? collapse * ((yN - 0.58) / 0.42) : 0;
+          const x0 = lx + (side < 0 ? -rx * 1.15 : 0);
+          const x1 = lx + (side < 0 ? 0 : rx * 1.15);
+          for (let x = x0 - dx; x <= x1 + dx; x += dx) {
+            const hx = x + (row % 2) * (dx * 0.5);
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (Math.PI / 3) * i - Math.PI / 6;
+              const vx = hx + Math.cos(a) * r * 0.88;
+              const vy = y + Math.sin(a) * r * 0.88 * (1 - locC * 0.55);
+              i === 0 ? ctx.moveTo(vx, vy) : ctx.lineTo(vx, vy);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = locC > 0.3 ? tk.warm : (stress > 0.35 ? tk.warm : tk.accent);
+            ctx.globalAlpha = locC > 0.3 ? 0.72 : 0.38;
+            ctx.lineWidth = locC > 0.3 ? 1.4 : 1.0;
+            ctx.stroke();
+          }
+        }
+      } else if (st.art === 'etch') {
+        // Classic editorial copperplate engraving hatch lines!
+        ctx.strokeStyle = tk.ink;
+        for (let y = cy - ry; y <= cy + ry; y += 5.5) {
+          const yN = (y - (cy - ry)) / (2 * ry);
+          const locC = yN > 0.60 && collapse > 0.3;
+          ctx.beginPath();
+          ctx.moveTo(lx - rx * 1.2, y); ctx.lineTo(lx + rx * 1.2, y - 14);
+          ctx.strokeStyle = locC ? tk.warm : (stress > 0.35 ? tk.warm : tk.ink);
+          ctx.globalAlpha = locC ? 0.65 : 0.24;
+          ctx.lineWidth = locC ? 1.5 : 0.9;
+          ctx.stroke();
+        }
+      } else {
+        // Precision CAD contour & cross-section telemetry rings
+        for (let f = 0.25; f <= 0.9; f += 0.22) {
+          traceLung(ctx, lx, cy, side, rx * f, ry * f);
+          ctx.strokeStyle = stress > 0.35 ? tk.warm : tk.accent;
+          ctx.globalAlpha = 0.35; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.1; ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+
+      // Crisp anatomical outer outline
+      traceLung(ctx, lx, cy, side, rx, ry);
+      ctx.strokeStyle = (collapse > 0.35 || stress > 0.35) ? tk.warm : (st.art === 'etch' ? tk.ink : tk.accent);
+      ctx.lineWidth = st.art === 'etch' ? 2.2 : 1.8;
+      ctx.stroke();
+    });
+
+    // Sculpted trachea + bronchial bifurcation
+    const carY = cy - ry * 0.36;
+    ctx.strokeStyle = tk.ink; ctx.globalAlpha = 0.72; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - 6, 14); ctx.lineTo(cx - 6, carY); ctx.moveTo(cx + 6, 14); ctx.lineTo(cx + 6, carY); ctx.stroke();
+    for (let y = 20; y < carY - 2; y += 6.5) {
+      ctx.beginPath(); ctx.moveTo(cx - 5, y); ctx.lineTo(cx + 5, y); ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    [-1, 1].forEach(s => {
+      ctx.beginPath(); ctx.moveTo(cx, carY); ctx.quadraticCurveTo(cx + s * 22, carY + 6, cx + s * rx * 0.48, carY + 24);
+      ctx.strokeStyle = tk.accent; ctx.lineWidth = 2.4; ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+
+    // Animated gas particles (accent O2 down, amber CO2 up on Release!)
+    for (let i = 0; i < 4; i++) {
+      let u = ((st.t * (inRel ? 2.2 : 0.9) + i * 0.25) % 1);
+      if (inRel) u = 1 - u;
+      ctx.beginPath(); ctx.arc(cx, 16 + u * (carY - 12), inRel ? 3.2 : 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = inRel ? tk.amber : tk.accent; ctx.fill();
+    }
+
+    // Precision callout tags
+    ctx.font = `600 11px ${tk.mono}`; ctx.fillStyle = tk.muted; ctx.textAlign = 'left';
+    ctx.fillText(`P alta ${st.ph} cmH₂O`, 12, 20);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = inRel ? tk.amber : tk.ok;
+    ctx.fillText(inRel ? '⚡ LIBERACIÓN · CO₂ ↑' : '● MALLA EXPANDIDA', w - 12, 20);
+  }
+
+  function drawWavePreview(inRel, pmean, pctPef) {
+    const { ctx, w, h } = sizeCanvas(document.getElementById('c-wave'));
+    const tk = getTokens();
+    ctx.fillStyle = tk.bg; ctx.fillRect(0, 0, w, h);
+
+    const padL = 40, padR = 14, padT = 20, padB = 24, pw = w - padL - padR, ph = h - padT - padB;
+    const cyc = 5.0 + st.tl, winSec = 10.5;
+    const mapY = p => padT + ph - (Math.max(0, Math.min(36, p)) / 36) * ph;
+
+    // Subtle millimeter grid
+    ctx.strokeStyle = tk.grid; ctx.lineWidth = 1;
+    [0, 10, 20, 30].forEach(v => {
+      const y = mapY(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.fillStyle = tk.muted; ctx.font = `500 10px ${tk.mono}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(v, padL - 7, y);
+    });
+
+    // Release phase amber bands
+    for (let px = 0; px <= pw; px += 3) {
+      const s = (px / pw) * winSec + st.t;
+      if ((s % cyc) >= 5.0) {
+        ctx.fillStyle = tk.amber; ctx.globalAlpha = 0.16;
+        ctx.fillRect(padL + px, padT, 3.5, ph);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Mean pressure dashed reference
+    ctx.beginPath(); ctx.strokeStyle = tk.ok; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4;
+    ctx.moveTo(padL, mapY(pmean)); ctx.lineTo(padL + pw, mapY(pmean)); ctx.stroke(); ctx.setLineDash([]);
+
+    // Main pressure waveform
+    ctx.beginPath(); ctx.strokeStyle = tk.accent; ctx.lineWidth = 2.6;
+    for (let px = 0; px <= pw; px += 2) {
+      const s = (px / pw) * winSec + st.t;
+      const inH = (s % cyc) < 5.0;
+      const val = inH ? st.ph + Math.sin(s * 2.8) * (st.pm * 0.16) : 0;
+      px === 0 ? ctx.moveTo(padL + px, mapY(val)) : ctx.lineTo(padL + px, mapY(val));
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = tk.line; ctx.lineWidth = 1; ctx.strokeRect(padL, padT, pw, ph);
+    ctx.fillStyle = tk.muted; ctx.font = `600 10.5px ${tk.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`Pm ${pmean.toFixed(1)} cmH₂O`, padL + 8, h - 7);
+    ctx.textAlign = 'right'; ctx.fillStyle = pctPef < 50 ? tk.warm : tk.ok;
+    ctx.fillText(`Corte ${pctPef}% PEF`, padL + pw - 6, h - 7);
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    st.t += dt;
+
+    const cyc = 5.0 + st.tl;
+    const inRel = (st.t % cyc) >= 5.0;
+    const pmean = (st.ph * 5.0) / cyc;
+    const pctPef = Math.round(Math.exp(-Math.max(0.04, st.tl - 0.22) / 0.62) * 100);
+    const ptp = Math.round(st.ph - 4 + st.pm * 1.05);
+    const spo2 = Math.min(99, Math.max(82, Math.round(78 + pmean * 0.72 - (pctPef < 50 ? 9 : 0))));
+    const co2 = Math.max(28, Math.min(68, Math.round(56 - st.tl * 30 - st.pm * 0.4)));
+    const ph = (7.40 - (co2 - 40) * 0.008).toFixed(2);
+    const do2 = Math.round(960 - Math.max(0, st.ph - 24) * 28 - (pctPef < 50 ? 90 : 0));
+
+    document.getElementById('pv-phase').textContent = inRel ? '⚡ LIBERACIÓN · SALE CO₂' : 'FASE ALTA · MALLA ABIERTA';
+    document.getElementById('pv-phase').style.color = inRel ? 'var(--amber)' : 'var(--ok)';
+    document.getElementById('wave-label').textContent = `P media ${pmean.toFixed(1)} · Corte ${pctPef}% PEF`;
+    document.getElementById('m-spo2').innerHTML = `${spo2}<span class="vital-u">%</span>`;
+    document.getElementById('m-co2').innerHTML = `${co2}<span class="vital-u"> mmHg</span>`;
+    document.getElementById('m-pef').innerHTML = `${pctPef}<span class="vital-u">%</span>`;
+    document.getElementById('m-ptp').innerHTML = `${ptp}<span class="vital-u"> cmH₂O</span>`;
+    document.getElementById('m-ptp').style.color = ptp > 32 ? 'var(--warm)' : 'var(--ink)';
+    document.getElementById('g-ph').textContent = ph;
+    document.getElementById('g-po2').textContent = Math.round(52 + (spo2 - 84) * 3.1);
+    document.getElementById('g-do2').textContent = do2;
+
+    if (ptp > 32) {
+      document.getElementById('note-title').textContent = `⚠ Alerta P-SILI (Ptp ${ptp} cmH₂O)`;
+      document.getElementById('note-body').textContent = 'Esfuerzo excesivo sumado a P alta estira peligrosamente la malla alveolar.';
+    } else if (pctPef < 50) {
+      document.getElementById('note-title').textContent = `⛔ T baja largo (${pctPef}% PEF)`;
+      document.getElementById('note-body').textContent = 'La liberación es demasiado larga y las bases pulmonares alcanzan a colapsar.';
+    } else {
+      document.getElementById('note-title').textContent = 'Reclutamiento estable';
+      document.getElementById('note-body').textContent = 'Compara cómo se ven las perillas, tipografía, curvas y pulmón en los 4 estilos originales.';
+    }
+
+    drawLungPreview(inRel, pctPef, ptp);
+    drawWavePreview(inRel, pmean, pctPef);
+    requestAnimationFrame(frame);
+  }
+
+  syncRecipe();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
