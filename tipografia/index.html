@@ -6,7 +6,7 @@
   <title>Catálogo de 12 Tipografías — Simuladores de Ventilación Mecánica</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@500;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;600;700&family=Bebas+Neue&family=Bricolage+Grotesque:wght@600;800&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;600;700&family=Exo+2:wght@400;600;700&family=Fira+Code:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&family=Orbitron:wght@600;800&family=Outfit:wght@400;600;700&family=Oxanium:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Quantico:wght@400;700&family=Rajdhani:wght@600;700&family=Saira:wght@400;600;700&family=Share+Tech+Mono&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@500;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;600;700&family=Bebas+Neue&family=Bricolage+Grotesque:wght@600;800&family=Cabin+Sketch:wght@400;700&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;600;700&family=Exo+2:wght@400;600;700&family=Fira+Code:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Fredericka+the+Great&family=IBM+Plex+Mono:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&family=Orbitron:wght@600;800&family=Outfit:wght@400;600;700&family=Oxanium:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Quantico:wght@400;700&family=Rajdhani:wght@600;700&family=Saira:wght@400;600;700&family=Share+Tech+Mono&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=Special+Elite&family=Syne:wght@700;800&family=Unbounded:wght@600;800&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root, html[data-mode="dark"] {
       --bg: #0d0d0c;
@@ -19,6 +19,18 @@
       --accent-ink: #11100d;
       --ok: #38c996;
       --warn: #e8584a;
+    }
+    html[data-mode="blueprint"] {
+      --bg: #14126b;
+      --surface: #1b1982;
+      --surface-2: #242299;
+      --ink: #ffffff;
+      --muted: #c2c5f0;
+      --line: #3c3bb5;
+      --accent: #ffd447;
+      --accent-ink: #14126b;
+      --ok: #5bf0b3;
+      --warn: #ff6b6b;
     }
     html[data-mode="light"] {
       --bg: #f5f1e8;
@@ -138,18 +150,20 @@
         </p>
       </div>
       <div class="group">
-        <button class="btn" id="btn-dark" data-active="true">☾ Fondo Oscuro</button>
-        <button class="btn" id="btn-light" data-active="false">☀ Fondo Claro</button>
+        <button class="btn" id="btn-blueprint" data-active="false">🟦 Azul EMCrit</button>
+        <button class="btn" id="btn-dark" data-active="true">☾ Oscuro</button>
+        <button class="btn" id="btn-light" data-active="false">☀ Claro</button>
       </div>
     </header>
 
     <div class="toolbar">
       <div class="group">
-        <button class="btn cat-btn" data-cat="all" data-active="true">Todas (12)</button>
+        <button class="btn cat-btn" data-cat="all" data-active="true">Todas (16)</button>
+        <button class="btn cat-btn" data-cat="sketch" data-active="false">✏️ Estilo EMCrit / Tiza (4)</button>
         <button class="btn cat-btn" data-cat="editorial" data-active="false">🎭 Artísticas / RPG (4)</button>
         <button class="btn cat-btn" data-cat="tactical" data-active="false">🎯 Tácticas / Sci-Fi (4)</button>
         <button class="btn cat-btn" data-cat="kinetic" data-active="false">⚡ Cinéticas / Modernas (4)</button>
-        <button class="btn cat-btn" data-cat="favs" data-active="false">★ Solo Favoritas (<span id="fav-count">0</span>)</button>
+        <button class="btn cat-btn" data-cat="favs" data-active="false">★ Favoritas (<span id="fav-count">0</span>)</button>
       </div>
       <div class="group">
         <span style="font-size:0.74rem;color:var(--muted);font-weight:700;">Tamaño:</span>
@@ -172,6 +186,46 @@
   'use strict';
 
   const FONTS = [
+    {
+      id: '00A', cat: 'sketch',
+      name: 'Fredericka the Great + Plus Jakarta Sans',
+      ref: '★ IGUAL A TU IMAGEN (EMCrit · Slab-Serif Achurada a Tiza)',
+      disp: "'Fredericka the Great', Georgia, serif",
+      ui: "'Plus Jakarta Sans', sans-serif",
+      mono: "'IBM Plex Mono', monospace",
+      dispWeight: 400,
+      note: 'La coincidencia más exacta con el banner JOIN EMCrit: serif gruesa achurada a mano con máxima personalidad docente.'
+    },
+    {
+      id: '00B', cat: 'sketch',
+      name: 'Cabin Sketch + DM Sans',
+      ref: 'EMCrit / Pizarra Médica Moderna · Trazos a Mano Limpios',
+      disp: "'Cabin Sketch', sans-serif",
+      ui: "'DM Sans', sans-serif",
+      mono: "'JetBrains Mono', monospace",
+      dispWeight: 700,
+      note: 'Misma vibra dibujada a mano estilo pizarra/EMCrit pero más limpia y compacta para títulos largos.'
+    },
+    {
+      id: '00C', cat: 'sketch',
+      name: 'Special Elite + Barlow',
+      ref: 'Dossier Clínico / Máquina de Escribir de Guardia',
+      disp: "'Special Elite', monospace",
+      ui: "'Barlow', sans-serif",
+      mono: "'IBM Plex Mono', monospace",
+      dispWeight: 400,
+      note: 'Slab-serif desgastada tipo cuaderno de campo / bitácora médica clásica.'
+    },
+    {
+      id: '00D', cat: 'sketch',
+      name: 'Zilla Slab + Cabin Sketch',
+      ref: 'Slab-Serif Académica Sólida (Hermana limpia de EMCrit)',
+      disp: "'Zilla Slab', Georgia, serif",
+      ui: "'Plus Jakarta Sans', sans-serif",
+      mono: "'JetBrains Mono', monospace",
+      dispWeight: 700,
+      note: 'Conserva la misma arquitectura de serif cuadrada del logo EMCrit pero sin textura, ultra nítida en curvas y botones.'
+    },
     {
       id: '01', cat: 'editorial',
       name: 'Cormorant Garamond + DM Sans',
@@ -380,16 +434,16 @@
     document.querySelectorAll('.zoom-btn').forEach(x => x.dataset.active = (x === b) ? 'true' : 'false');
   }));
 
-  document.getElementById('btn-dark').addEventListener('click', () => {
-    document.documentElement.dataset.mode = 'dark';
-    document.getElementById('btn-dark').dataset.active = 'true';
-    document.getElementById('btn-light').dataset.active = 'false';
-  });
-  document.getElementById('btn-light').addEventListener('click', () => {
-    document.documentElement.dataset.mode = 'light';
-    document.getElementById('btn-dark').dataset.active = 'false';
-    document.getElementById('btn-light').dataset.active = 'true';
-  });
+  function setMode(m) {
+    document.documentElement.dataset.mode = m;
+    document.getElementById('btn-blueprint').dataset.active = m === 'blueprint' ? 'true' : 'false';
+    document.getElementById('btn-dark').dataset.active = m === 'dark' ? 'true' : 'false';
+    document.getElementById('btn-light').dataset.active = m === 'light' ? 'true' : 'false';
+  }
+  document.getElementById('btn-blueprint').addEventListener('click', () => setMode('blueprint'));
+  document.getElementById('btn-dark').addEventListener('click', () => setMode('dark'));
+  document.getElementById('btn-light').addEventListener('click', () => setMode('light'));
+  setMode('blueprint');
 })();
 </script>
 </body>
