@@ -1,2 +1,56 @@
-# ventilacion-mecanica-lab
-Base de conocimiento, ingeniería inversa de 7 simuladores de ventilación mecánica y simulador interactivo exacto y didáctico.
+# Ventilación Mecánica Lab — Ingeniería Inversa de 7 Ecosistemas y Simulador Didáctico
+
+Base de conocimiento técnica, datasets experimentales y simulador interactivo de ventilación mecánica en tiempo real construido a partir de la ingeniería inversa exhaustiva de **7 plataformas de simulación clínica** (**8 simuladores web interactivos + planillas VBA de Vanderbilt**).
+
+> **Simulador en vivo (GitHub Pages)**: una vez activado Pages en el repositorio, podrás abrirlo desde cualquier PC o celular en:
+> `https://frverao-max.github.io/ventilacion-mecanica-lab/`
+> *(También puedes descargar `index.html` o `simulator/index.html` y abrirlo sin internet en cualquier navegador).*
+
+---
+
+## Estructura del Repositorio
+
+```text
+ventilacion-mecanica-lab/
+├── README.md                                  # Este índice maestro
+├── index.html                                 # Simulador Interactivo v2.0 (raíz para GitHub Pages)
+├── simulator/
+│   └── index.html                             # Copia organizada del Simulador Interactivo v2.0
+├── docs/
+│   ├── 00_matriz_comparativa_global.md        # Comparación lado a lado de los 7 ecosistemas / 8 simuladores
+│   ├── 01_xlung.md                            # xLung Live & Classic (4 modos, 11 perfiles, Davenport, Xpharma)
+│   ├── 02_rtmaven.md                          # RTMaven (6 modos, Pes/PL, EFL, Stress Index, EIT, 14 escenarios)
+│   ├── 03_society_mv.md                       # SMV Vento (Poder Mecánico 5 comp., P-V histéresis) + Ben Fabry
+│   ├── 04_icu360_ventilator_os.md             # ICU 360 Ventilator OS (5 lóbulos regionales, C_L + C_cw en serie)
+│   ├── 05_canvent_vanderbilt.md               # Vanderbilt CANVENT / SAVE-ME (100 pacientes, MAP/CO/fluidos)
+│   ├── 06_venteducation.md                    # VentEducation / VentSim (14 modos Inv/VNI, fugas, secreciones)
+│   ├── 07_tracingsmd.md                       # TracingsMD (Kitware Pulse 4.3.2, cinética CO₂/O₂, ABG real)
+│   └── 08_matriz_combinaciones_fisiologia.md  # Manual maestro: 15 modos, matrices causa→efecto, 9 asincronías y ecuaciones
+└── data/
+    ├── simuladores_catalogo.json              # Catálogo estructurado en JSON de los 8 simuladores
+    └── experimentos_respuestas.csv            # Dataset CSV con ~47 experimentos empíricos entrada → salida
+```
+
+---
+
+## Qué Incluye Nuestro Simulador Interactivo (`index.html`)
+
+Integra en una sola herramienta autocontenida (200 Hz, sin servidor externo y con soporte claro/oscuro) las mejores capacidades fisiológicas extraídas de los 7 ecosistemas:
+
+- **6 Modos Ventilatorios**: `A/C VCV` (onda cuadrada, rampa 50%, rampa 0%), `A/C PCV`, **`PRVC` (`PC-CMVa` adaptativo)**, `PSV`, `CPAP` y **`APRV` (`P-high / P-low / T-high / T-low`)**.
+- **Mecánica Pulmonar y Pared Torácica**: Ecuación de movimiento con $C_L$ y $C_{\text{cw}}$ en serie, **Presión Esofágica ($P_{\text{es}}$) y Transpulmonar ($P_L$)**, $P_{\text{alv}}$, $P_{\text{mus}}$, **Fuga de circuito (%)** y **Secreciones (diente de sierra)**.
+- **Hemodinámica Cardiopulmonar (CANVENT / Pulse)**: **Gasto Cardíaco (`CO`)**, **Presión Arterial Media (`MAP`)**, FC barorrefleja y **Bolo de Fluidos (500 mL)** para observar la caída de MAP por PEEP/Auto-PEEP y su corrección.
+- **Libro Contable de Poder Mecánico en 5 Componentes (SMV Vento)**: Total, Estático, Tidal/Elástico, Resistivo y Transpulmonar.
+- **Intercambio Gaseoso Completo (xLung)**: 11 perfiles clínicos, 6 altitudes, 7 trastornos metabólicos, Decúbito Supino/Prono, Respuesta a PEEP, **Nomograma Ácido-Base de Davenport**, Capnografía 4 fases, **Xpharma (Cisatracurio)** y banco de 5 asincronías.
+- **4 Vistas y Tutor Didáctico**: Curvas en vivo (con cursor al pausar), Bucles P–V y F–V, Gasometría + Davenport, y Pulmón Animado con **Inspector de Ecuaciones en Vivo** + **8 Alarmas configurables**.
+
+---
+
+## Cómo Seguir Trabajando desde Cualquier PC
+
+1. **Solo leer apuntes o tablas**: entra a `https://github.com/frverao-max/ventilacion-mecanica-lab` desde cualquier navegador.
+2. **Editar desde cualquier PC sin instalar nada**: abre el repositorio en GitHub y presiona la tecla `.` (punto) para abrir el editor online `github.dev`.
+3. **Trabajar en local**:
+   ```bash
+   git clone https://github.com/frverao-max/ventilacion-mecanica-lab.git
+   ```

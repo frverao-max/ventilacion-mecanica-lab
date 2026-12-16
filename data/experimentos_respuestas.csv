@@ -1,0 +1,48 @@
+simulator,experiment_id,scenario_or_change,mode,vt_set_or_obs_ml,rr_bpm,peep_set,ppeak_cmh2o,pplat_cmh2o,autopeep_cmh2o,ve_lmin,ph,paco2_mmhg,pao2_mmhg,spo2_pct,key_physiological_finding
+xLung,XL-1,Normal passive baseline,VCV,500,14,5,17.4,13.4,0.0,7.00,7.40,38,86,97,Exact RC balance: Pres=4.0 dP=8.4
+xLung,XL-2,COPD with Auto-PEEP,VCV,500,20,5,27.4,14.9,5.5,7.50,7.32,49,80,95,Tau=2.5s > Te=1.5s produces dynamic hyperinflation
+xLung,XL-3,Severe ARDS PCV,PCV,275,20,12,28.0,27.0,0.0,6.10,7.30,52,45,76,40% shunt causes refractory hypoxemia P/F=74
+xLung,XL-4,Normal with effort PSV,PSV,579,15,5,15.0,,0.0,8.25,7.46,32,89,97,Patient-triggered flow-cycled mild hyperventilation
+RTMaven,RM-0,Normal VC baseline,VC,500,24,5,25.0,15.5,0.0,12.0,,,,,C=50 R=10 Rimp=4 I:E 1:3.4
+RTMaven,RM-1,Increase VT 500->700,VC,690,24,5,30.0,21.0,0.0,16.4,,,,,Higher elastic load shifts Pplat +5.5
+RTMaven,RM-2,Increase RR 24->35,VC,433,35,5,26.0,18.0,1.0,15.1,,,,,Dynamic hyperinflation raises PEEPtot and Pplat
+RTMaven,RM-3,Increase Flow 60->90,VC,511,24,5,30.0,16.0,0.0,12.2,,,,,+5 cmH2O resistive PIP with Pplat unchanged
+RTMaven,RM-4,Increase PEEP 5->15,VC,490,24,15,35.0,26.0,0.0,11.6,,,,,Linear +10 cmH2O shift in PIP and Pplat
+RTMaven,RM-5,Switch to PC (12 over 5),PC,451,24,5,17.0,,0.0,10.7,,,,,Square Paw decelerating flow
+RTMaven,RM-6,Switch to APRV 25/0 4.5/0.5,APRV,654,16,0,26.0,,3.0,7.8,,,,,PEF 107 End-flow 47% Pmean 22.7
+RTMaven,RM-7,ARDS Severe (C=20 R=12),VC,500,24,5,41.0,30.0,0.0,,,,,,Driving pressure jumps from 10 to 25
+RTMaven,RM-8,Asthma Severe EFL (R=30),VC,424,12,5,82.0,51.0,1.0,5.0,,,,,Severe expiratory flow limitation and air trapping
+RTMaven,RM-9,PRVC in Asthma (Pmax 35),PRVC,374,25,5,17.0,,0.0,9.2,,,,,Adapts driving pressure breath-by-breath toward target VT
+SMV_Vento,SV-0,Normal VCV baseline,VCV,500,15,5,17.2,15.0,0.0,7.5,,,,,Total Mechanical Power 11.03 J/min
+SMV_Vento,SV-1,Increase VT 500->700,VCV,700,15,5,21.2,19.0,0.0,10.5,,,,,Power jumps 11.03->17.49 J/min (quadratic elastic)
+SMV_Vento,SV-2,Increase RR 15->30,VCV,500,30,5,17.2,15.0,0.1,15.0,,,,,Power doubles linearly 11.03->22.05 J/min
+SMV_Vento,SV-3,Increase Flow 60->100,VCV,500,15,5,20.5,15.0,0.0,7.5,,,,,Resistive power rises 1.84->3.06 J/min
+SMV_Vento,SV-4,Increase PEEP 5->15,VCV,500,15,15,27.2,25.0,0.0,7.5,,,,,Static power triples 3.68->11.03 J/min
+SMV_Vento,SV-5,Mode PCV Pinsp 15,PCV,860,15,5,22.7,22.7,0.0,12.9,,,,,Total power 23.83 J/min PL=17.7
+SMV_Vento,SV-6,Mode ASV 100% MV,ASV,221,32,5,11.6,9.4,0.0,7.1,,,,,Otis least-work selects low VT high RR (Power 8.44 J/min)
+SMV_Vento,SV-7,ARDS preset (C=25 R=12),VCV,500,15,5,34.2,25.0,0.0,7.5,,,,,Tidal elastic power doubles 3.68->7.35 J/min
+SMV_Vento,SV-8,COPD preset (C=70 R=20),VCV,500,15,5,29.3,12.1,3.7,7.5,,,,,Tau=1.40s generates 3.7 Auto-PEEP and 7.35 resistive power
+Ben_Fabry,BF-0,PC Spont ETT 7mm Cath 0mm,PC,563,30,5,,,5.5,,,,,,Baseline iPEEP 10.5 mbar at RR 30
+Ben_Fabry,BF-1,Insert Bronchoscope OD 5mm,PC,447,30,5,,,8.6,,,,,,Annular obstruction raises iPEEP +3.1 and drops VT -116 mL
+Ben_Fabry,BF-2,Decrease C 50->20,PC,382,30,5,,,0.1,,,,,,Lower tau empties better but VT drops sharply
+Ben_Fabry,BF-3,Increase Raw 1->20,PC,545,30,5,,,8.7,,,,,,High resistance increases iPEEP to 13.7 mbar
+ICU360,IC-0,Healthy 5-lobe baseline,VC-A/C,450,14,5,16.5,9.5,0.0,6.3,7.39,41,192,100,Series C_L=0.17 + C_cw=0.24 -> Crs=99 mL/cmH2O
+ICU360,IC-2,Increase RR 14->28,VC-A/C,372,28,5,16.5,9.6,0.8,10.4,7.56,28,206,100,End-exp flow -7 L/min traps ~82 mL
+ICU360,IC-4,Increase Flow 60->100,VC-A/C,450,14,5,21.2,9.5,0.0,6.3,7.39,41,192,100,Ppeak +4.7 Pplat unchanged Raw=7.0
+ICU360,IC-5,Square->Decelerating Flow,VC-A/C,449,14,5,12.3,9.6,0.0,6.3,7.39,41,191,100,Lower Ppeak (16.5->12.3) longer Ti (0.95->1.66s)
+ICU360,IC-8,ARDS-like 5-lobe preset,VC-A/C,419,20,10,25.4,17.9,0.0,8.4,7.41,39,69,93,Heterogeneous collapse 30% shunt P/F=115
+ICU360,IC-9,High-R Obstruction COPD,VC-A/C,450,16,5,40.0,10.7,3.0,7.2,7.27,54,155,99,Hits 40 cmH2O high-pressure ceiling; ~236 mL trapped
+ICU360,IC-11,Right PTX / Mainstem,VC-A/C,297,14,5,40.0,,0.0,6.8,7.29,51,181,100,3 right lobes excluded -> hits pressure limit & drops VTe
+CANVENT,CV-1,Pt #1 COPD Stored Run,VCV,500,20,10,34.0,18.0,14.0,10.0,7.45,44.9,94,96,Auto-PEEP 14 drops CO=3.07 and MAP=52 mmHg (needs fluids/lower RR)
+VentSim,VS-0,VC-AC Decel baseline,VC-AC,450,16,5,14.0,13.0,0.0,7.2,7.45,34,237,100,Baseline Cstat 60 Cdyn 48 MAP 88
+VentSim,VS-3,Increase PEEP 5->15,VC-AC,450,16,15,24.0,23.0,0.0,8.6,7.52,26,248,100,Paw shifts +10; MAP drops 88->85 mmHg
+VentSim,VS-5,Increase Raw 8->30 (Square),VC-AC,384,16,5,27.0,14.0,2.2,6.1,7.43,38,235,100,Ppeak-Pplat gap=13 Cdyn 40->17 while Cstat stays 60
+VentSim,VS-6,Decrease Cst 60->25 (Square),VC-AC,450,16,5,27.0,23.0,0.0,7.2,7.44,34,237,100,Ppeak and Pplat rise in parallel (gap=4)
+VentSim,VS-7b,PC-AC + Decrease Cst 60->25,PC-AC,372,16,5,20.0,20.0,0.0,5.9,7.50,32,246,100,Fixed Ppeak=20; VTe plummets >50% (773->372 mL)
+VentSim,VS-8,PSV with Pmus 8,PSV,897,16,5,17.0,20.0,0.0,14.5,7.53,20,251,100,High VT alarm triggered by combined PS 12 + Pmus 8
+TracingsMD,TM-0,Pulse 4.3.2 VC-CMV baseline,VC-CMV,378,16,5,18.0,12.0,0.1,6.0,7.38,43.3,139,99,Circuit compliance delivers 378 of 400 mL set; FRC 1.7 L
+TracingsMD,TM-1,Increase VT 400->600 (+13m),VC-CMV,566,16,5,24.0,15.0,0.1,9.0,7.62,23.9,152,100,Severe respiratory alkalosis; Low EtCO2 alarm
+TracingsMD,TM-3,Increase PEEP 5->15 (+2m),VC-CMV,377,16,15,27.0,21.0,0.1,6.0,7.52,30.5,142,99,FRC jumps 1.8->2.3 L Cstat 56->68 HR rises 67->75 to defend MAP 95
+TracingsMD,TM-5,PC-CMV + C x0.50,PC-CMV,299,16,5,20.0,,0.0,4.5,7.64,22.8,154,100,VTe collapses 667->299 mL triggering Low MV and Low VTe alarms
+TracingsMD,TM-6,PC (VT target) + C x0.50,PRVC,416,16,5,20.0,,0.0,6.6,7.54,28.7,141,99,Auto-regulates back to target ~400 mL
+TracingsMD,TM-7,VC-CMV Severe Bronchospasm,VC-CMV,376,16,5,32.0,13.0,1.5,6.0,,27.3,123,99,Raw triples 11->33 Ppeak 18->32 Pplat unchanged iPEEP 1.5
