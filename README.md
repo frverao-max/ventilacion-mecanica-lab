@@ -15,9 +15,12 @@ ventilacion-mecanica-lab/
 ├── README.md                                  # Este índice maestro
 ├── index.html                                 # Simulador Interactivo v2.0 (6 modos)
 ├── aprv/
-│   └── index.html                             # Simulador Dedicado APRV / TCAV™ (bicompartimental, PL, Pendelluft, 7 escenarios)
+│   └── index.html                             # Simulador Didáctico APRV / TCAV™ v2.0 (guía sencilla, siglas ?, narrador vivo, VD/VT dinámico, PL, Pendelluft)
 ├── simulator/
 │   └── index.html                             # Copia organizada del Simulador Interactivo v2.0
+├── word/
+│   ├── 01_Combinaciones_Pendelluft_EspacioMuerto_y_Glosario_Siglas.docx
+│   └── 02_Guia_Sencilla_APRV_y_Auditoria_Simuladores_Externos.docx
 ├── docs/
 │   ├── 00_matriz_comparativa_global.md        # Comparación lado a lado de los 8 ecosistemas / 9 simuladores
 │   ├── 01_xlung.md                            # xLung Live & Classic (4 modos, 11 perfiles, Davenport, Xpharma)
@@ -31,10 +34,13 @@ ventilacion-mecanica-lab/
 │   ├── 09_open_vent_sim.md                    # Open Vent Sim v3.12 MIT (código fuente: 4 máquinas, NAVA/EAdi, Starling, Cipulli 2026)
 │   ├── 10_fisiologia_fisica_respiratoria.md   # Tratado de fisiología y física respiratoria (aire → alvéolo → mitocondria)
 │   ├── 11_fisiopatologia_entidades_y_combinaciones.md # EPOC, Asma, Fibrosis, SDRA, CPFE, ACO y combinaciones estructurales
-│   └── 12_revision_sistematica_aprv.md        # Revisión sistemática y crítica del modo APRV (1987–2026: beneficios y daños)
+│   ├── 12_revision_sistematica_aprv.md        # Revisión sistemática y crítica del modo APRV (1987–2026: beneficios y daños)
+│   ├── 13_glosario_siglas.md                  # Glosario completo de siglas en ventilación mecánica, fisiología y APRV
+│   └── 14_auditoria_simuladores_aprv.md       # Auditoría experimental en vivo de 5 simuladores externos de APRV (31 corridas)
 └── data/
     ├── simuladores_catalogo.json              # Catálogo estructurado en JSON de los 9 simuladores
-    └── experimentos_respuestas.csv            # Dataset CSV con 51 corridas empíricas entrada → salida
+    ├── experimentos_respuestas.csv            # Dataset CSV con 51 corridas empíricas entrada → salida
+    └── experimentos_aprv_externos.csv         # Dataset CSV con 31 combinaciones APRV medidas en RTMaven, SMV Vento y VentSim
 ```
 
 ---
