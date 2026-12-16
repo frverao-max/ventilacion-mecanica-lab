@@ -58,8 +58,28 @@
     }
     .quick-pill:hover { border-color: var(--primary); color: var(--foreground); }
     .quick-pill[data-active="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-    .vital-card { background: var(--content); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 0.5rem 0.65rem; transition: border-color 0.25s; }
+    .vital-card { background: var(--content); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 0.5rem 0.65rem; transition: border-color 0.25s; position: relative; }
     .delta-pill { font-size: 10.5px; font-family: ui-monospace, monospace; font-weight: 700; padding: 1px 5px; border-radius: 999px; }
+    @keyframes spotPulse {
+      0%, 100% { box-shadow: 0 0 0 2px var(--spot-col, var(--primary)), 0 0 12px -2px var(--spot-col, var(--primary)); }
+      50% { box-shadow: 0 0 0 3.5px var(--spot-col, var(--primary)), 0 0 18px 0px var(--spot-col, var(--primary)); }
+    }
+    .spot-active {
+      border-color: var(--spot-col, var(--primary)) !important;
+      animation: spotPulse 1.15s ease-in-out infinite;
+    }
+    .spot-badge {
+      position: absolute; top: -9px; right: 8px; z-index: 25;
+      padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      font-family: ui-monospace, monospace; letter-spacing: 0.01em;
+      background: var(--spot-col, var(--primary)); color: #08131d;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4); pointer-events: none; white-space: nowrap;
+    }
+    .guide-step-row {
+      display: flex; align-items: flex-start; gap: 5px; padding: 2.5px 4px; border-radius: 6px;
+      cursor: pointer; transition: background-color 0.12s;
+    }
+    .guide-step-row:hover { background: var(--card); }
     canvas { display: block; width: 100%; height: 100%; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
@@ -85,6 +105,7 @@
 
     <div class="flex flex-wrap items-center gap-1.5">
       <span id="alarm-banner" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">✓ Estable</span>
+      <button id="btn-guide" class="seg-btn px-2 py-1 text-xs font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-active="true" title="Activa/desactiva las flechas y señales automáticas al mover controles">💡 Guía: ON</button>
       <button id="btn-insp-hold" class="px-2 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer" title="Congela al final de inspiración para medir Pplat y Driving Pressure">Pausa Insp.</button>
       <button id="btn-exp-hold" class="px-2 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer" title="Congela al final de espiración para medir Auto-PEEP">Pausa Esp.</button>
       <button id="btn-pause" class="px-2 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" title="Pausar/Reanudar">⏸</button>
@@ -271,7 +292,7 @@
     <section class="lg:col-span-6 flex flex-col gap-2.5 min-h-[520px] lg:min-h-0">
 
       <!-- TOP 56%: INTERACTIVE 60FPS LIVING LUNG + FLOWING BLOOD CELLS -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col flex-[1.22] min-h-[250px] lg:min-h-0 relative">
+      <div id="panel-lung" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col flex-[1.22] min-h-[250px] lg:min-h-0 relative">
         <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-1.5 shrink-0">
           <div class="flex items-center gap-2">
             <span id="lung-stage-title" class="text-xs font-bold">Pulmón Vivo y Microcirculación</span>
@@ -286,13 +307,12 @@
 
         <div class="relative flex-1 min-h-0 rounded-lg border border-[var(--card-border)] overflow-hidden">
           <canvas id="canvas-lung" class="cursor-pointer"></canvas>
-          <!-- Interactive zone tooltip shown on hover/click on the living lung -->
           <div id="lung-tooltip" class="hidden pointer-events-none absolute bottom-2 left-2 right-2 px-2.5 py-1.5 rounded-lg bg-[var(--card)]/95 border border-[var(--primary)] text-xs leading-snug shadow-lg"></div>
         </div>
       </div>
 
       <!-- BOTTOM 44%: HIGH-CLARITY VENTILATOR WAVEFORMS -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col flex-[0.95] min-h-[200px] lg:min-h-0">
+      <div id="panel-wave" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col flex-[0.95] min-h-[200px] lg:min-h-0 relative">
         <div class="flex items-center justify-between px-1 pb-1 shrink-0 text-[11px]">
           <div class="flex items-center gap-3 font-mono tabular-nums">
             <span>P<sub>pico</sub> <strong id="m-ppeak">26</strong></span>
@@ -350,7 +370,7 @@
       </div>
 
       <!-- 2. SHUNT vs DEAD SPACE (VD/VT) + HEMODYNAMICS -->
-      <div class="vital-card space-y-1.5 shrink-0">
+      <div id="card-shunt-vd" class="vital-card space-y-1.5 shrink-0">
         <div>
           <div class="flex items-center justify-between text-[11px]">
             <span class="font-semibold">Shunt (Colapso)</span>
@@ -385,7 +405,7 @@
       </div>
 
       <!-- 3. LIVE CLASSROOM TITRATION TREND <-> PEEP CURVE -->
-      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 flex flex-col gap-1 flex-1 min-h-[145px]">
+      <div id="panel-trend" class="relative bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 flex flex-col gap-1 flex-1 min-h-[120px]">
         <div class="flex items-center justify-between gap-1 shrink-0">
           <div class="flex items-center gap-0.5 bg-[var(--card)] p-0.5 rounded-md border border-[var(--border)]">
             <button id="rtab-trend" class="seg-btn px-2 py-0.5 text-[10.5px] font-semibold rounded cursor-pointer" data-active="true">📈 Tendencia</button>
@@ -394,7 +414,7 @@
           <button id="btn-clear-trend" class="px-1.5 py-0.5 text-[10px] font-medium rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">↺ Limpiar</button>
         </div>
 
-        <div class="flex-1 min-h-[100px] rounded overflow-hidden">
+        <div class="flex-1 min-h-[85px] rounded overflow-hidden">
           <canvas id="canvas-right-chart"></canvas>
         </div>
 
@@ -406,12 +426,16 @@
         </div>
       </div>
 
-      <!-- 4. INSTANT CAUSE -> EFFECT NARRATOR -->
-      <div id="verdict-card" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-1 shrink-0">
-        <div id="phys-title" class="text-xs font-bold text-[var(--warning)]">Hipoxemia por Shunt Alto</div>
-        <p id="phys-desc" class="text-[11.5px] leading-snug text-[var(--foreground)]">
-          Pulsa <strong>10 → 14 → 18 → 22</strong> en PEEP a la izquierda y mira cómo los alvéolos basales se abren y luego aplastan los capilares.
+      <!-- 4. INTERACTIVE STEP-BY-STEP CAUSE -> EFFECT GUIDE ("A PRUEBA DE WEONES") -->
+      <div id="verdict-card" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2 space-y-1 shrink-0">
+        <div class="flex items-center justify-between gap-1">
+          <div id="phys-title" class="text-xs font-bold text-[var(--warning)] truncate">Hipoxemia por Shunt Alto</div>
+          <button id="btn-replay-guide" class="hidden shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] cursor-pointer" title="Volver a señalar en pantalla">↺ Señalar</button>
+        </div>
+        <p id="phys-desc" class="text-[11px] leading-snug text-[var(--foreground)]">
+          Pulsa <strong>14</strong> o <strong>18</strong> en PEEP a la izquierda: el simulador te señalará con flechas ① ② ③ ④ cada cambio en paralelo.
         </p>
+        <div id="guide-steps" class="hidden space-y-0.5 pt-1 border-t border-[var(--card-border)] text-[11px] leading-tight"></div>
       </div>
     </aside>
   </main>
@@ -441,6 +465,7 @@
 
   const state = {
     running: true, skin: 'pb', rightTab: 'trend', showVolWave: false,
+    guideEnabled: true, guide: null, guideSoloTarget: null,
     activeCase: 'pneumonia_beca', confirmMode: false, holdType: null, holdTimer: 0,
     lastAction: null, hoverZone: null,
     vent: { ...CASES.pneumonia_beca.vent },
@@ -952,6 +977,55 @@
         }
       }
     });
+
+    // ON-CANVAS GUIDED ARROW CALLOUT ON THE LIVING LUNG!
+    if (isGuideActive() && state.guide.lungCallout) {
+      const lc = state.guide.lungCallout;
+      const targetRow = lc.zoneIdx ?? 2;
+      const targetY = y0 + targetRow * (rowH + gap) + rowH * 0.56;
+      const targetX = x0 + zw * 0.48;
+      const col = lc.tone === 'err' ? tc.error : (lc.tone === 'warn' ? tc.warning : (lc.tone === 'ok' ? tc.success : tc.primary));
+      drawCanvasCallout(ctx, targetX, targetY, lc.text, col, x0 + zw + 8, y0 + zh + 8);
+    }
+  }
+
+  function isGuideActive() {
+    return state.guideEnabled && state.guide && (performance.now() < state.guide.expiresAt || state.guideSoloTarget);
+  }
+
+  function drawCanvasCallout(ctx, tx, ty, text, col, maxW, maxH) {
+    const bounce = Math.sin(sim.animT * 6.5) * 3.5;
+    ctx.save();
+    ctx.font = '700 11px sans-serif';
+    const textW = Math.min(maxW - 36, ctx.measureText(text).width);
+    const boxW = textW + 18, boxH = 22;
+    const placeAbove = ty > 44;
+    const bx = Math.max(10, Math.min(maxW - boxW - 10, tx - boxW / 2));
+    const by = placeAbove ? Math.max(6, ty - boxH - 14 + bounce) : Math.min(maxH - boxH - 6, ty + 14 + bounce);
+    const ax = Math.max(bx + 12, Math.min(bx + boxW - 12, tx));
+    const ayStart = placeAbove ? by + boxH : by;
+    const ayEnd = placeAbove ? Math.min(maxH - 4, ty - 2) : Math.max(4, ty + 2);
+
+    // Pulsing target ring at exact coordinate
+    ctx.beginPath(); ctx.arc(tx, ty, 6 + Math.abs(bounce) * 0.6, 0, Math.PI * 2);
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Pointer line & arrowhead
+    ctx.beginPath(); ctx.moveTo(ax, ayStart); ctx.lineTo(tx, ayEnd);
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
+    const ang = Math.atan2(ayEnd - ayStart, tx - ax);
+    ctx.beginPath();
+    ctx.moveTo(tx, ayEnd);
+    ctx.lineTo(tx - 7 * Math.cos(ang - 0.5), ayEnd - 7 * Math.sin(ang - 0.5));
+    ctx.lineTo(tx - 7 * Math.cos(ang + 0.5), ayEnd - 7 * Math.sin(ang + 0.5));
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+
+    // High-contrast floating callout pill
+    drawRoundedRect(ctx, bx, by, boxW, boxH, 6);
+    ctx.fillStyle = col; ctx.fill();
+    ctx.fillStyle = '#08131d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + boxW / 2, by + boxH / 2 + 0.5, boxW - 10);
+    ctx.restore();
   }
 
   /* =====================================================================
@@ -1010,8 +1084,9 @@
 
     // Live PEEP baseline band (shows PEEP moving immediately!)
     const yPeep = mapP(state.vent.peep);
+    const yPeakCoord = mapP(sim.m.ppeak);
     ctx.fillStyle = tc.primary; ctx.globalAlpha = 0.08; ctx.fillRect(padL, yPeep, plotW, y1 - yPeep); ctx.globalAlpha = 1;
-    ctx.strokeStyle = tc.primary; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+    ctx.strokeStyle = tc.primary; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(padL, yPeep); ctx.lineTo(padL + plotW, yPeep); ctx.stroke(); ctx.setLineDash([]);
 
     ctx.font = '600 10.5px sans-serif'; ctx.fillStyle = tc.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
@@ -1030,9 +1105,10 @@
     y0 = y1 + gap; ph = hs[1]; y1 = y0 + ph;
     const fMax = 90;
     const mapF = val => y1 - ((Math.max(-fMax, Math.min(fMax, val)) + fMax) / (2 * fMax)) * ph;
+    const yFlowZero = mapF(0);
     ctx.strokeStyle = tc.border; ctx.strokeRect(padL, y0, plotW, ph);
     if (sim.m.autoPeep > 1.8) {
-      ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.07; ctx.fillRect(padL, mapF(0), plotW, y1 - mapF(0)); ctx.globalAlpha = 1;
+      ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.08; ctx.fillRect(padL, yFlowZero, plotW, y1 - yFlowZero); ctx.globalAlpha = 1;
     }
     ctx.font = '10px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     [-80, 0, 80].forEach(tk => {
@@ -1064,6 +1140,18 @@
         for (let i = s0; i < hist.length; i += 2) { const x = mapX(hist[i].t), y = mapV(hist[i].vol); i === s0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
         ctx.stroke();
       }
+    }
+
+    // ON-CANVAS GUIDED ARROW CALLOUT DIRECTLY ON PRESSURE OR FLOW WAVEFORM!
+    if (isGuideActive() && state.guide.waveCallout) {
+      const wc = state.guide.waveCallout;
+      const col = wc.tone === 'err' ? tc.error : (wc.tone === 'warn' ? tc.warning : (wc.tone === 'ok' ? tc.success : tc.primary));
+      const tx = padL + plotW * 0.68;
+      let ty = yPeep;
+      if (wc.anchor === 'peak') ty = Math.max(padT + 14, yPeakCoord);
+      else if (wc.anchor === 'flow_trap') ty = Math.min(h - 24, yFlowZero + 12);
+      else if (wc.anchor === 'flow_zero') ty = yFlowZero;
+      drawCanvasCallout(ctx, tx, ty, wc.text, col, w, h);
     }
 
     ctx.font = '9.5px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
@@ -1262,26 +1350,235 @@
     const pt = document.getElementById('phys-title'), pd = document.getElementById('phys-desc'), ap = document.getElementById('alv-state-pill');
     const vc = document.getElementById('verdict-card');
     if (m.autoPeep > 3.0 && m.paco2 > 48) {
-      pt.textContent = '⚠ FR muy alta → Atrapamiento y Retención CO₂'; pt.style.color = 'var(--error)';
       ap.textContent = `Atrapamiento (iPEEP ${m.autoPeep.toFixed(1)})`; ap.style.color = 'var(--error)';
-      vc.style.borderColor = 'var(--error)';
-      pd.textContent = `Te (${m.te.toFixed(1)}s) < 3τ (${(m.tau * 3).toFixed(1)}s): el flujo no alcanza a llegar a 0, cae VTe (${Math.round(m.vte)} mL) y PaCO₂ sube a ${Math.round(m.paco2)}. Baja la FR.`;
     } else if (m.overdistCm > 0.5) {
-      pt.textContent = `⛔ Sobredistensión (PEEP ${v.peep} > umbral ${p.overdistPeep})`; pt.style.color = 'var(--error)';
       ap.textContent = 'Zona 1 · Capilares aplastados'; ap.style.color = 'var(--warning)';
-      vc.style.borderColor = 'var(--error)';
-      pd.textContent = `Mira la Zona Superior: los alvéolos aplastan el capilar → ↑VD/VT (${vdPct}%), ↑PaCO₂ (${Math.round(m.paco2)}), ↓MAP (${Math.round(m.map)}) y cae SpO₂ (${m.spo2}%).`;
     } else if (m.effShunt > 30 && m.spo2 < 90) {
-      pt.textContent = `Hipoxemia por Colapso Basal (Shunt ${shuntR}%)`; pt.style.color = 'var(--warning)';
       ap.textContent = 'Colapso basal'; ap.style.color = 'var(--error)';
-      vc.style.borderColor = 'var(--warning)';
-      pd.textContent = `Mira la Zona Basal: la sangre pasa azul sin oxigenarse. Pulsa PEEP 10 → 14 → 18 para ver los alvéolos abrirse solos.`;
     } else {
-      pt.textContent = `✓ Reclutamiento Óptimo (PEEP ${v.peep} ≤ ${p.overdistPeep})`; pt.style.color = 'var(--success)';
       ap.textContent = 'Reclutado · Hematosis óptima'; ap.style.color = 'var(--success)';
-      vc.style.borderColor = 'var(--success)';
-      pd.textContent = `Alvéolos basales abiertos: Shunt bajó a ${shuntR}%, SpO₂ subió a ${m.spo2}% con capilares libres. Prueba pulsar PEEP 22 para ver el quiebre.`;
     }
+
+    // If a live step-by-step guide is showing, keep its numbered walkthrough visible; otherwise show status verdict!
+    if (!(state.guideEnabled && state.guide)) {
+      document.getElementById('guide-steps').classList.add('hidden');
+      document.getElementById('btn-replay-guide').classList.add('hidden');
+      pd.classList.remove('hidden');
+      if (m.autoPeep > 3.0 && m.paco2 > 48) {
+        pt.textContent = '⚠ FR muy alta → Atrapamiento y Retención CO₂'; pt.style.color = 'var(--error)'; vc.style.borderColor = 'var(--error)';
+        pd.textContent = `Te (${m.te.toFixed(1)}s) < 3τ (${(m.tau * 3).toFixed(1)}s): el flujo no alcanza a llegar a 0, cae VTe (${Math.round(m.vte)} mL) y PaCO₂ sube a ${Math.round(m.paco2)}. Baja la FR.`;
+      } else if (m.overdistCm > 0.5) {
+        pt.textContent = `⛔ Sobredistensión (PEEP ${v.peep} > umbral ${p.overdistPeep})`; pt.style.color = 'var(--error)'; vc.style.borderColor = 'var(--error)';
+        pd.textContent = `Mira la Zona Superior: los alvéolos aplastan el capilar → ↑VD/VT (${vdPct}%), ↑PaCO₂ (${Math.round(m.paco2)}), ↓MAP (${Math.round(m.map)}) y cae SpO₂ (${m.spo2}%).`;
+      } else if (m.effShunt > 30 && m.spo2 < 90) {
+        pt.textContent = `Hipoxemia por Colapso Basal (Shunt ${shuntR}%)`; pt.style.color = 'var(--warning)'; vc.style.borderColor = 'var(--warning)';
+        pd.textContent = `Pulsa 14 o 18 en PEEP a la izquierda: el simulador señalará con flechas ① ② ③ ④ cada cambio en paralelo.`;
+      } else {
+        pt.textContent = `✓ Reclutamiento Óptimo (PEEP ${v.peep} ≤ ${p.overdistPeep})`; pt.style.color = 'var(--success)'; vc.style.borderColor = 'var(--success)';
+        pd.textContent = `Alvéolos basales abiertos: Shunt ${shuntR}%, SpO₂ ${m.spo2}%. Prueba pulsar PEEP 22 para ver el quiebre señalado en vivo.`;
+      }
+    }
+  }
+
+  /* =====================================================================
+     LIVE GUIDED SPOTLIGHT ENGINE ("A PRUEBA DE WEONES")
+     ===================================================================== */
+  const SPOT_TARGETS = ['panel-wave', 'panel-lung', 'card-spo2', 'card-co2', 'card-shunt-vd', 'panel-trend'];
+  const TONE_VAR = { primary: 'var(--primary)', ok: 'var(--success)', warn: 'var(--warning)', err: 'var(--error)' };
+  const NUM_ICONS = ['①', '②', '③', '④', '⑤'];
+
+  function clearSpotlights() {
+    SPOT_TARGETS.forEach(id => {
+      const el = document.getElementById(id); if (!el) return;
+      el.classList.remove('spot-active');
+      el.style.removeProperty('--spot-col');
+      const old = el.querySelector?.('.spot-badge');
+      if (old) old.remove();
+    });
+  }
+
+  function applySpotlights() {
+    clearSpotlights();
+    if (!isGuideActive()) return;
+    const steps = state.guide.steps || [];
+    steps.forEach(st => {
+      if (state.guideSoloTarget && state.guideSoloTarget !== st.targetId) return;
+      const el = document.getElementById(st.targetId); if (!el) return;
+      const col = TONE_VAR[st.tone] || 'var(--primary)';
+      el.classList.add('spot-active');
+      el.style.setProperty('--spot-col', col);
+      if (document.createElement) {
+        const b = document.createElement('span');
+        b.className = 'spot-badge';
+        b.textContent = `${st.num} ${st.badge}`;
+        b.style.setProperty('--spot-col', col);
+        el.appendChild(b);
+      }
+    });
+  }
+
+  function renderGuideCard() {
+    const g = state.guide;
+    const pt = document.getElementById('phys-title'), pd = document.getElementById('phys-desc');
+    const vc = document.getElementById('verdict-card'), list = document.getElementById('guide-steps');
+    const replayBtn = document.getElementById('btn-replay-guide');
+    if (!state.guideEnabled || !g) {
+      list.classList.add('hidden'); replayBtn.classList.add('hidden'); pd.classList.remove('hidden');
+      clearSpotlights();
+      return;
+    }
+    const col = TONE_VAR[g.tone] || 'var(--primary)';
+    pt.textContent = g.title; pt.style.color = col; vc.style.borderColor = col;
+    pd.classList.add('hidden');
+    replayBtn.classList.remove('hidden');
+    list.classList.remove('hidden');
+
+    if (document.createElement) {
+      list.innerHTML = '';
+      g.steps.forEach(st => {
+        const row = document.createElement('div');
+        row.className = 'guide-step-row';
+        const sCol = TONE_VAR[st.tone] || 'var(--primary)';
+        row.innerHTML = `<span class="font-mono font-extrabold shrink-0" style="color:${sCol}">${st.num}</span><span><strong style="color:${sCol}">${st.where}:</strong> ${st.text}</span>`;
+        row.addEventListener('mouseenter', () => { state.guideSoloTarget = st.targetId; state.guide.expiresAt = performance.now() + 12000; applySpotlights(); drawLivingLung(0); drawWaveforms(); });
+        row.addEventListener('mouseleave', () => { state.guideSoloTarget = null; applySpotlights(); });
+        row.addEventListener('click', () => {
+          state.guideSoloTarget = (state.guideSoloTarget === st.targetId) ? null : st.targetId;
+          state.guide.expiresAt = performance.now() + 12000;
+          applySpotlights(); drawLivingLung(0); drawWaveforms();
+        });
+        list.appendChild(row);
+      });
+    }
+    applySpotlights();
+  }
+
+  function triggerGuide(key, prevVal, newVal) {
+    if (!state.guideEnabled) return;
+    const m = sim.m, v = state.vent, p = state.pat;
+    const vdPct = Math.round(m.vdEff * 100), shuntR = Math.round(m.effShunt);
+    let title = '', tone = 'primary', waveCallout = null, lungCallout = null, steps = [];
+
+    if (key === 'peep') {
+      const up = newVal > prevVal;
+      if (m.overdistCm > 0.5) {
+        title = `⛔ PEEP ${prevVal} → ${newVal} (¡Pasaste umbral ${p.overdistPeep}!)`;
+        tone = 'err';
+        waveCallout = { anchor: 'peak', tone: 'err', text: `① ↑ Sube Ppico (${Math.round(m.ppeak)}) sin abrir más pulmón` };
+        lungCallout = { zoneIdx: 0, tone: 'err', text: `② ¡MIRA! Alvéolo aplasta el capilar (Zona 1)` };
+        steps = [
+          { num: '①', targetId: 'panel-wave', badge: 'MIRA PRESIÓN', tone: 'err', where: 'Curva Presión', text: `Sube base PEEP a ${newVal} y dispara Ppico (${Math.round(m.ppeak)}) sin ganar alvéolos.` },
+          { num: '②', targetId: 'panel-lung', badge: 'ZONA SUPERIOR', tone: 'err', where: 'Pulmón Vivo', text: `Los alvéolos superiores se sobredistienden y aplastan el capilar.` },
+          { num: '③', targetId: 'card-co2', badge: 'SUBE CO₂', tone: 'err', where: 'Monitor CO₂/VD', text: `Empeora espacio muerto (VD/VT ${vdPct}%), sube PaCO₂ (${Math.round(m.paco2)}) y cae MAP (${Math.round(m.map)}).` },
+          { num: '④', targetId: 'card-spo2', badge: 'CAE SpO₂', tone: 'err', where: 'SpO₂ y Tendencia', text: `Al colapsar capilares cae SpO₂ a ${m.spo2}%. Baja PEEP ≤ ${p.overdistPeep}.` }
+        ];
+      } else if (up) {
+        title = `↑ Subiste PEEP (${prevVal} → ${newVal} cmH₂O)`;
+        tone = 'ok';
+        waveCallout = { anchor: 'peep', tone: 'primary', text: `① ↑ Aquí subió la base de PEEP (${newVal})` };
+        lungCallout = { zoneIdx: 2, tone: 'ok', text: `② ¡MIRA! Alvéolos basales se abren → sangre roja` };
+        steps = [
+          { num: '①', targetId: 'panel-wave', badge: 'MIRA PRESIÓN', tone: 'primary', where: 'Curva Presión', text: `Sube la línea punteada de PEEP a ${newVal} y arrastra Ppico/Pplat hacia arriba.` },
+          { num: '②', targetId: 'panel-lung', badge: 'ZONA BASAL', tone: 'ok', where: 'Pulmón Vivo', text: `Se reclutan alvéolos basales: la sangre venosa (azul) se oxigena a rojo.` },
+          { num: '③', targetId: 'card-spo2', badge: 'SUBE SpO₂', tone: 'ok', where: 'SpO₂ y Shunt', text: `Baja el Shunt solo (${shuntR}%) y sube SpO₂ a ${m.spo2}% sin tocar nada más.` },
+          { num: '④', targetId: 'panel-trend', badge: 'MIRA ESCALÓN', tone: 'primary', where: 'Tendencia', text: `Ve el escalón de PEEP subiendo en paralelo con la línea verde de SpO₂.` }
+        ];
+      } else {
+        const relieved = prevVal > p.overdistPeep && newVal <= p.overdistPeep;
+        title = relieved ? `✓ Bajaste PEEP (${prevVal} → ${newVal}): fin sobredistensión` : `↓ Bajaste PEEP (${prevVal} → ${newVal} cmH₂O)`;
+        tone = relieved ? 'ok' : 'warn';
+        waveCallout = { anchor: 'peep', tone: relieved ? 'ok' : 'warn', text: `① ↓ Baja base PEEP (${newVal}) y Ppico` };
+        lungCallout = { zoneIdx: relieved ? 0 : 2, tone: relieved ? 'ok' : 'warn', text: relieved ? `② Capilar liberado en Zona Superior ✓` : `② Riesgo de colapso en Zona Basal` };
+        steps = relieved ? [
+          { num: '①', targetId: 'panel-wave', badge: 'BAJA PRESIÓN', tone: 'ok', where: 'Curva Presión', text: `Baja la base de PEEP a ${newVal} y alivia Ppico/Pplat.` },
+          { num: '②', targetId: 'panel-lung', badge: 'CAPILAR LIBRE', tone: 'ok', where: 'Pulmón Vivo', text: `Se descomprimen los capilares de la Zona Superior.` },
+          { num: '③', targetId: 'card-co2', badge: 'BAJA CO₂', tone: 'ok', where: 'CO₂ · SpO₂ · MAP', text: `Baja VD/VT (${vdPct}%), baja PaCO₂ (${Math.round(m.paco2)}), sube MAP (${Math.round(m.map)}) y mejora SpO₂ (${m.spo2}%).` }
+        ] : [
+          { num: '①', targetId: 'panel-wave', badge: 'BAJA PRESIÓN', tone: 'warn', where: 'Curva Presión', text: `Baja la línea basal de PEEP a ${newVal} cmH₂O.` },
+          { num: '②', targetId: 'panel-lung', badge: 'ZONA BASAL', tone: 'warn', where: 'Pulmón Vivo', text: `Menor soporte basal → pueden cerrarse alvéolos (Shunt ${shuntR}%).` },
+          { num: '③', targetId: 'card-spo2', badge: 'VIGILA SpO₂', tone: 'warn', where: 'Monitor SpO₂', text: `Observa si la SpO₂ (${m.spo2}%) cae al perder reclutamiento.` }
+        ];
+      }
+    } else if (key === 'rr') {
+      const up = newVal > prevVal;
+      if (m.autoPeep > 3.0) {
+        title = `⚠ FR ${prevVal} → ${newVal}/min: ¡ATRAPAMIENTO (Auto-PEEP)!`;
+        tone = 'err';
+        waveCallout = { anchor: 'flow_trap', tone: 'err', text: `① ¡MIRA! Flujo NO llega a 0 (iPEEP ${m.autoPeep.toFixed(1)})` };
+        lungCallout = { zoneIdx: 0, tone: 'err', text: `② Aire atrapado: no alcanza a vaciarse` };
+        steps = [
+          { num: '①', targetId: 'panel-wave', badge: 'MIRA FLUJO', tone: 'err', where: 'Curva de Flujo', text: `El flujo espiratorio se corta antes de volver a 0 (zona ámbar = Auto-PEEP ${m.autoPeep.toFixed(1)}).` },
+          { num: '②', targetId: 'panel-lung', badge: 'HIPERINFLADO', tone: 'err', where: 'Pulmón Vivo', text: `Te (${m.te.toFixed(1)}s) es menor a 3τ (${(m.tau * 3).toFixed(1)}s): queda aire atrapado.` },
+          { num: '③', targetId: 'card-co2', badge: '¡SUBE CO₂!', tone: 'err', where: 'Paradoja CO₂', text: `Aunque subiste FR, cae VTe (${Math.round(m.vte)} mL) y SUBE PaCO₂ a ${Math.round(m.paco2)}. ¡Baja la FR!` }
+        ];
+      } else {
+        title = `${up ? '↑ Subiste' : '↓ Bajaste'} FR (${prevVal} → ${newVal}/min)`;
+        tone = up ? 'primary' : 'ok';
+        waveCallout = { anchor: 'flow_zero', tone: 'primary', text: `① ${up ? 'Ciclos más juntos' : 'Más tiempo para botar aire'} (Te ${m.te.toFixed(1)}s)` };
+        lungCallout = { zoneIdx: 1, tone: 'ok', text: `② Vaciado completo · iPEEP ${m.autoPeep.toFixed(1)}` };
+        steps = [
+          { num: '①', targetId: 'panel-wave', badge: 'MIRA FLUJO', tone: 'primary', where: 'Curva Flujo', text: `Tiempo espiratorio ahora es ${m.te.toFixed(1)}s (I:E ${m.te >= m.ti ? '1:' + (m.te / m.ti).toFixed(1) : (m.ti / m.te).toFixed(1) + ':1'}) y el flujo llega a 0.` },
+          { num: '②', targetId: 'card-co2', badge: up ? 'LAVA CO₂' : 'CAMBIA CO₂', tone: up ? 'ok' : 'warn', where: 'Monitor PaCO₂', text: `${up ? 'Más ventilación minuto → baja' : 'Menos ventilación minuto → cambia'} PaCO₂ (${Math.round(m.paco2)} mmHg).` },
+          { num: '③', targetId: 'panel-trend', badge: 'TENDENCIA', tone: 'primary', where: 'Tendencia', text: `Sigue la curva ámbar de PaCO₂ en vivo.` }
+        ];
+      }
+    } else if (key === 'vt' || key === 'pi') {
+      const up = newVal > prevVal;
+      const lbl = key === 'vt' ? `Volumen VT (${prevVal} → ${newVal} mL)` : `Presión PI (${prevVal} → ${newVal})`;
+      title = `${up ? '↑ Subiste' : '↓ Bajaste'} ${lbl}`;
+      tone = m.dp > 15 ? 'err' : 'primary';
+      waveCallout = { anchor: 'peak', tone: m.dp > 15 ? 'err' : 'primary', text: `① ${up ? '↑ Sube' : '↓ Baja'} Ppico (${Math.round(m.ppeak)}) y ΔP (${m.dp.toFixed(1)})` };
+      lungCallout = { zoneIdx: 1, tone: m.dp > 15 ? 'warn' : 'primary', text: `② Alvéolos se expanden ${up ? 'más' : 'menos'} (${Math.round(m.vte)} mL)` };
+      steps = [
+        { num: '①', targetId: 'panel-wave', badge: 'MIRA PICO', tone: m.dp > 15 ? 'err' : 'primary', where: 'Curva Presión', text: `${up ? 'Sube' : 'Baja'} Ppico (${Math.round(m.ppeak)}), Pplat (${Math.round(m.pplat)}) y ΔP (${m.dp.toFixed(1)} ${m.dp > 15 ? '⚠ >15' : '✓'}).` },
+        { num: '②', targetId: 'panel-lung', badge: 'EXPANSIÓN', tone: 'primary', where: 'Pulmón Vivo', text: `Cada ciclo mueve ${Math.round(m.vte)} mL dentro de los alvéolos.` },
+        { num: '③', targetId: 'card-co2', badge: up ? 'BAJA CO₂' : 'SUBE CO₂', tone: 'primary', where: 'Monitor PaCO₂', text: `Al mover ${up ? 'más' : 'menos'} volumen, PaCO₂ va a ${Math.round(m.paco2)} mmHg.` }
+      ];
+    } else if (key === 'fio2') {
+      const up = newVal > prevVal;
+      title = `${up ? '↑ Subiste' : '↓ Bajaste'} FiO₂ (${prevVal}% → ${newVal}%)`;
+      tone = m.effShunt > 30 ? 'warn' : 'ok';
+      waveCallout = null;
+      lungCallout = m.effShunt > 30 ? { zoneIdx: 2, tone: 'warn', text: `② Ojo: si el alvéolo está cerrado (Shunt ${shuntR}%), FiO₂ no entra ahí` } : { zoneIdx: 1, tone: 'ok', text: `② Más O₂ en alvéolos abiertos → sube PaO₂` };
+      steps = [
+        { num: '①', targetId: 'card-spo2', badge: 'MIRA SpO₂', tone: 'primary', where: 'Monitor SpO₂', text: `Cambia la oferta de O₂: SpO₂ ${m.spo2}% (P/F ${Math.round(m.pf)}).` },
+        { num: '②', targetId: 'panel-lung', badge: m.effShunt > 30 ? 'SHUNT ALTO' : 'HEMATOSIS', tone: m.effShunt > 30 ? 'warn' : 'ok', where: 'Pulmón Vivo', text: m.effShunt > 30 ? `FiO₂ sola no abre alvéolos colapsados (Shunt ${shuntR}%): necesitas PEEP.` : `Alvéolos abiertos aprovechan bien la nueva FiO₂.` }
+      ];
+    } else if (key === 'mode') {
+      const descMap = {
+        VC: 'Flujo constante (cuadrado) y presión variable según resistencia y complianza.',
+        PC: 'Presión cuadrada constante y flujo desacelerado; el volumen varía si cambia el pulmón.',
+        PRVC: 'Regula automáticamente la presión (flujo desacelerado) para asegurar tu VT objetivo.',
+        PSV: 'Cada ciclo lo dispara el paciente (Pmus) con soporte de presión.'
+      };
+      title = `Cambiaste a modo ${newVal}`;
+      tone = 'primary';
+      waveCallout = { anchor: 'peak', tone: 'primary', text: `① Mira cómo cambia la forma de Presión y Flujo` };
+      steps = [
+        { num: '①', targetId: 'panel-wave', badge: 'FORMA ONDA', tone: 'primary', where: 'Curvas', text: descMap[newVal] || 'Observa la nueva morfología de curvas.' },
+        { num: '②', targetId: 'card-spo2', badge: 'MONITOR', tone: 'primary', where: 'Vigilancia', text: `Controla VTe (${Math.round(m.vte)} mL), Ppico (${Math.round(m.ppeak)}) y ΔP (${m.dp.toFixed(1)}).` }
+      ];
+    } else if (key === 'hold_insp') {
+      title = '⏸ Pausa Inspiratoria (Flujo = 0)';
+      tone = 'warn';
+      waveCallout = { anchor: 'peak', tone: 'warn', text: `① Flujo=0 → aquí lees Pplat (${m.pplat.toFixed(1)}) y ΔP` };
+      steps = [
+        { num: '①', targetId: 'panel-wave', badge: 'LEE Pplat', tone: 'warn', where: 'Curva Presión', text: `Al cortar el flujo desaparece la resistencia: la meseta muestra la presión alveolar real (Pplat ${m.pplat.toFixed(1)}, ΔP ${(m.pplat - m.peeptot).toFixed(1)}).` }
+      ];
+    } else if (key === 'hold_exp') {
+      title = '⏸ Pausa Espiratoria (Mide Auto-PEEP)';
+      tone = 'warn';
+      waveCallout = { anchor: 'peep', tone: 'warn', text: `① Presión sube a PEEPtot (${m.peeptot.toFixed(1)}) = iPEEP ${m.autoPeep.toFixed(1)}` };
+      steps = [
+        { num: '①', targetId: 'panel-wave', badge: 'LEE iPEEP', tone: 'warn', where: 'Curva Presión', text: `Con válvulas cerradas al final de espiración se equilibra la presión atrapada: Auto-PEEP = ${m.autoPeep.toFixed(1)} cmH₂O.` }
+      ];
+    } else {
+      return;
+    }
+
+    state.guideSoloTarget = null;
+    state.guide = { title, tone, expiresAt: performance.now() + 12000, waveCallout, lungCallout, steps };
+    renderGuideCard();
   }
 
   function syncVentControls() {
@@ -1319,11 +1616,12 @@
       syncVentControls();
       return;
     }
+    const prevVal = state.vent[key];
     state.vent[key] = val; state.pendingVent[key] = val;
     syncVentControls();
-    // Instant crisp convergence so every click produces an immediate, unmistakable physiological reaction!
     updatePhysiology(0.96);
     pushTrendPoint();
+    if (prevVal !== val) triggerGuide(key, prevVal, val);
     updateUI();
     drawLivingLung(0);
     drawWaveforms();
@@ -1333,6 +1631,7 @@
   function loadCase(key) {
     const cs = CASES[key]; if (!cs) return;
     state.activeCase = key; state.vent = { ...cs.vent }; state.pendingVent = { ...cs.vent }; state.pat = { ...cs.pat };
+    state.guide = null; state.guideSoloTarget = null; clearSpotlights();
     document.getElementById('btn-accept').classList.add('hidden');
     document.querySelectorAll('.knob-card').forEach(k => k.classList.remove('pending'));
     syncVentControls(); syncInstructorControls(); prewarm(10); updateUI(); drawLivingLung(0); drawWaveforms(); drawRightChart();
@@ -1357,6 +1656,22 @@
   lungCanvas.addEventListener('mousemove', e => inspectLungAt(e.clientX, e.clientY));
   lungCanvas.addEventListener('click', e => inspectLungAt(e.clientX, e.clientY));
   lungCanvas.addEventListener('mouseleave', () => { state.hoverZone = null; lungTip.classList.add('hidden'); });
+
+  // Guide ON/OFF toggle & Replay button
+  document.getElementById('btn-guide').addEventListener('click', e => {
+    state.guideEnabled = !state.guideEnabled;
+    e.target.dataset.active = state.guideEnabled ? 'true' : 'false';
+    e.target.textContent = state.guideEnabled ? '💡 Guía: ON' : '💡 Guía: OFF';
+    if (!state.guideEnabled) { state.guideSoloTarget = null; clearSpotlights(); }
+    else if (state.guide) { state.guide.expiresAt = performance.now() + 12000; }
+    renderGuideCard(); updateUI(); drawLivingLung(0); drawWaveforms();
+  });
+  document.getElementById('btn-replay-guide').addEventListener('click', () => {
+    if (!state.guide) return;
+    state.guideSoloTarget = null;
+    state.guide.expiresAt = performance.now() + 12000;
+    applySpotlights(); drawLivingLung(0); drawWaveforms();
+  });
 
   // Skin switch PB-980 <-> Hamilton
   document.getElementById('skin-pb').addEventListener('click', () => applySkin('pb'));
@@ -1423,8 +1738,8 @@
 
   document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => loadCase(b.dataset.case)));
   document.getElementById('btn-pause').addEventListener('click', e => { state.running = !state.running; e.target.textContent = state.running ? '⏸' : '▶'; });
-  document.getElementById('btn-insp-hold').addEventListener('click', () => { state.holdType = 'INSP'; state.holdTimer = 1.6; });
-  document.getElementById('btn-exp-hold').addEventListener('click', () => { state.holdType = 'EXP'; state.holdTimer = 1.6; });
+  document.getElementById('btn-insp-hold').addEventListener('click', () => { state.holdType = 'INSP'; state.holdTimer = 1.8; triggerGuide('hold_insp', 0, 1); drawWaveforms(); });
+  document.getElementById('btn-exp-hold').addEventListener('click', () => { state.holdType = 'EXP'; state.holdTimer = 1.8; triggerGuide('hold_exp', 0, 1); drawWaveforms(); });
 
   document.getElementById('chk-pb-confirm').addEventListener('change', e => {
     state.confirmMode = e.target.checked; state.pendingVent = { ...state.vent };
@@ -1432,16 +1747,22 @@
     document.querySelectorAll('.knob-card').forEach(k => k.classList.remove('pending'));
   });
   document.getElementById('btn-accept').addEventListener('click', () => {
+    const prev = { ...state.vent };
     state.vent = { ...state.pendingVent }; document.getElementById('btn-accept').classList.add('hidden');
     document.querySelectorAll('.knob-card').forEach(k => k.classList.remove('pending'));
-    updatePhysiology(0.96); pushTrendPoint(); updateUI(); drawLivingLung(0); drawRightChart();
+    updatePhysiology(0.96); pushTrendPoint();
+    const changedKey = ['peep', 'rr', 'vt', 'pi', 'fio2', 'mode'].find(k => prev[k] !== state.vent[k]);
+    if (changedKey) triggerGuide(changedKey, prev[changedKey], state.vent[changedKey]);
+    updateUI(); drawLivingLung(0); drawWaveforms(); drawRightChart();
   });
 
   document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
-    const m = b.dataset.mode;
+    const m = b.dataset.mode, prevMode = state.vent.mode;
     if (state.confirmMode) { state.pendingVent.mode = m; document.getElementById('btn-accept').classList.remove('hidden'); }
     else { state.vent.mode = m; state.pendingVent.mode = m; if (m === 'PSV' && state.pat.pmus < 5) state.pat.pmus = 7; }
-    syncVentControls(); updatePhysiology(0.75); updateUI();
+    syncVentControls(); updatePhysiology(0.75);
+    if (!state.confirmMode && prevMode !== m) triggerGuide('mode', prevMode, m);
+    updateUI(); drawWaveforms();
   }));
 
   const bindVent = (id, key, tileId) => document.getElementById(id).addEventListener('input', e => applyVentChange(key, Number(e.target.value), tileId));
@@ -1465,7 +1786,7 @@
   window.addEventListener('themechange', () => { drawLivingLung(0); drawWaveforms(); drawRightChart(); drawPleth(); });
   window.addEventListener('resize', () => { drawLivingLung(0); drawWaveforms(); drawRightChart(); drawPleth(); });
 
-  let last = performance.now(), acc = 0, ticks = 0;
+  let last = performance.now(), acc = 0, ticks = 0, spotsLit = false;
   function frame(now) {
     const dt = Math.min(0.06, (now - last) / 1000); last = now;
     if (state.running) {
@@ -1476,6 +1797,9 @@
         if (ticks % 30 === 0) { updatePhysiology(0.32); updateUI(); }
         if (ticks % 100 === 0) { pushTrendPoint(); drawRightChart(); }
       }
+      const activeNow = isGuideActive();
+      if (spotsLit && !activeNow) { clearSpotlights(); spotsLit = false; }
+      else if (!spotsLit && activeNow) { spotsLit = true; }
       drawLivingLung(dt);
       drawWaveforms();
       drawPleth();
