@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APRV Paso a Paso — De Cero a Experto (4 Niveles Visuales)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b1120; --card: #131c31; --content: #0e1628;
+      --border: #273652; --card-border: #1e2c45;
+      --foreground: #f1f5f9; --muted-foreground: #94a3b8;
+      --primary: #38bdf8; --primary-foreground: #082f49;
+      --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
+      --chart-1: #38bdf8; --chart-2: #22c55e; --chart-3: #f59e0b;
+      --chart-4: #ef4444; --chart-5: #c084fc;
+    }
+    html.light {
+      --background: #f8fafc; --card: #ffffff; --content: #f1f5f9;
+      --border: #cbd5e1; --card-border: #e2e8f0;
+      --foreground: #0f172a; --muted-foreground: #475569;
+      --primary: #0284c7; --primary-foreground: #ffffff;
+      --success: #16a34a; --warning: #d97706; --error: #dc2626;
+      --chart-1: #0284c7; --chart-2: #16a34a; --chart-3: #d97706;
+      --chart-4: #dc2626; --chart-5: #9333ea;
+    }
+    input[type="range"] { accent-color: var(--primary); }
+    .lvl-tab[data-active="true"] {
+      background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
+    }
+    .pill-btn[data-active="true"] {
+      background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen text-sm">
+  <div class="max-w-[1160px] mx-auto px-3 py-3 space-y-3">
+
+    <!-- TOP LEVEL LADDER HEADER -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Entiende APRV Paso a Paso (Visual y Progresivo)</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">Empieza sin jerga en el Nivel 1 y sube de nivel cuando sientas que ya lo visualizas claramente.</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-pause" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer">⏸ Pausar</button>
+          <button id="btn-theme" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer">☀/☾ Tema</button>
+        </div>
+      </div>
+
+      <!-- 4 Progressive Level Tabs -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button class="lvl-tab text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-lvl="1" data-active="true">
+          <div class="text-[10px] font-bold uppercase opacity-75">Nivel 1 · Básico</div>
+          <div class="text-xs font-bold">🎈 Normal vs. APRV</div>
+        </button>
+        <button class="lvl-tab text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-lvl="2" data-active="false">
+          <div class="text-[10px] font-bold uppercase opacity-75">Nivel 2 · Las 4 Perillas</div>
+          <div class="text-xs font-bold">🎛 Techo, Tiempo y Compuerta</div>
+        </button>
+        <button class="lvl-tab text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-lvl="3" data-active="false">
+          <div class="text-[10px] font-bold uppercase opacity-75">Nivel 3 · Regla TCAV™</div>
+          <div class="text-xs font-bold">🚦 El Corte 50–75% del Flujo</div>
+        </button>
+        <button class="lvl-tab text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-lvl="4" data-active="false">
+          <div class="text-[10px] font-bold uppercase opacity-75">Nivel 4 · Rayos X</div>
+          <div class="text-xs font-bold">⚠ Los 3 Peligros Ocultos</div>
+        </button>
+      </nav>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- NIVEL 1: VISUAL PURO — NORMAL VS APRV (CERO JERGA)                  -->
+    <!-- =================================================================== -->
+    <section id="panel-1" class="space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--primary)]">Nivel 1: La diferencia clave en 10 segundos</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Mira los dos pulmones respirando al mismo tiempo. En <strong>APRV</strong> el pulmón vive inflado casi todo el tiempo y solo hace pausas ultracortas hacia abajo.</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)]">Estado del pulmón:</span>
+            <button id="l1-sick" class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer" data-active="true">Pulmón enfermo (tiende a colapsar)</button>
+            <button id="l1-healthy" class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer" data-active="false">Pulmón sano</button>
+          </div>
+        </div>
+
+        <!-- Side-by-side animated lungs -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- LEFT: NORMAL VENTILATION -->
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <strong class="text-sm">Ventilación Normal (Clásica)</strong>
+              <span id="l1-norm-phase" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">DESINFLADO</span>
+            </div>
+            <svg viewBox="0 0 280 180" class="w-full max-w-[300px] mx-auto h-auto">
+              <rect x="131" y="4" width="18" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+              <path d="M135 32 L92 52 M145 32 L188 52" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+              <!-- Normal Lung Left/Right lobes -->
+              <g id="l1-norm-g" transform="translate(140,104) scale(0.85)">
+                <ellipse cx="-42" cy="0" rx="44" ry="54" fill="var(--chart-1)" fill-opacity="0.22" stroke="var(--chart-1)" stroke-width="2.5"/>
+                <ellipse cx="42" cy="0" rx="44" ry="54" fill="var(--chart-1)" fill-opacity="0.22" stroke="var(--chart-1)" stroke-width="2.5"/>
+                <!-- Bottom alveoli (turn red/collapsed when sick + deflated!) -->
+                <circle id="l1-norm-alv1" cx="-42" cy="30" r="10" fill="var(--error)" opacity="0.8"/>
+                <circle id="l1-norm-alv2" cx="42" cy="30" r="10" fill="var(--error)" opacity="0.8"/>
+              </g>
+              <text id="l1-norm-txt" x="140" y="172" text-anchor="middle" font-size="11.5" font-weight="bold" fill="currentColor">1s inflado · 3s desinflado (base colapsa)</text>
+            </svg>
+            <div class="text-xs text-[var(--muted-foreground)] leading-snug bg-[var(--card)] rounded-lg p-2.5 border border-[var(--card-border)]">
+              <strong>Cómo trabaja:</strong> pasa el <strong>75% del tiempo abajo</strong> (presión baja) y sopla hacia arriba solo 1 segundo. En un pulmón enfermo, las bolitas rojas de la base se <strong>cierran y se golpean</strong> al abrirse en cada respiración.
+            </div>
+          </div>
+
+          <!-- RIGHT: APRV -->
+          <div class="bg-[var(--content)] border border-[var(--primary)] rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <strong class="text-sm text-[var(--primary)]">APRV (Al revés: Inflado Sostenido)</strong>
+              <span id="l1-aprv-phase" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--primary)]">INFLADO SUAVE</span>
+            </div>
+            <svg viewBox="0 0 280 180" class="w-full max-w-[300px] mx-auto h-auto">
+              <!-- Animated Gate at top -->
+              <rect id="l1-gate-box" x="92" y="2" width="96" height="18" rx="4" fill="var(--success)" fill-opacity="0.25" stroke="var(--success)" stroke-width="1.5"/>
+              <text id="l1-gate-txt" x="140" y="14.5" text-anchor="middle" font-size="10" font-weight="bold" fill="currentColor">MANTENIENDO AIRE</text>
+              <rect x="131" y="21" width="18" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+              <path d="M135 41 L92 56 M145 41 L188 56" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+              <!-- APRV Lung -->
+              <g id="l1-aprv-g" transform="translate(140,108) scale(1.06)">
+                <ellipse cx="-42" cy="0" rx="44" ry="52" fill="var(--success)" fill-opacity="0.22" stroke="var(--success)" stroke-width="2.5"/>
+                <ellipse cx="42" cy="0" rx="44" ry="52" fill="var(--success)" fill-opacity="0.22" stroke="var(--success)" stroke-width="2.5"/>
+                <circle id="l1-aprv-alv1" cx="-42" cy="28" r="12" fill="var(--success)" opacity="0.85"/>
+                <circle id="l1-aprv-alv2" cx="42" cy="28" r="12" fill="var(--success)" opacity="0.85"/>
+              </g>
+              <text id="l1-aprv-txt" x="140" y="173" text-anchor="middle" font-size="11.5" font-weight="bold" fill="currentColor">90% del tiempo abierto · 0.4s botando CO₂</text>
+            </svg>
+            <div id="l1-aprv-explain" class="text-xs text-[var(--foreground)] leading-snug bg-[var(--card)] rounded-lg p-2.5 border border-[var(--card-border)]">
+              <strong>Cómo trabaja:</strong> mantiene el globo <strong>inflado suavemente ~90% del tiempo</strong> para que las bases queden abiertas oxigenando. Cada pocos segundos abre una <strong>compuerta rápida</strong> (0.4 s) para que salga CO₂ y la cierra <strong>antes de que colapse</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Only 2 ultra-simple controls in Level 1 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3">
+            <div class="flex justify-between text-xs mb-1"><span class="font-bold">1. ¿Qué tan inflado mantienes el globo?</span><span class="font-mono font-bold text-[var(--primary)]"><span id="l1-v-high">24</span> cmH₂O</span></div>
+            <input id="l1-in-high" type="range" min="14" max="32" step="1" value="24" class="w-full" />
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">Esto luego se llamará <strong>P-high</strong> (Presión Alta).</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3">
+            <div class="flex justify-between text-xs mb-1"><span class="font-bold">2. ¿Cuánto dura abierta la compuerta de salida?</span><span class="font-mono font-bold text-[var(--warning)]"><span id="l1-v-gate">0.40</span> s</span></div>
+            <input id="l1-in-gate" type="range" min="0.25" max="1.20" step="0.05" value="0.40" class="w-full" />
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">¡Prueba subirla a <strong>1.0 s</strong> y mira cómo las bolitas de abajo se colapsan en rojo! Esto se llamará <strong>T-low</strong>.</div>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button class="next-lvl px-4 py-2 text-xs font-bold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-go="2">Entendido ✓ — Pasar al Nivel 2 (Las 4 Perillas) →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- NIVEL 2: LAS 4 PERILLAS PINTADAS ENCIMA DE LA CURVA DE PRESIÓN      -->
+    <!-- =================================================================== -->
+    <section id="panel-2" class="hidden space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--primary)]">Nivel 2: Las 4 perillas de APRV pintadas encima de la curva</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Mueve cada deslizador y mira qué parte exacta del dibujo se estira o se encoge, y cómo cambian el <strong>Oxígeno</strong> y la <strong>Limpieza de CO₂</strong>.</p>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold bg-[var(--content)] px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">
+            <input id="l2-spont" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>Mostrar respiración espontánea del paciente encima de la meseta</span>
+          </label>
+        </div>
+
+        <canvas id="canvas-l2" class="w-full rounded-lg border border-[var(--card-border)]" height="240"></canvas>
+
+        <!-- Visual 2-meter scoreboard: Oxygenation vs CO2 clearance -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3 space-y-1.5">
+            <div class="flex justify-between text-xs"><strong style="color:var(--chart-1)">💧 Oxigenación (área azul inflada)</strong><span id="l2-o2-txt" class="font-mono font-bold">Alta (Pmedia 22.0)</span></div>
+            <div class="h-3 rounded-full bg-[var(--card)] overflow-hidden"><div id="l2-o2-bar" class="h-full transition-all" style="width:78%;background:var(--chart-1)"></div></div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">Sube cuando aumentas <strong>P-high</strong> (techo más alto) o <strong>T-high</strong> (más tiempo arriba).</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3 space-y-1.5">
+            <div class="flex justify-between text-xs"><strong style="color:var(--chart-3)">💨 Limpieza de CO₂ (compuertas por minuto)</strong><span id="l2-co2-txt" class="font-mono font-bold">12.2 salidas/min · CO₂ 43</span></div>
+            <div class="h-3 rounded-full bg-[var(--card)] overflow-hidden"><div id="l2-co2-bar" class="h-full transition-all" style="width:65%;background:var(--chart-3)"></div></div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">Sube si <strong>acortas T-high</strong> (más salidas/min) o si amplías el salto <strong>P-high − P-low</strong>.</div>
+          </div>
+        </div>
+
+        <!-- Color-coded 4 knobs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div class="bg-[var(--content)] border-2 rounded-lg p-2.5" style="border-color:var(--chart-1)">
+            <div class="flex justify-between font-bold"><span>1. P-high (Techo)</span><span class="font-mono"><span id="l2-v-ph">24</span> cmH₂O</span></div>
+            <input id="l2-ph" type="range" min="12" max="34" step="1" value="24" class="w-full mt-1" />
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">Altura de la meseta inflada.</div>
+          </div>
+          <div class="bg-[var(--content)] border-2 rounded-lg p-2.5" style="border-color:var(--chart-2)">
+            <div class="flex justify-between font-bold"><span>2. T-high (Ancho)</span><span class="font-mono"><span id="l2-v-th">4.5</span> s</span></div>
+            <input id="l2-th" type="range" min="2.0" max="9.0" step="0.5" value="4.5" class="w-full mt-1" />
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">Segundos que queda arriba.</div>
+          </div>
+          <div class="bg-[var(--content)] border-2 rounded-lg p-2.5" style="border-color:var(--chart-3)">
+            <div class="flex justify-between font-bold"><span>3. T-low (Compuerta)</span><span class="font-mono"><span id="l2-v-tl">0.45</span> s</span></div>
+            <input id="l2-tl" type="range" min="0.20" max="1.20" step="0.05" value="0.45" class="w-full mt-1" />
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">Duración de la caída rápida.</div>
+          </div>
+          <div class="bg-[var(--content)] border-2 rounded-lg p-2.5" style="border-color:var(--muted-foreground)">
+            <div class="flex justify-between font-bold"><span>4. P-low (Piso)</span><span class="font-mono"><span id="l2-v-pl">0</span> cmH₂O</span></div>
+            <input id="l2-pl" type="range" min="0" max="10" step="1" value="0" class="w-full mt-1" />
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">En TCAV™ se deja siempre en 0.</div>
+          </div>
+        </div>
+
+        <div id="l2-live-msg" class="text-xs bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+          💡 <strong>Tip práctico:</strong> Prueba bajar <strong>T-high</strong> de 4.5 s a 2.5 s → verás más "tajos" naranjas en pantalla (se elimina más CO₂). Luego vuelve a 4.5 s y sube <strong>P-low</strong> a 8 → verás que el tajo se vuelve poco profundo y cuesta más botar CO₂.
+        </div>
+
+        <div class="flex justify-between">
+          <button class="next-lvl px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-go="1">← Volver al Nivel 1</button>
+          <button class="next-lvl px-4 py-2 text-xs font-bold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-go="3">Ya domino las 4 perillas ✓ — Pasar al Nivel 3 (Regla TCAV™) →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- NIVEL 3: EL SECRETO DE T-LOW — CORTE AL 50–75% DEL FLUJO (TCAV™)    -->
+    <!-- =================================================================== -->
+    <section id="panel-3" class="hidden space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--primary)]">Nivel 3: El secreto del protocolo TCAV™ — Dónde cortar la compuerta (50–75%)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Al abrir <strong>T-low</strong>, el aire sale en un chorro rápido (<strong>PEF = flujo pico</strong>) que se va frenando. Tu trabajo es cerrar la compuerta <strong>justo dentro de la franja verde (50–75%)</strong>.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)] self-center">Elige pulmón:</span>
+            <button class="pill-btn l3-lung px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer" data-tau="0.38" data-active="true">SDRA rígido (rápido)</button>
+            <button class="pill-btn l3-lung px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer" data-tau="0.70" data-active="false">Pulmón normal</button>
+            <button class="pill-btn l3-lung px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer" data-tau="1.60" data-active="false">EPOC obstruido (lento)</button>
+          </div>
+        </div>
+
+        <canvas id="canvas-l3" class="w-full rounded-lg border border-[var(--card-border)]" height="250"></canvas>
+
+        <!-- Traffic-light live feedback -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-5 bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3 space-y-2">
+            <div class="flex justify-between text-xs"><strong class="text-[var(--warning)]">Mueve T-low hasta caer en VERDE:</strong><span class="font-mono font-bold text-base"><span id="l3-v-tl">0.20</span> s</span></div>
+            <input id="l3-tl" type="range" min="0.15" max="1.20" step="0.05" value="0.20" class="w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span>Corte actual: <strong id="l3-pct">59%</strong> del pico</span>
+              <span>Auto-PEEP retenida: <strong id="l3-ipeep">14.2</strong> cmH₂O</span>
+            </div>
+          </div>
+
+          <div id="l3-verdict-box" class="md:col-span-7 bg-[var(--content)] border-2 rounded-lg p-3 space-y-1" style="border-color:var(--success)">
+            <div id="l3-verdict-title" class="text-sm font-bold" style="color:var(--success)">🟢 ¡ZONA VERDE TCAV™ (50–75% del pico)!</div>
+            <p id="l3-verdict-desc" class="text-xs leading-snug">
+              Exacto: cerraste la compuerta antes de que el flujo llegara a cero. Salió suficiente aire para lavar CO₂, pero quedó un colchón de aire atrapado (Auto-PEEP) que impide que el pulmón se colapse.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex justify-between">
+          <button class="next-lvl px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-go="2">← Volver al Nivel 2</button>
+          <button class="next-lvl px-4 py-2 text-xs font-bold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-go="4">Entendí el corte 50–75% ✓ — Pasar al Nivel 4 (Peligros Ocultos) →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- NIVEL 4: VISIÓN RAYOS X — LOS 3 PELIGROS OCULTOS DE APRV            -->
+    <!-- =================================================================== -->
+    <section id="panel-4" class="hidden space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--error)]">Nivel 4: Visión Rayos X — Los 3 peligros ocultos que debes saber</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">APRV puede verse "muy bonito" en la pantalla del ventilador mientras daña por dentro. Haz clic en cada peligro para verlo con Rayos X.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button class="pill-btn l4-danger px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold cursor-pointer" data-d="psili" data-active="true">1. ⚠ Esfuerzo fuerte (P-SILI oculta)</button>
+            <button class="pill-btn l4-danger px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold cursor-pointer" data-d="copd" data-active="false">2. ⛔ EPOC / Asma (Atrapamiento)</button>
+            <button class="pill-btn l4-danger px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] font-bold cursor-pointer" data-d="heart" data-active="false">3. 💓 Corazón apretado (↓MAP)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-7">
+            <canvas id="canvas-l4" class="w-full rounded-lg border border-[var(--card-border)]" height="250"></canvas>
+          </div>
+          <div class="md:col-span-5 space-y-2.5">
+            <div id="l4-card" class="bg-[var(--content)] border-2 rounded-xl p-3 space-y-2" style="border-color:var(--error)">
+              <div id="l4-title" class="text-sm font-bold text-[var(--error)]">Peligro 1: La trampa de la Presión Oculta (P-SILI)</div>
+              <p id="l4-desc" class="text-xs leading-relaxed">
+                Mira la línea azul (lo que muestra el ventilador): sigue tranquila en <strong>25 cmH₂O</strong>. Pero cuando el paciente jala aire con mucha fuerza (<strong>Pmus alta</strong>), la presión real que estira al alvéolo (<strong>línea roja PL</strong>) salta por encima de <strong>40 cmH₂O</strong> y roba aire usado de la zona ventral hacia la dorsal (<strong>Pendelluft → sube el espacio muerto</strong>).
+              </p>
+              <div id="l4-ctrl-wrap" class="pt-1 border-t border-[var(--card-border)]">
+                <div class="flex justify-between text-xs mb-1"><span class="font-bold">Prueba subir el esfuerzo del paciente (Pmus):</span><span class="font-mono font-bold text-[var(--error)]"><span id="l4-v-pmus">18</span> cmH₂O</span></div>
+                <input id="l4-pmus" type="range" min="0" max="24" step="1" value="18" class="w-full" />
+              </div>
+              <div id="l4-rule" class="text-xs font-semibold bg-[var(--card)] rounded p-2 border border-[var(--card-border)]">
+                ✅ Regla clínica: Si el paciente lucha mucho en APRV, ajusta sedación/analgesia o cambia de modo; nunca te fíes solo de Paw.
+              </div>
+            </div>
+
+            <div class="bg-[var(--content)] border border-[var(--primary)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs">
+                <strong class="text-[var(--primary)]">¿Listo para el laboratorio completo?</strong>
+                <div class="text-[var(--muted-foreground)]">Ya entiendes las 4 bases. Ahora puedes usar el simulador completo con 7 escenarios, gases, corazón y glosario.</div>
+              </div>
+              <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv/" target="_blank" rel="noopener" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] no-underline">Abrir Lab APRV Completo ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-start">
+          <button class="next-lvl px-3 py-2 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-go="3">← Volver al Nivel 3</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const st = {
+    lvl: 1, running: true, t: 0,
+    // Level 1
+    l1Sick: true, l1High: 24, l1Gate: 0.40,
+    // Level 2
+    l2Ph: 24, l2Th: 4.5, l2Tl: 0.45, l2Pl: 0, l2Spont: true,
+    // Level 3
+    l3Tau: 0.38, l3Tl: 0.20,
+    // Level 4
+    l4Danger: 'psili', l4Pmus: 18
+  };
+
+  function getColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const g = k => cs.getPropertyValue(k).trim();
+    return {
+      bg: g('--content'), card: g('--card'), border: g('--border'), fg: g('--foreground'), muted: g('--muted-foreground'),
+      c1: g('--chart-1'), c2: g('--chart-2'), c3: g('--chart-3'), c4: g('--chart-4'), c5: g('--chart-5'),
+      primary: g('--primary'), success: g('--success'), warning: g('--warning'), error: g('--error')
+    };
+  }
+
+  function setLevel(n) {
+    st.lvl = n;
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`panel-${i}`).classList.toggle('hidden', i !== n);
+    }
+    document.querySelectorAll('.lvl-tab').forEach(b => b.dataset.active = (Number(b.dataset.lvl) === n) ? 'true' : 'false');
+    renderActive();
+  }
+
+  // --- LEVEL 1 ANIMATION (Normal vs APRV balloons) ---
+  function updateLevel1() {
+    // Normal: 4.0s cycle (1.0s INSP, 3.0s EXP)
+    const tn = st.t % 4.0;
+    const normInsp = tn < 1.0;
+    const normFrac = normInsp ? Math.sin((tn / 1.0) * Math.PI * 0.5) : Math.exp(-(tn - 1.0) / 0.55);
+    const normScale = 0.78 + normFrac * 0.26;
+    document.getElementById('l1-norm-g').setAttribute('transform', `translate(140,104) scale(${normScale.toFixed(3)})`);
+    document.getElementById('l1-norm-phase').textContent = normInsp ? 'SOPLANDO (1 s)' : 'DESINFLADO (3 s)';
+    const normCollapsed = st.l1Sick && normFrac < 0.35;
+    const nCol = normCollapsed ? 'var(--error)' : 'var(--success)';
+    const nR = normCollapsed ? 6 : 11;
+    ['l1-norm-alv1', 'l1-norm-alv2'].forEach(id => {
+      const el = document.getElementById(id);
+      el.setAttribute('fill', nCol); el.setAttribute('r', String(nR));
+    });
+    document.getElementById('l1-norm-txt').textContent = st.l1Sick
+      ? (normCollapsed ? '⚠ Base COLAPSADA (se abre y cierra golpeando)' : 'Soplo corto: abre de golpe la base')
+      : 'Pulmón sano: tolera bien el ciclo clásico 1:3';
+
+    // APRV: 4.5s high + l1Gate low
+    const cycA = 4.5 + st.l1Gate;
+    const ta = st.t % cycA;
+    const inRelease = ta >= 4.5;
+    const relFrac = inRelease ? Math.exp(-(ta - 4.5) / 0.42) : 1.0;
+    const endRelFrac = Math.exp(-st.l1Gate / 0.42);
+    const highBoost = (st.l1High - 14) / 18 * 0.16;
+    const aprvScale = 0.80 + highBoost + (inRelease ? (relFrac - 1.0) * 0.26 : Math.sin(st.t * 2.2) * 0.025);
+    document.getElementById('l1-aprv-g').setAttribute('transform', `translate(140,108) scale(${aprvScale.toFixed(3)})`);
+
+    const gateBox = document.getElementById('l1-gate-box');
+    const gateTxt = document.getElementById('l1-gate-txt');
+    const aprvPhase = document.getElementById('l1-aprv-phase');
+    if (inRelease) {
+      gateBox.setAttribute('fill', 'var(--warning)'); gateBox.setAttribute('stroke', 'var(--warning)');
+      gateTxt.textContent = `COMPUERTA ABIERTA (${st.l1Gate.toFixed(2)}s)`;
+      aprvPhase.textContent = 'BOTANDO CO₂';
+    } else {
+      gateBox.setAttribute('fill', 'var(--success)'); gateBox.setAttribute('stroke', 'var(--success)');
+      gateTxt.textContent = `INFLADO SUAVE (${st.l1High} cmH₂O)`;
+      aprvPhase.textContent = 'INFLADO (90% tiempo)';
+    }
+
+    const aprvCollapsed = st.l1Sick && (endRelFrac < 0.45) && inRelease && relFrac < 0.50;
+    const aCol = aprvCollapsed ? 'var(--error)' : 'var(--success)';
+    const aR = aprvCollapsed ? 6.5 : 12.5;
+    ['l1-aprv-alv1', 'l1-aprv-alv2'].forEach(id => {
+      const el = document.getElementById(id);
+      el.setAttribute('fill', aCol); el.setAttribute('r', String(aR));
+    });
+    const pctHigh = Math.round((4.5 / cycA) * 100);
+    document.getElementById('l1-aprv-txt').textContent = (st.l1Sick && endRelFrac < 0.45)
+      ? `⚠ Compuerta muy larga (${st.l1Gate.toFixed(2)}s): ¡el globo alcanzó a colapsar!`
+      : `${pctHigh}% del tiempo abierto · compuerta ${st.l1Gate.toFixed(2)}s (sin colapso)`;
+  }
+
+  // --- LEVEL 2 CANVAS (Color-coded 4 knobs on Pressure curve) ---
+  function drawLevel2() {
+    const canvas = document.getElementById('canvas-l2');
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(340, canvas.getBoundingClientRect().width || 720);
+    const h = 240;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const tc = getColors();
+    ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
+
+    const padL = 44, padR = 16, padT = 20, padB = 30;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const winSec = 12.0;
+    const mapX = sec => padL + (sec / winSec) * pw;
+    const mapY = p => padT + ph - (Math.max(0, Math.min(38, p)) / 38) * ph;
+
+    // Grid
+    ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
+    ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    [0, 10, 20, 30].forEach(tk => {
+      const yy = mapY(tk);
+      ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillText(tk, padL - 6, yy);
+    });
+
+    const cyc = st.l2Th + st.l2Tl;
+    const pLow = Math.min(st.l2Pl, st.l2Ph - 4);
+    const shift = st.t % cyc;
+
+    // Shaded blue area under curve (Mean Airway Pressure -> Oxygenation!)
+    ctx.beginPath();
+    for (let px = 0; px <= pw; px += 2) {
+      const sec = (px / pw) * winSec + shift;
+      const inC = sec % cyc;
+      let pVal = inC < st.l2Th ? st.l2Ph : pLow;
+      if (st.l2Spont && inC < st.l2Th) pVal += Math.sin(sec * 3.1) * 1.4;
+      const x = padL + px, y = mapY(pVal);
+      px === 0 ? ctx.moveTo(x, mapY(0)) : null;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(padL + pw, mapY(0)); ctx.closePath();
+    ctx.fillStyle = tc.c1; ctx.globalAlpha = 0.14; ctx.fill(); ctx.globalAlpha = 1;
+
+    // Main pressure waveform
+    ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 3;
+    for (let px = 0; px <= pw; px += 2) {
+      const sec = (px / pw) * winSec + shift;
+      const inC = sec % cyc;
+      let pVal = inC < st.l2Th ? st.l2Ph : pLow;
+      if (st.l2Spont && inC < st.l2Th) pVal += Math.sin(sec * 3.1) * 1.4;
+      const x = padL + px, y = mapY(pVal);
+      px === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Direct visual callouts on first full plateau & first release!
+    const yHigh = mapY(st.l2Ph), yLow = mapY(pLow);
+    ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = tc.c1; ctx.fillText(`← 1. P-high = ${st.l2Ph} cmH₂O (Techo)`, padL + 8, Math.max(padT + 10, yHigh - 10));
+    ctx.fillStyle = tc.c2; ctx.fillText(`↔ 2. T-high = ${st.l2Th.toFixed(1)} s (Tiempo arriba)`, padL + 8, Math.min(padT + ph - 26, yHigh + 16));
+    ctx.fillStyle = tc.c3; ctx.fillText(`↓ 3. T-low = ${st.l2Tl.toFixed(2)} s (Compuerta)`, padL + pw * 0.56, padT + ph - 14);
+    ctx.fillStyle = tc.muted; ctx.fillText(`4. P-low = ${pLow}`, padL + pw - 78, Math.max(padT + 14, yLow - 8));
+
+    // Update O2 & CO2 visual scoreboards
+    const pmean = (st.l2Ph * st.l2Th + pLow * st.l2Tl) / cyc;
+    const relPerMin = 60 / cyc;
+    const grad = st.l2Ph - pLow;
+    const o2Pct = Math.min(100, Math.max(15, (pmean / 30) * 100));
+    const vRelEst = grad * 28 * (1 - Math.exp(-st.l2Tl / 0.45));
+    const veEst = (vRelEst / 1000) * relPerMin + (st.l2Spont ? 1.8 : 0);
+    const co2Est = Math.min(90, Math.max(24, Math.round(185 / Math.max(2.0, veEst * 0.62))));
+    const co2ClearPct = Math.min(100, Math.max(15, ((85 - co2Est) / 55) * 100));
+
+    document.getElementById('l2-o2-bar').style.width = `${o2Pct.toFixed(0)}%`;
+    document.getElementById('l2-o2-txt').textContent = `Pmedia ${pmean.toFixed(1)} cmH₂O (${pmean >= 18 ? 'Reclutamiento alto' : 'Suave'})`;
+    document.getElementById('l2-co2-bar').style.width = `${co2ClearPct.toFixed(0)}%`;
+    document.getElementById('l2-co2-txt').textContent = `${relPerMin.toFixed(1)} salidas/min · PaCO₂ aprox. ${co2Est} mmHg`;
+  }
+
+  // --- LEVEL 3 CANVAS (TCAV 50–75% PEF Magnifying Glass!) ---
+  function drawLevel3() {
+    const canvas = document.getElementById('canvas-l3');
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(340, canvas.getBoundingClientRect().width || 720);
+    const h = 250;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const tc = getColors();
+    ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
+
+    const padL = 56, padR = 20, padT = 18, padB = 28;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const winSec = 1.6; // Zoomed right into one T-low release!
+    const mapX = s => padL + (s / winSec) * pw;
+    const mapY = f => padT + ((f / 100) * ph); // 0 at top, 100% PEF at bottom!
+
+    // 3 Traffic-Light Zones!
+    // > 75% PEF (bottom band: 75..100%) -> Warning (too short)
+    ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.14;
+    ctx.fillRect(padL, mapY(75), pw, mapY(100) - mapY(75));
+    // 50..75% PEF (GREEN SWEET SPOT!)
+    ctx.fillStyle = tc.success; ctx.globalAlpha = 0.22;
+    ctx.fillRect(padL, mapY(50), pw, mapY(75) - mapY(50));
+    // < 50% PEF (top band: 0..50%) -> Red (too long -> collapse!)
+    ctx.fillStyle = tc.error; ctx.globalAlpha = 0.12;
+    ctx.fillRect(padL, mapY(0), pw, mapY(50) - mapY(0));
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
+    ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    [0, 25, 50, 75, 100].forEach(tk => {
+      const yy = mapY(tk);
+      ctx.strokeStyle = tc.border; ctx.globalAlpha = 0.3;
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillText(tk === 0 ? '0 (vacío)' : `-${tk}%`, padL - 6, yy);
+    });
+
+    ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillStyle = tc.error; ctx.fillText('🔴 < 50% PEF: Se vacía demasiado → COLAPSO (Atelectrauma)', padL + pw - 8, mapY(22));
+    ctx.fillStyle = tc.success; ctx.fillText('🟢 50–75% PEF: META TCAV™ (Lava CO₂ sin colapsar)', padL + pw - 8, mapY(62));
+    ctx.fillStyle = tc.warning; ctx.fillText('🟡 > 75% PEF: Muy corto → Retiene CO₂', padL + pw - 8, mapY(88));
+
+    // Exponential expiratory flow curve from t=0.15s to t=0.15+l3Tl
+    const t0 = 0.15;
+    const tCut = t0 + st.l3Tl;
+    const endPct = Math.round(Math.exp(-st.l3Tl / st.l3Tau) * 100);
+
+    // Dashed continuation showing what WOULD happen if gate stayed open
+    ctx.beginPath(); ctx.strokeStyle = tc.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+    for (let s = tCut; s <= winSec; s += 0.01) {
+      const pct = Math.exp(-(s - t0) / st.l3Tau) * 100;
+      s === tCut ? ctx.moveTo(mapX(s), mapY(pct)) : ctx.lineTo(mapX(s), mapY(pct));
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Actual active flow trace!
+    ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 3.2;
+    ctx.moveTo(mapX(0), mapY(0));
+    ctx.lineTo(mapX(t0), mapY(0));
+    ctx.lineTo(mapX(t0), mapY(100)); // Instant PEF peak!
+    for (let s = t0; s <= tCut; s += 0.008) {
+      const pct = Math.exp(-(s - t0) / st.l3Tau) * 100;
+      ctx.lineTo(mapX(s), mapY(pct));
+    }
+    ctx.lineTo(mapX(tCut), mapY(0)); // Gate slams shut!
+    ctx.lineTo(mapX(winSec), mapY(0));
+    ctx.stroke();
+
+    // Big glowing termination dot!
+    const dotCol = (endPct >= 50 && endPct <= 75) ? tc.success : (endPct < 50 ? tc.error : tc.warning);
+    ctx.beginPath(); ctx.arc(mapX(tCut), mapY(endPct), 7, 0, Math.PI * 2);
+    ctx.fillStyle = dotCol; ctx.fill(); ctx.strokeStyle = tc.fg; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.font = 'bold 12px ui-monospace, monospace'; ctx.fillStyle = dotCol; ctx.textAlign = 'left';
+    ctx.fillText(`Cierre aquí: ${endPct}% PEF`, Math.min(padL + pw - 135, mapX(tCut) + 10), mapY(endPct));
+
+    // Update verdict card
+    const ipeep = (24 * (endPct / 100)).toFixed(1);
+    document.getElementById('l3-pct').textContent = `${endPct}%`;
+    document.getElementById('l3-ipeep').textContent = ipeep;
+    const vb = document.getElementById('l3-verdict-box');
+    const vt = document.getElementById('l3-verdict-title');
+    const vd = document.getElementById('l3-verdict-desc');
+    if (endPct >= 50 && endPct <= 75) {
+      vb.style.borderColor = 'var(--success)'; vt.style.color = 'var(--success)';
+      vt.textContent = `🟢 ¡PERFECTO! Zona Verde TCAV™ (${endPct}% del pico)`;
+      vd.textContent = `Cerraste la compuerta justo a tiempo: salió CO₂ y quedaron ~${ipeep} cmH₂O de colchón (Auto-PEEP) para que los alvéolos dorsales no colapsen.`;
+    } else if (endPct < 50) {
+      vb.style.borderColor = 'var(--error)'; vt.style.color = 'var(--error)';
+      vt.textContent = `🔴 T-low DEMASIADO LARGO (${endPct}% < 50%) — ¡Colapso Alveolar!`;
+      vd.textContent = `La compuerta quedó abierta demasiado tiempo: perdiste el colchón protector (solo ${ipeep} cmH₂O) y los alvéolos se colapsan y golpean en cada ciclo (Atelectrauma). Acorta T-low.`;
+    } else {
+      vb.style.borderColor = 'var(--warning)'; vt.style.color = 'var(--warning)';
+      vt.textContent = `🟡 T-low DEMASIADO CORTO (${endPct}% > 75%) — Retención de CO₂`;
+      vd.textContent = `Cerraste la compuerta demasiado rápido (o el pulmón está muy obstruido como en EPOC): casi no alcanzó a salir aire → se atrapa demasiado gas (${ipeep} cmH₂O) y sube el CO₂.`;
+    }
+  }
+
+  // --- LEVEL 4 CANVAS (X-RAY VISION OF 3 HIDDEN DANGERS) ---
+  function drawLevel4() {
+    const canvas = document.getElementById('canvas-l4');
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(340, canvas.getBoundingClientRect().width || 560);
+    const h = 250;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const tc = getColors();
+    ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
+
+    const padL = 44, padR = 14, padT = 18, padB = 24;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
+
+    if (st.l4Danger === 'psili') {
+      const mapY = p => padT + ph - (Math.max(0, Math.min(50, p)) / 50) * ph;
+      // Red danger band > 25
+      ctx.fillStyle = tc.error; ctx.globalAlpha = 0.12;
+      ctx.fillRect(padL, padT, pw, mapY(25) - padT); ctx.globalAlpha = 1;
+      ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = tc.error; ctx.textAlign = 'right';
+      ctx.fillText('ZONA DE DAÑO PULMONAR (PL > 25 cmH₂O)', padL + pw - 6, padT + 14);
+
+      ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [0, 15, 25, 40].forEach(tk => ctx.fillText(tk, padL - 6, mapY(tk)));
+
+      // Blue line: Paw (screen looks calm at 25!)
+      ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 2.5;
+      for (let px = 0; px <= pw; px += 2) {
+        const s = (px / pw) * 8 + st.t;
+        const inC = s % 4.5;
+        const paw = inC < 4.1 ? 25 - Math.max(0, Math.sin(s * 2.5)) * (st.l4Pmus * 0.12) : 0;
+        px === 0 ? ctx.moveTo(padL + px, mapY(paw)) : ctx.lineTo(padL + px, mapY(paw));
+      }
+      ctx.stroke();
+
+      // Red X-Ray line: TRUE PL = Paw - Pes + effort!
+      ctx.beginPath(); ctx.strokeStyle = tc.error; ctx.lineWidth = 3;
+      for (let px = 0; px <= pw; px += 2) {
+        const s = (px / pw) * 8 + st.t;
+        const inC = s % 4.5;
+        const effort = Math.max(0, Math.sin(s * 2.5)) * st.l4Pmus;
+        const pl = (inC < 4.1 ? 19 : 8) + effort * 1.15;
+        px === 0 ? ctx.moveTo(padL + px, mapY(pl)) : ctx.lineTo(padL + px, mapY(pl));
+      }
+      ctx.stroke();
+
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = tc.c1; ctx.fillText('— Paw en pantalla: ~25 (parece tranquilo)', padL + 8, padT + ph - 26);
+      ctx.fillStyle = tc.error; ctx.fillText(`— Rayos X PL real: pico ${(19 + st.l4Pmus * 1.15).toFixed(0)} cmH₂O ${st.l4Pmus >= 10 ? '(¡PELIGRO P-SILI!)' : '(Seguro)'}`, padL + 8, padT + ph - 10);
+    } else if (st.l4Danger === 'copd') {
+      // Visual lung volume climbing like stairs (Air Trapping in COPD!)
+      const mapY = v => padT + ph - (Math.max(0, Math.min(100, v)) / 100) * ph;
+      ctx.fillStyle = tc.error; ctx.globalAlpha = 0.12;
+      ctx.fillRect(padL, padT, pw, mapY(65) - padT); ctx.globalAlpha = 1;
+      ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = tc.error; ctx.textAlign = 'right';
+      ctx.fillText('HIPERINSUFLACIÓN CATASTRÓFICA (Auto-PEEP > 20)', padL + pw - 6, padT + 14);
+      ctx.beginPath(); ctx.strokeStyle = tc.warning; ctx.lineWidth = 3;
+      let vol = 25;
+      for (let px = 0; px <= pw; px += 2) {
+        const s = (px / pw) * 14;
+        const inC = s % 3.5;
+        if (inC < 3.0) vol = Math.min(92, vol + 0.42);
+        else vol = Math.max(25, vol - 0.8); // barely empties!
+        px === 0 ? ctx.moveTo(padL + px, mapY(vol)) : ctx.lineTo(padL + px, mapY(vol));
+      }
+      ctx.stroke();
+      ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = tc.fg; ctx.textAlign = 'left';
+      ctx.fillText('Volumen atrapado en EPOC: entra aire, NO alcanza a salir en 0.45 s → sube CO₂ a >90', padL + 8, padT + ph - 12);
+    } else {
+      // Visual heart / MAP drop as Pmean rises
+      const mapY = m => padT + ph - (Math.max(30, Math.min(100, m)) / 100) * ph;
+      ctx.fillStyle = tc.error; ctx.globalAlpha = 0.12;
+      ctx.fillRect(padL, mapY(65), pw, padT + ph - mapY(65)); ctx.globalAlpha = 1;
+      ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = tc.error; ctx.textAlign = 'right';
+      ctx.fillText('ZONA DE HIPOTENSIÓN / FALLA VD (MAP < 65 mmHg)', padL + pw - 6, mapY(46));
+      ctx.beginPath(); ctx.strokeStyle = tc.c4; ctx.lineWidth = 3;
+      for (let px = 0; px <= pw; px += 2) {
+        const f = px / pw;
+        const map = 84 - f * 34 + Math.sin(px * 0.25 + st.t * 6) * 2.2;
+        px === 0 ? ctx.moveTo(padL + px, mapY(map)) : ctx.lineTo(padL + px, mapY(map));
+      }
+      ctx.stroke();
+      ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = tc.fg; ctx.textAlign = 'left';
+      ctx.fillText('Presión media alta sostenida (Pmedia 28) aprieta la vena cava → cae MAP de 84 → 50 mmHg', padL + 8, padT + 16);
+    }
+  }
+
+  function updateLevel4Text() {
+    const t = document.getElementById('l4-title');
+    const d = document.getElementById('l4-desc');
+    const r = document.getElementById('l4-rule');
+    const cw = document.getElementById('l4-ctrl-wrap');
+    if (st.l4Danger === 'psili') {
+      cw.classList.remove('hidden');
+      t.textContent = 'Peligro 1: La trampa de la Presión Oculta (P-SILI y Pendelluft)';
+      d.innerHTML = 'La línea azul (pantalla del ventilador) parece tranquila en <strong>25 cmH₂O</strong>, pero si el paciente hace esfuerzo fuerte (<strong>Pmus alta</strong>), la presión real que estira el pulmón (<strong>línea roja PL</strong>) supera <strong>35–45 cmH₂O</strong> y desplaza aire con CO₂ de arriba hacia abajo (Pendelluft → sube espacio muerto).';
+      r.textContent = '✅ Regla: Si el paciente lucha fuerte, nunca te fíes solo de Paw; controla el esfuerzo o cambia de modo.';
+    } else if (st.l4Danger === 'copd') {
+      cw.classList.add('hidden');
+      t.textContent = 'Peligro 2: Contraindicación en EPOC y Asma Severa';
+      d.innerHTML = 'Un pulmón obstruido es como soplar por una bombilla tapada: tarda mucho en vaciar. Con la compuerta corta de APRV el aire queda <strong>atrapado escalón tras escalón</strong>, generando Auto-PEEP enorme, acidosis respiratoria (pH < 7.0) y caída de presión arterial.';
+      r.textContent = '⛔ Regla: NO usar APRV en pacientes con EPOC severo o crisis asmática.';
+    } else {
+      cw.classList.add('hidden');
+      t.textContent = 'Peligro 3: Compresión del Corazón Derecho e Hipotensión';
+      d.innerHTML = 'Mantener el pecho inflado con presión alta casi todo el tiempo aprieta las venas cavas y el Ventrículo Derecho. Si el paciente está <strong>deshidratado o paralizado</strong> (sin respiración espontánea), el gasto cardíaco y la <strong>MAP</strong> se desploman.';
+      r.textContent = '✅ Regla: Asegura volemia adecuada, preserva esfuerzo espontáneo suave y vigila MAP / Ventrículo Derecho.';
+    }
+  }
+
+  function renderActive() {
+    if (st.lvl === 1) updateLevel1();
+    else if (st.lvl === 2) drawLevel2();
+    else if (st.lvl === 3) drawLevel3();
+    else if (st.lvl === 4) drawLevel4();
+  }
+
+  // Bind UI events
+  document.querySelectorAll('.lvl-tab').forEach(b => b.addEventListener('click', () => setLevel(Number(b.dataset.lvl))));
+  document.querySelectorAll('.next-lvl').forEach(b => b.addEventListener('click', () => setLevel(Number(b.dataset.go))));
+  document.getElementById('btn-pause').addEventListener('click', e => { st.running = !st.running; e.target.textContent = st.running ? '⏸ Pausar' : '▶ Reanudar'; });
+  document.getElementById('btn-theme')?.addEventListener('click', () => { document.documentElement.classList.toggle('light'); renderActive(); });
+
+  // L1 events
+  document.getElementById('l1-sick').addEventListener('click', () => { st.l1Sick = true; document.getElementById('l1-sick').dataset.active = 'true'; document.getElementById('l1-healthy').dataset.active = 'false'; });
+  document.getElementById('l1-healthy').addEventListener('click', () => { st.l1Sick = false; document.getElementById('l1-sick').dataset.active = 'false'; document.getElementById('l1-healthy').dataset.active = 'true'; });
+  document.getElementById('l1-in-high').addEventListener('input', e => { st.l1High = Number(e.target.value); document.getElementById('l1-v-high').textContent = st.l1High; });
+  document.getElementById('l1-in-gate').addEventListener('input', e => { st.l1Gate = Number(e.target.value); document.getElementById('l1-v-gate').textContent = st.l1Gate.toFixed(2); });
+
+  // L2 events
+  document.getElementById('l2-ph').addEventListener('input', e => { st.l2Ph = Number(e.target.value); document.getElementById('l2-v-ph').textContent = st.l2Ph; drawLevel2(); });
+  document.getElementById('l2-th').addEventListener('input', e => { st.l2Th = Number(e.target.value); document.getElementById('l2-v-th').textContent = st.l2Th.toFixed(1); drawLevel2(); });
+  document.getElementById('l2-tl').addEventListener('input', e => { st.l2Tl = Number(e.target.value); document.getElementById('l2-v-tl').textContent = st.l2Tl.toFixed(2); drawLevel2(); });
+  document.getElementById('l2-pl').addEventListener('input', e => { st.l2Pl = Number(e.target.value); document.getElementById('l2-v-pl').textContent = st.l2Pl; drawLevel2(); });
+  document.getElementById('l2-spont').addEventListener('change', e => { st.l2Spont = e.target.checked; drawLevel2(); });
+
+  // L3 events
+  document.getElementById('l3-tl').addEventListener('input', e => { st.l3Tl = Number(e.target.value); document.getElementById('l3-v-tl').textContent = st.l3Tl.toFixed(2); drawLevel3(); });
+  document.querySelectorAll('.l3-lung').forEach(b => b.addEventListener('click', () => {
+    st.l3Tau = Number(b.dataset.tau);
+    document.querySelectorAll('.l3-lung').forEach(x => x.dataset.active = (x === b) ? 'true' : 'false');
+    drawLevel3();
+  }));
+
+  // L4 events
+  document.querySelectorAll('.l4-danger').forEach(b => b.addEventListener('click', () => {
+    st.l4Danger = b.dataset.d;
+    document.querySelectorAll('.l4-danger').forEach(x => x.dataset.active = (x === b) ? 'true' : 'false');
+    updateLevel4Text(); drawLevel4();
+  }));
+  document.getElementById('l4-pmus').addEventListener('input', e => { st.l4Pmus = Number(e.target.value); document.getElementById('l4-v-pmus').textContent = st.l4Pmus; drawLevel4(); });
+
+  window.addEventListener('resize', renderActive);
+  window.addEventListener('themechange', renderActive);
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (st.running) { st.t += dt; renderActive(); }
+    requestAnimationFrame(loop);
+  }
+  updateLevel4Text();
+  renderActive();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

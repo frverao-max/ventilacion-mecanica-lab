@@ -3,6 +3,7 @@
 Base de conocimiento técnica, datasets experimentales y simulador interactivo de ventilación mecánica en tiempo real construido a partir de la ingeniería inversa exhaustiva de **8 plataformas de simulación clínica** (**9 simuladores web/open-source + planillas VBA de Vanderbilt**).
 
 > **Simuladores en vivo (GitHub Pages)**: accesibles desde cualquier PC o celular en:
+> - **APRV Paso a Paso (4 Niveles Visuales — de Cero a Experto)**: `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-basico/`
 > - **Simulador PB-980 Beca (Reclutamiento PEEP + Sobredistensión + Paradoja FR)**: `https://frverao-max.github.io/ventilacion-mecanica-lab/pb980/`
 > - Simulador General v2.0 (6 modos): `https://frverao-max.github.io/ventilacion-mecanica-lab/`
 > - **Simulador Dedicado APRV / TCAV™ v2.0**: `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv/`
@@ -15,6 +16,8 @@ Base de conocimiento técnica, datasets experimentales y simulador interactivo d
 ventilacion-mecanica-lab/
 ├── README.md                                  # Este índice maestro
 ├── index.html                                 # Simulador Interactivo v2.0 (6 modos)
+├── aprv-basico/
+│   └── index.html                             # Guía Visual Interactiva APRV Paso a Paso (4 niveles: básico → TCAV → Rayos X)
 ├── pb980/
 │   └── index.html                             # Simulador PB-980 Beca (reclutamiento PEEP automático, umbral sobredistensión, paradoja FR→CO₂)
 ├── aprv/
