@@ -52,6 +52,16 @@
     html { font-size: 16px; }
     html.fs-lg { font-size: 18.5px; }
     html.fs-xl { font-size: 21px; }
+    .gas-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 3.4rem; padding: 0.14rem 0.4rem; border-radius: 0.4rem;
+      font-family: ui-monospace, monospace; font-weight: 800; font-size: 0.8rem;
+      line-height: 1.25; font-variant-numeric: tabular-nums; transition: background-color 0.22s, color 0.22s;
+    }
+    .gas-ok { background: #1e8e00; color: #ffffff; }
+    .gas-warn { background: #ea580c; color: #ffffff; }
+    .gas-err { background: #dc2626; color: #ffffff; }
+    .gas-plain { background: var(--card); color: var(--foreground); border: 1px solid var(--border); }
     canvas { display: block; width: 100%; height: 100%; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
@@ -408,6 +418,34 @@
           <div data-tip="map"><span class="text-[var(--muted-foreground)] font-sans">MAP </span><strong id="m-map">79</strong></div>
           <div data-tip="tau"><span class="text-[var(--muted-foreground)] font-sans">τ<sub>exp</sub> </span><strong id="m-tau">0.5s</strong></div>
           <div class="text-right" data-tip="mp"><span class="text-[var(--muted-foreground)] font-sans">MP </span><strong id="m-mp">14</strong></div>
+        </div>
+      </div>
+
+      <!-- 2B. xLung-STYLE COLLAPSIBLE GASOMETRÍA (CON ALERTA DE COLORES) -->
+      <div id="gas-live-card" class="vital-card space-y-1.5 shrink-0">
+        <div class="flex items-center justify-between gap-1 pb-1 border-b border-[var(--card-border)]">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-xs font-bold" data-tip="gas_panel">Gasometría</span>
+            <select id="sel-gas-color" class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded px-1.5 py-0.5 text-[0.72rem] font-medium cursor-pointer" data-tip="gas_color_mode">
+              <option value="color" selected>Con alerta de colores</option>
+              <option value="plain">Sin colores</option>
+            </select>
+          </div>
+          <button id="btn-gas-toggle" class="px-1.5 py-0.5 text-xs font-bold rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer" title="Contraer / Expandir">−</button>
+        </div>
+        <div id="gas-live-body" class="grid grid-cols-2 gap-x-2.5 gap-y-1 text-[0.76rem]">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-1" data-tip="ph"><span data-tip="ph">pH</span><span id="gl-ph" class="gas-pill gas-ok">7.39</span></div>
+            <div class="flex items-center justify-between gap-1" data-tip="paco2"><span data-tip="paco2">PaCO₂</span><span id="gl-paco2" class="gas-pill gas-ok">41</span></div>
+            <div class="flex items-center justify-between gap-1" data-tip="gas_hco3"><span data-tip="gas_hco3">HCO₃⁻</span><span id="gl-hco3" class="gas-pill gas-ok">24</span></div>
+            <div class="flex items-center justify-between gap-1" data-tip="gas_be"><span data-tip="gas_be">BE</span><span id="gl-be" class="gas-pill gas-ok">0</span></div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-1" data-tip="gas_pao2_alv"><span data-tip="gas_pao2_alv">PAO₂</span><span id="gl-pao2-alv" class="gas-pill gas-ok">340</span></div>
+            <div class="flex items-center justify-between gap-1" data-tip="gas_pao2"><span data-tip="gas_pao2">PaO₂</span><span id="gl-pao2" class="gas-pill gas-ok">110</span></div>
+            <div class="flex items-center justify-between gap-1" data-tip="gas_aa"><span data-tip="gas_aa">D(A−a)</span><span id="gl-aa" class="gas-pill gas-err">230</span></div>
+            <div class="flex items-center justify-between gap-1" data-tip="spo2"><span data-tip="spo2">SaO₂</span><span id="gl-sao2" class="gas-pill gas-ok">97</span></div>
+          </div>
         </div>
       </div>
 
@@ -1328,6 +1366,27 @@
     setCol('m-co2-grad', `Δ ${gradVal}`, gradLvl);
     document.getElementById('m-mv-mini').textContent = `MV ${m.mvTot.toFixed(1)}`;
 
+    // Live Color-Alert Gasometry Pills (xLung-style)
+    const pAO2Now = Math.max(12, (v.fio2 / 100) * 713 - m.paco2 / 0.8);
+    const aaNow = Math.max(0, pAO2Now - m.pao2);
+    const hco3Now = 0.0301 * m.paco2 * Math.pow(10, m.ph - 6.1);
+    const beNow = hco3Now - 24.4 + 14.8 * (m.ph - 7.40);
+    const gasColorMode = document.getElementById('sel-gas-color')?.value || 'color';
+    const setGasPill = (id, txt, lvl) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = txt;
+      el.className = 'gas-pill ' + (gasColorMode === 'plain' ? 'gas-plain' : (lvl === 'err' ? 'gas-err' : (lvl === 'warn' ? 'gas-warn' : 'gas-ok')));
+    };
+    setGasPill('gl-ph', m.ph.toFixed(2), (m.ph < 7.25 || m.ph > 7.55) ? 'err' : ((m.ph < 7.35 || m.ph > 7.45) ? 'warn' : 'ok'));
+    setGasPill('gl-paco2', `${Math.round(m.paco2)}`, (m.paco2 < 25 || m.paco2 > 55) ? 'err' : ((m.paco2 < 35 || m.paco2 > 45) ? 'warn' : 'ok'));
+    setGasPill('gl-hco3', `${Math.round(hco3Now)}`, (hco3Now < 18 || hco3Now > 30) ? 'err' : ((hco3Now < 22 || hco3Now > 26) ? 'warn' : 'ok'));
+    setGasPill('gl-be', `${Math.round(beNow) > 0 ? '+' : ''}${Math.round(beNow)}`, Math.abs(beNow) > 6 ? 'err' : (Math.abs(beNow) > 2 ? 'warn' : 'ok'));
+    setGasPill('gl-pao2-alv', `${Math.round(pAO2Now)}`, pAO2Now < 60 ? 'err' : (pAO2Now < 90 ? 'warn' : 'ok'));
+    setGasPill('gl-pao2', `${Math.round(m.pao2)}`, m.pao2 < 60 ? 'err' : ((m.pao2 < 75 || m.pao2 > 130) ? 'warn' : 'ok'));
+    setGasPill('gl-aa', `${Math.round(aaNow)}`, aaNow > 60 ? 'err' : (aaNow > 20 ? 'warn' : 'ok'));
+    setGasPill('gl-sao2', `${Math.round(m.spo2)}`, m.spo2 < 88 ? 'err' : (m.spo2 < 92 ? 'warn' : 'ok'));
+
     // %PEF gauge
     const pefLvl = (m.pctPef >= 50 && m.pctPef <= 78) ? 'ok' : (m.pctPef < 50 ? 'err' : 'warn');
     setCol('m-pef', `${m.pctPef}%`, pefLvl);
@@ -1736,6 +1795,13 @@
     rtab_tlow: ['MAPA', 'Mapa T-low vs %PEF y SpO₂', 'Muestra de un vistazo qué valores de T-low caen dentro de la franja verde segura de TCAV™ (50–75% PEF).'],
     clear_trend: ['LIMPIAR', 'Reiniciar Tendencia', 'Borra el historial del gráfico de tendencia para iniciar una nueva titulación desde cero.'],
     verdict: ['RESUMEN', 'Diagnóstico Fisiológico en Vivo', 'Interpreta automáticamente el estado actual del pulmón y sugiere qué parámetro ajustar para estabilizarlo.'],
+    gas_panel: ['GASES', 'Gasometría Arterial Completa en Vivo', 'Muestra simultáneamente ácido-base (pH, PaCO₂, HCO₃⁻, BE) y oxigenación (PAO₂, PaO₂, D(A−a)O₂, SaO₂) con alerta de colores.'],
+    gas_color_mode: ['ALERTA', 'Modo de Alerta de Colores', 'Con colores: Verde = normal, Naranja = alterado leve/moderado, Rojo = crítico. Sin colores: modo neutro para evaluar en clase.'],
+    gas_hco3: ['HCO₃⁻', 'Bicarbonato Plasmático (mEq/L)', 'Normal: 22–26 mEq/L. Refleja el componente metabólico y compensación renal.'],
+    gas_be: ['BE', 'Exceso de Base (mEq/L)', 'Normal: -2 a +2 mEq/L. Negativo = acidosis metabólica; positivo = alcalosis metabólica.'],
+    gas_pao2_alv: ['PAO₂', 'Presión Alveolar de Oxígeno (mmHg)', 'Oxígeno disponible dentro del alvéolo según FiO₂ y PaCO₂.'],
+    gas_pao2: ['PaO₂', 'Presión Arterial de Oxígeno (mmHg)', 'Normal: 75–100 mmHg. Cae en hipoxemia por Shunt y sube al reclutar con P-high / TCAV™.'],
+    gas_aa: ['D(A−a)O₂', 'Gradiente Alvéolo-Arterial (mmHg)', 'Diferencia PAO₂ − PaO₂ (normal ≤ 20 mmHg). Elevado indica Shunt o colapso basal real.'],
     font_size: ['TEXTO', 'Tamaño de Letra (A / A+ / A++)', 'Aumenta o reduce el tamaño de todos los textos, botones y etiquetas del simulador para lectura cómoda o proyección en clase.']
   };
 
@@ -1793,6 +1859,14 @@
     if (!rel) hideTip();
   });
   document.addEventListener('scroll', hideTip, true);
+
+  document.getElementById('sel-gas-color')?.addEventListener('change', () => updateUI());
+  document.getElementById('btn-gas-toggle')?.addEventListener('click', e => {
+    const b = document.getElementById('gas-live-body');
+    if (!b) return;
+    const hid = b.classList.toggle('hidden');
+    e.target.textContent = hid ? '+' : '−';
+  });
 
   function applyFontSize(sz) {
     const mode = (sz === 'lg' || sz === 'xl') ? sz : 'md';

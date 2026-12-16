@@ -80,6 +80,16 @@
     .mon-card.card-flash-warn { border-color: var(--warning) !important; box-shadow: 0 0 0 2px rgba(245,158,11,0.4); animation: cardPulse 0.45s ease; }
     .mon-card.card-flash-err { border-color: var(--error) !important; box-shadow: 0 0 0 2px rgba(239,68,68,0.45); animation: cardPulse 0.45s ease; }
     .delta-chip { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 800; padding: 0 4px; border-radius: 4px; line-height: 1.35; }
+    .gas-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 4.4rem; padding: 0.2rem 0.55rem; border-radius: 0.45rem;
+      font-family: ui-monospace, monospace; font-weight: 800; font-size: 0.88rem;
+      line-height: 1.25; font-variant-numeric: tabular-nums; transition: background-color 0.22s, color 0.22s;
+    }
+    .gas-ok { background: #1e8e00; color: #ffffff; }
+    .gas-warn { background: #ea580c; color: #ffffff; }
+    .gas-err { background: #dc2626; color: #ffffff; }
+    .gas-plain { background: var(--content); color: var(--foreground); border: 1px solid var(--border); }
     #hover-popover {
       position: fixed; z-index: 95; max-width: 21rem; pointer-events: none;
       background: var(--card); color: var(--foreground); border: 1.5px solid var(--primary);
@@ -500,14 +510,72 @@
           </div>
         </section>
 
-        <!-- CLINICAL TUTOR -->
-        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2" data-tip="clinical_tutor">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Tutor Clínico Didáctico en Tiempo Real</h2>
-            <span id="tutor-status-pill" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)]">Metas Protectoras</span>
-          </div>
-          <div id="tutor-messages" class="space-y-1.5 text-xs leading-relaxed"></div>
-        </section>
+        <!-- LIVE GASOMETRY (COLOR-ALERT PILLS) + CLINICAL TUTOR SIDE-BY-SIDE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+          <!-- xLung-style Always-Visible Live Gasometry Card -->
+          <section id="gas-live-card" class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
+              <div class="flex items-center gap-2 min-w-0">
+                <h2 class="text-sm font-bold tracking-tight" data-tip="tab_abg">Gasometría</h2>
+                <select id="sel-gas-color" class="bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-2 py-0.5 text-xs font-medium cursor-pointer" data-tip="gas_color_mode">
+                  <option value="color" selected>Con alerta de colores</option>
+                  <option value="plain">Sin alerta de colores</option>
+                </select>
+              </div>
+              <button id="btn-gas-toggle" class="px-2 py-0.5 text-xs font-bold rounded border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer" title="Contraer / Expandir">−</button>
+            </div>
+
+            <div id="gas-live-body" class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+              <!-- Left column: Acid-Base -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2" data-tip="abg_ph">
+                  <span class="font-medium text-[var(--foreground)]" data-tip="abg_ph">pH</span>
+                  <span id="gl-ph" class="gas-pill gas-ok">7.40</span>
+                </div>
+                <div class="flex items-center justify-between gap-2" data-tip="abg_paco2">
+                  <span class="font-medium text-[var(--foreground)]" data-tip="abg_paco2">PaCO₂</span>
+                  <span id="gl-paco2" class="gas-pill gas-ok">38</span>
+                </div>
+                <div class="flex items-center justify-between gap-2" data-tip="abg_hco3">
+                  <span class="font-medium text-[var(--foreground)]" data-tip="abg_hco3">HCO₃⁻</span>
+                  <span id="gl-hco3" class="gas-pill gas-ok">24</span>
+                </div>
+                <div class="flex items-center justify-between gap-2" data-tip="abg_be">
+                  <span class="font-medium text-[var(--foreground)]" data-tip="abg_be">BE</span>
+                  <span id="gl-be" class="gas-pill gas-ok">0</span>
+                </div>
+              </div>
+              <!-- Right column: Oxygenation -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2" data-tip="abg_pao2_alv">
+                  <span class="font-medium text-[var(--foreground)]" data-tip="abg_pao2_alv">PAO₂</span>
+                  <span id="gl-pao2-alv" class="gas-pill gas-ok">102</span>
+                </div>
+                <div class="flex items-center justify-between gap-2" data-tip="abg_pao2">
+                  <span class="font-medium text-[var(--foreground)]" data-tip="abg_pao2">PaO₂</span>
+                  <span id="gl-pao2" class="gas-pill gas-ok">85</span>
+                </div>
+                <div class="flex items-center justify-between gap-2" data-tip="abg_aa">
+                  <span class="font-medium text-[var(--foreground)]" data-tip="abg_aa">D(A − a)O₂</span>
+                  <span id="gl-aa" class="gas-pill gas-ok">17</span>
+                </div>
+                <div class="flex items-center justify-between gap-2" data-tip="abg_sao2">
+                  <span class="font-medium text-[var(--foreground)]" data-tip="abg_sao2">SaO₂</span>
+                  <span id="gl-sao2" class="gas-pill gas-ok">97</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CLINICAL TUTOR -->
+          <section class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2" data-tip="clinical_tutor">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Tutor Clínico Didáctico en Tiempo Real</h2>
+              <span id="tutor-status-pill" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)]">Metas Protectoras</span>
+            </div>
+            <div id="tutor-messages" class="space-y-1.5 text-xs leading-relaxed"></div>
+          </section>
+        </div>
       </div>
 
       <!-- RIGHT (5/12): Live Impact Feed + Tabbed Controls -->
@@ -1705,6 +1773,23 @@
     document.getElementById('abg-pao2-alv').textContent = m.pAO2.toFixed(1);
     setC('abg-aa', m.aaGrad.toFixed(1), m.aaGrad > 100 ? 'err' : (m.aaGrad > 25 ? 'warn' : 'ok'));
 
+    // xLung-style Always-Visible Color-Alert Gasometry Pills
+    const gasColorMode = document.getElementById('sel-gas-color')?.value || 'color';
+    const setGasPill = (id, txt, lvl) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = txt;
+      el.className = 'gas-pill ' + (gasColorMode === 'plain' ? 'gas-plain' : (lvl === 'err' ? 'gas-err' : (lvl === 'warn' ? 'gas-warn' : 'gas-ok')));
+    };
+    setGasPill('gl-ph', m.ph.toFixed(2), (m.ph < 7.25 || m.ph > 7.55) ? 'err' : ((m.ph < 7.35 || m.ph > 7.45) ? 'warn' : 'ok'));
+    setGasPill('gl-paco2', `${Math.round(m.paco2)}`, (m.paco2 < 25 || m.paco2 > 55) ? 'err' : ((m.paco2 < 35 || m.paco2 > 45) ? 'warn' : 'ok'));
+    setGasPill('gl-hco3', `${Math.round(m.hco3)}`, (m.hco3 < 18 || m.hco3 > 30) ? 'err' : ((m.hco3 < 22 || m.hco3 > 26) ? 'warn' : 'ok'));
+    setGasPill('gl-be', `${Math.round(m.be) > 0 ? '+' : ''}${Math.round(m.be)}`, Math.abs(m.be) > 6 ? 'err' : (Math.abs(m.be) > 2 ? 'warn' : 'ok'));
+    setGasPill('gl-pao2-alv', `${Math.round(m.pAO2)}`, m.pAO2 < 60 ? 'err' : (m.pAO2 < 90 ? 'warn' : 'ok'));
+    setGasPill('gl-pao2', `${Math.round(m.pao2)}`, m.pao2 < 60 ? 'err' : ((m.pao2 < 75 || m.pao2 > 130) ? 'warn' : 'ok'));
+    setGasPill('gl-aa', `${Math.round(m.aaGrad)}`, m.aaGrad > 60 ? 'err' : (m.aaGrad > 20 ? 'warn' : 'ok'));
+    setGasPill('gl-sao2', `${Math.round(m.sao2)}`, m.sao2 < 88 ? 'err' : (m.sao2 < 92 ? 'warn' : 'ok'));
+
     let diag = '✓ Equilibrio Normal', diagLvl = 'ok', actionHint = 'Gasometría en rango objetivo. Mueve PEEP, FR, VT o FiO₂ a la izquierda para observar los cambios en vivo.';
     if (m.ph < 7.35) {
       diagLvl = m.ph < 7.25 ? 'err' : 'warn';
@@ -2318,6 +2403,7 @@
     abg_pao2_alv: ['PAO₂', 'Presión Alveolar de Oxígeno (mmHg)', 'Oxígeno disponible dentro del alvéolo según la ecuación del gas alveolar: FiO₂ × (PB − 47) − PaCO₂ / 0.8.'],
     abg_aa: ['Grad. A-a', 'Gradiente Alvéolo-Arterial (PAO₂ − PaO₂)', 'Normal < 15–20 mmHg. Cuando es alto indica trastorno real del intercambio gaseoso (Shunt o alteración V/Q), no solo hipoventilación.'],
     abg_davenport: ['MAPA AB', 'Mapa Ácido-Base de 4 Cuadrantes', 'Ubica el punto del paciente según pH (horizontal) y HCO₃⁻ (vertical): el recuadro verde es lo normal; cada esquina muestra el trastorno exacto.'],
+    gas_color_mode: ['ALERTA', 'Modo de Alerta de Colores en Gasometría', 'Con colores: Verde = normal, Naranja = alterado leve/moderado, Rojo = crítico. Sin colores: ideal para evaluar estudiantes sin pistas visuales.'],
     font_size: ['TEXTO', 'Tamaño de Letra (A / A+ / A++)', 'Aumenta o reduce el tamaño de todos los textos, tarjetas y controles del simulador para lectura cómoda o proyección en clase.']
   };
   const pop = document.getElementById('hover-popover'), hpS = document.getElementById('hp-sigla'), hpT = document.getElementById('hp-title'), hpB = document.getElementById('hp-body');
@@ -2336,6 +2422,20 @@
   });
   document.addEventListener('mousemove', e => { if (activeTip) posPop(e.clientX || 200, e.clientY || 200); });
   document.addEventListener('mouseout', e => { if (activeTip && !e.relatedTarget?.closest?.('[data-tip]') && pop) { activeTip = null; pop.classList.add('hidden'); } });
+
+  document.getElementById('sel-gas-color')?.addEventListener('change', () => updateUI());
+  document.getElementById('btn-gas-toggle')?.addEventListener('click', e => {
+    const b = document.getElementById('gas-live-body');
+    if (!b) return;
+    const hid = b.classList.toggle('hidden');
+    e.target.textContent = hid ? '+' : '−';
+  });
+  document.getElementById('card-m-ph')?.addEventListener('click', () => {
+    const b = document.getElementById('gas-live-body');
+    const t = document.getElementById('btn-gas-toggle');
+    if (b && b.classList.contains('hidden')) { b.classList.remove('hidden'); if (t) t.textContent = '−'; }
+    document.getElementById('gas-live-card')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+  });
 
   function applyFontSize(sz) {
     const mode = (sz === 'lg' || sz === 'xl') ? sz : 'md';
