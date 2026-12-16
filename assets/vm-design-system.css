@@ -1,22 +1,22 @@
 /* =============================================================================
-   VM DESIGN SYSTEM — Francisco's Official Recipe
-   Fondo: Parchment (+ Warm Night toggle) | Paleta: Jade & Ochre
-   Textura: Grain / Normal | Títulos: Outfit | Texto: Plus Jakarta Sans
-   Números: IBM Plex Mono | Tinta: Warm | Formas: Organic (18px/11px/999px)
-   Controles: Dial Braun (default) + 11-Control Live Switcher
+   VM DESIGN SYSTEM — Francisco's Updated Official Recipe
+   Fondo: Linen (+ Warm Night toggle) | Paleta: Jade & Ochre
+   Textura: Flat / Bold (2.5px) | Títulos: Fraunces | Texto: Barlow
+   Números: IBM Plex Mono | Tinta: Pure / Crisp | Formas: Pill Card (26px/16px)
+   Control default: ⑩ Barra Táctil Directa + Pack [fillbar, braun, keypad, arc, chips, grafito_mix]
    ============================================================================= */
 
 :root {
-  /* ☀ PERGAMINO & JADE (DEFAULT) */
-  --background: #f6efe0 !important;
-  --card: #fffcf4 !important;
-  --content: #efe5d0 !important;
-  --canvas-bg: #faf4e6 !important;
-  --border: #d6c5a5 !important;
-  --card-border: #d6c5a5 !important;
-  --line-hi: #8c7553;
-  --foreground: #2b2419 !important;
-  --muted-foreground: #6c5e47 !important;
+  /* ☀ LINO & JADE (DEFAULT — Pure Crisp Ink + Flat Bold 2.5px + Pill Card 26px) */
+  --background: #f3ede4 !important;
+  --card: #fbf8f3 !important;
+  --content: #e9e0d3 !important;
+  --canvas-bg: #f7f3eb !important;
+  --border: #cfc2af !important;
+  --card-border: #cfc2af !important;
+  --line-hi: #877a68;
+  --foreground: #111418 !important;
+  --muted-foreground: #4b5563 !important;
   --primary: #2c7a5b !important;
   --primary-foreground: #fffcf4 !important;
   --accent-2: #3b8ea5;
@@ -32,35 +32,35 @@
   --venous: #3b6e8c !important;
   --arterial: #cf5637 !important;
 
-  --vm-f-disp: 'Outfit', system-ui, sans-serif;
-  --vm-f-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --vm-f-disp: 'Fraunces', Georgia, serif;
+  --vm-f-ui: 'Barlow', system-ui, sans-serif;
   --vm-f-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --vm-r-card: 18px;
-  --vm-r-btn: 11px;
+  --vm-r-card: 26px;
+  --vm-r-btn: 16px;
   --vm-r-pill: 999px;
-  --vm-sh: 0 8px 24px rgba(84, 63, 32, 0.08);
-  --vm-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 2px 6px rgba(84, 63, 32, 0.07);
-  --vm-grain: radial-gradient(rgba(128, 110, 80, 0.085) 1px, transparent 0);
+  --vm-bw: 2.2px;
+  --vm-sh: 0 10px 28px rgba(60, 48, 32, 0.08);
+  --vm-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px rgba(60, 48, 32, 0.06);
 }
 
-/* Hamilton subtle accent nuance on Parchment */
+/* Hamilton subtle teal-jade accent nuance on Linen */
 html.skin-hamilton:not(.light) {
   --primary: #246e68 !important;
   --chart-1: #246e68 !important;
   --chart-2: #2e8a72 !important;
 }
 
-/* ☾ NOCHE CÁLIDA & MENTA (Toggled via existing html.light button!) */
+/* ☾ NOCHE CÁLIDA & MENTA (Toggled via existing html.light button) */
 html.light {
   --background: #171612 !important;
   --card: #211f1a !important;
   --content: #2b2821 !important;
   --canvas-bg: #13120f !important;
-  --border: #3d382d !important;
-  --card-border: #3d382d !important;
-  --line-hi: #665d4b;
-  --foreground: #efe9dc !important;
-  --muted-foreground: #a69d8b !important;
+  --border: #433d31 !important;
+  --card-border: #433d31 !important;
+  --line-hi: #6e6451;
+  --foreground: #ffffff !important;
+  --muted-foreground: #a6b2c2 !important;
   --primary: #48b88c !important;
   --primary-foreground: #0f1713 !important;
   --accent-2: #52b2cf;
@@ -76,9 +76,8 @@ html.light {
   --venous: #5b89b8 !important;
   --arterial: #e05c4d !important;
 
-  --vm-sh: 0 8px 24px rgba(0, 0, 0, 0.34);
+  --vm-sh: 0 10px 28px rgba(0, 0, 0, 0.36);
   --vm-bevel: inset 0 1px 0 rgba(255, 248, 230, 0.07), 0 4px 12px rgba(0, 0, 0, 0.30);
-  --vm-grain: radial-gradient(rgba(214, 197, 165, 0.055) 1px, transparent 0);
 }
 
 html.light.skin-hamilton {
@@ -86,7 +85,7 @@ html.light.skin-hamilton {
   --chart-1: #3bc4b6 !important;
 }
 
-/* BASE TYPOGRAPHY, WARM PAPER GRAIN & ORGANIC SHAPES */
+/* BASE TYPOGRAPHY (Fraunces + Barlow Crisp + IBM Mono), FLAT SURFACE & PILL-CARD 26px */
 html {
   font-size: 16px;
   scrollbar-gutter: stable;
@@ -94,16 +93,17 @@ html {
 
 body {
   background-color: var(--background) !important;
-  background-image: var(--vm-grain) !important;
-  background-size: 16px 16px !important;
+  background-image: none !important;
   color: var(--foreground) !important;
   font-family: var(--vm-f-ui) !important;
-  transition: background-color 0.22s ease, color 0.22s ease;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1, h2, h3, h4, header strong, .step-title {
   font-family: var(--vm-f-disp) !important;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  font-weight: 700;
 }
 
 .font-mono, code, kbd, .vm-num {
@@ -111,46 +111,46 @@ h1, h2, h3, h4, header strong, .step-title {
   font-variant-numeric: tabular-nums;
 }
 
-/* Organic 18px cards, 11px buttons, soft warm elevation */
+/* Ultra-soft Pill-Card 26px geometry + crisp bold 2.2px borders */
 header, main section, aside, .card, .panel, [class*="rounded-xl"], [class*="rounded-2xl"] {
   border-radius: var(--vm-r-card) !important;
 }
 
 [class*="bg-[var(--card)]"] {
   box-shadow: var(--vm-sh);
-  border-width: 1.5px;
+  border-width: var(--vm-bw) !important;
 }
 
 button, select, input:not([type="range"]), .seg-btn, .tab-btn, .pill-btn {
   border-radius: var(--vm-r-btn);
   font-family: var(--vm-f-ui);
+  font-weight: 600;
 }
 
 canvas {
-  border-radius: 12px;
+  border-radius: 16px;
 }
 
-/* Ensure modals & popovers stay crisp in Parchment & Night */
 #tip-pop, .tip-pop, [role="dialog"] > div {
   border-radius: var(--vm-r-card) !important;
-  box-shadow: 0 16px 40px rgba(43, 36, 25, 0.22) !important;
+  border-width: var(--vm-bw) !important;
+  box-shadow: 0 18px 42px rgba(17, 20, 24, 0.20) !important;
 }
 
 /* =============================================================================
-   UNIVERSAL CONTROL SWITCHER BAR (HEADER DROPDOWN)
+   HEADER CONTROL SWITCHER PILL
    ============================================================================= */
 .vm-ctrl-picker {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
+  padding: 2px 10px;
   border-radius: var(--vm-r-pill);
-  border: 1.5px solid var(--border);
+  border: var(--vm-bw) solid var(--border);
   background: var(--content);
   color: var(--foreground);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  box-shadow: var(--vm-bevel);
 }
 
 .vm-ctrl-picker select {
@@ -159,7 +159,7 @@ canvas {
   border: none;
   outline: none;
   font-family: var(--vm-f-ui);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   padding: 2px 2px;
@@ -171,7 +171,7 @@ canvas {
 }
 
 /* =============================================================================
-   REDESIGNED 11 INTERACTIVE CONTROLS (REPLACING GENERIC <input type="range">)
+   6 REDESIGNED INTERACTIVE CONTROLS (DEFAULT: BARRA TÁCTIL DIRECTA)
    ============================================================================= */
 input[type="range"].vm-range-hidden {
   position: absolute !important;
@@ -193,36 +193,80 @@ input[type="range"].vm-range-hidden {
 }
 
 .vm-st-btn {
-  width: 26px;
-  height: 24px;
-  border-radius: 8px !important;
-  border: 1.5px solid var(--border);
+  width: 28px;
+  height: 26px;
+  border-radius: 10px !important;
+  border: var(--vm-bw) solid var(--border);
   background: var(--card);
   color: var(--foreground);
   font-family: var(--vm-f-mono);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--vm-bevel);
   transition: border-color 0.12s, color 0.12s, transform 0.08s;
   flex-shrink: 0;
 }
 .vm-st-btn:hover { border-color: var(--primary); color: var(--primary); }
 .vm-st-btn:active { transform: scale(0.94); }
-.vm-st-btn.wide { width: auto; padding: 0 7px; font-size: 0.68rem; }
 
-/* 1. BRAUN MINIMALIST DIAL (DEFAULT) */
+/* ★ 1. BARRA TÁCTIL DIRECTA (DEFAULT — WIDE, CRISP, CLICK OR DRAG ANYWHERE!) */
+.vm-fillbar-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.vm-fillbar {
+  position: relative;
+  flex: 1;
+  height: 30px;
+  border-radius: 14px;
+  border: var(--vm-bw) solid var(--border);
+  background: var(--card);
+  cursor: ew-resize;
+  touch-action: none;
+  overflow: hidden;
+}
+.vm-fillbar:hover { border-color: var(--primary); }
+.vm-fillbar-in {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: var(--primary);
+  opacity: 0.28;
+  border-right: 3px solid var(--primary);
+  pointer-events: none;
+  transition: width 0.05s ease;
+}
+.vm-fillbar-txt {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--vm-f-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--foreground);
+  pointer-events: none;
+}
+.vm-fillbar-txt .vm-fb-center {
+  color: var(--primary);
+  font-size: 0.78rem;
+}
+
+/* 2. DIAL BRAUN */
 .vm-braun {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 6px;
-  border-radius: 12px;
+  padding: 5px 8px;
+  border-radius: 16px;
   background: var(--content);
-  border: 1px solid var(--border);
+  border: var(--vm-bw) solid var(--border);
 }
 .vm-braun-svg {
   position: relative;
@@ -244,7 +288,6 @@ input[type="range"].vm-range-hidden {
   font-weight: 700;
   color: var(--primary);
   pointer-events: none;
-  font-variant-numeric: tabular-nums;
 }
 .vm-braun-side {
   flex: 1;
@@ -256,38 +299,35 @@ input[type="range"].vm-range-hidden {
 }
 .vm-braun-hint {
   font-family: var(--vm-f-mono);
-  font-size: 0.63rem;
+  font-size: 0.64rem;
   color: var(--muted-foreground);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .vm-step-pair { display: inline-flex; gap: 4px; align-items: center; }
 
-/* 2. KEYPAD QUICK-TAP */
+/* 3. BOTONERA RÁPIDA */
 .vm-keypad { display: flex; flex-direction: column; gap: 4px; }
 .vm-keypad-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .vm-keypad-val {
   flex: 1;
   text-align: center;
   font-family: var(--vm-f-mono);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--primary);
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: var(--vm-bw) solid var(--border);
+  border-radius: 12px;
   padding: 2px 6px;
-  font-variant-numeric: tabular-nums;
 }
-.vm-q-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.vm-q-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .vm-q-btn {
   font-family: var(--vm-f-mono);
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 3px 0;
-  border-radius: 7px !important;
-  border: 1px solid var(--border);
+  padding: 4px 0;
+  border-radius: 10px !important;
+  border: 1.5px solid var(--border);
   background: var(--card);
   color: var(--foreground);
   cursor: pointer;
@@ -299,15 +339,15 @@ input[type="range"].vm-range-hidden {
   border-color: var(--primary);
 }
 
-/* 3. ARC 180° COCKPIT */
+/* 4. ARCO 180° COCKPIT */
 .vm-arc {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 7px;
-  border-radius: 12px;
+  padding: 5px 8px;
+  border-radius: 16px;
   background: var(--content);
-  border: 1px solid var(--border);
+  border: var(--vm-bw) solid var(--border);
 }
 .vm-arc-svg {
   position: relative;
@@ -329,179 +369,60 @@ input[type="range"].vm-range-hidden {
   pointer-events: none;
 }
 
-/* 4. TACTILE CONTINUOUS FILL BAR */
-.vm-fillbar {
+/* 5. PÍLDORAS 1-TOQUE */
+.vm-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+
+/* 6. MIX GRAFITO (COMIC-INK METALLIC RAIL + HEAT CELLS!) */
+.vm-gmix {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vm-gmix-rail {
   position: relative;
-  height: 26px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border);
-  background: var(--card);
+  height: 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1d242e, #313c4a);
+  border: 2.2px solid #0d1014;
+  box-shadow: 2px 2px 0 #0d1014;
   cursor: ew-resize;
   touch-action: none;
-  overflow: hidden;
-  box-shadow: var(--vm-bevel);
 }
-.vm-fillbar-in {
+.vm-gmix-ticks {
   position: absolute;
-  left: 0; top: 0; bottom: 0;
-  background: var(--primary);
-  opacity: 0.28;
-  border-right: 2.5px solid var(--primary);
+  inset: 0 10px;
   pointer-events: none;
-  transition: width 0.05s ease;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 2px, transparent 2px 11px);
 }
-.vm-fillbar-txt {
-  position: relative;
-  z-index: 2;
-  height: 100%;
-  padding: 0 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--vm-f-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--foreground);
+.vm-gmix-thumb {
+  position: absolute;
+  top: -4px;
+  width: 18px;
+  height: 28px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  border: 2px solid #0d1014;
+  background: linear-gradient(90deg, #9aa6b4 0 30%, #ef685a 30% 70%, #9aa6b4 70% 100%);
+  box-shadow: 2px 2px 0 #0d1014;
   pointer-events: none;
 }
-
-/* 5. DUAL-STEP FINE / COARSE */
-.vm-dualstep {
-  display: grid;
-  grid-template-columns: auto auto 1fr auto auto;
-  gap: 3px;
-  align-items: center;
-}
-
-/* 6. SEGMENTED BARS (10 BLOCKS) */
-.vm-segs {
+.vm-gmix-cells {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
-  gap: 3px;
+  gap: 2px;
   padding: 3px;
-  border-radius: 9px;
-  background: var(--content);
-  border: 1px solid var(--border);
+  background: #181e27;
+  border: 2px solid #0d1014;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #0d1014;
 }
-.vm-seg-c {
-  height: 18px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--card);
+.vm-gmix-c {
+  height: 15px;
+  border-radius: 2px;
+  border: 1px solid #0d1014;
+  background: #2c3542;
   cursor: pointer;
-  transition: transform 0.08s;
 }
-.vm-seg-c:hover { transform: scaleY(1.12); border-color: var(--primary); }
-.vm-seg-c.lit { background: var(--primary); border-color: var(--primary); }
-.vm-seg-c.lit.warn { background: var(--warning); border-color: var(--warning); }
-.vm-seg-c.lit.err { background: var(--error); border-color: var(--error); }
-
-/* 7. DIRECT-TAP CHIPS (5 VALUES) */
-.vm-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
-
-/* 8. JOG WHEEL PB-980 */
-.vm-jog-wrap { display: flex; align-items: center; gap: 5px; }
-.vm-jog {
-  position: relative;
-  flex: 1;
-  height: 26px;
-  border-radius: 9px;
-  border: 1.5px solid var(--border);
-  background: var(--card);
-  overflow: hidden;
-  cursor: ew-resize;
-  touch-action: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.vm-jog-ticks {
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(90deg, var(--line-hi) 0 2px, transparent 2px 9px);
-  opacity: 0.48;
-  pointer-events: none;
-}
-.vm-jog-pin { width: 3px; height: 100%; background: var(--primary); z-index: 2; pointer-events: none; }
-
-/* 9. CONSOLE FADER (HORIZONTAL COMPACT TRACK WITH HARDWARE THUMB) */
-.vm-fader-wrap { display: flex; align-items: center; gap: 6px; }
-.vm-fader-track {
-  position: relative;
-  flex: 1;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--content);
-  border: 1.5px solid var(--border);
-  cursor: ew-resize;
-  touch-action: none;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
-}
-.vm-fader-fill {
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  background: var(--primary);
-  opacity: 0.35;
-  border-radius: 999px;
-  pointer-events: none;
-}
-.vm-fader-thumb {
-  position: absolute;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--card);
-  border: 2.5px solid var(--primary);
-  transform: translate(-50%, -50%);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
-  pointer-events: none;
-}
-
-/* 10. NUMERIC DRUM TUMBLER */
-.vm-drum {
-  display: grid;
-  grid-template-columns: 28px 1fr 28px;
-  gap: 5px;
-  align-items: center;
-}
-.vm-drum-win {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 3px 8px;
-  border-radius: 9px;
-  border: 1.5px solid var(--border);
-  background: var(--card);
-  cursor: ns-resize;
-  touch-action: none;
-  font-family: var(--vm-f-mono);
-  font-variant-numeric: tabular-nums;
-}
-.vm-drum-g { font-size: 0.65rem; color: var(--muted-foreground); opacity: 0.55; }
-.vm-drum-now {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 13%, transparent);
-  padding: 1px 7px;
-  border-radius: 6px;
-}
-
-/* 11. CLINICAL ZONES (4 LEVEL CAPSULES) */
-.vm-zones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
-.vm-z-btn {
-  font-family: var(--vm-f-mono);
-  font-size: 0.64rem;
-  font-weight: 700;
-  padding: 4px 2px;
-  border-radius: 8px !important;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--foreground);
-  cursor: pointer;
-  text-align: center;
-}
-.vm-z-btn[data-active="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-.vm-z-btn[data-z="warn"][data-active="true"] { background: var(--warning); border-color: var(--warning); color: #1a1408; }
-.vm-z-btn[data-z="err"][data-active="true"] { background: var(--error); border-color: var(--error); color: #ffffff; }
+.vm-gmix-c.lit-lo { background: #2c7a5b; }
+.vm-gmix-c.lit-md { background: #f6c84c; }
+.vm-gmix-c.lit-hi { background: #ef685a; }
