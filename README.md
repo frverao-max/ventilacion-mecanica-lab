@@ -2,9 +2,9 @@
 
 Base de conocimiento técnica, datasets experimentales y simulador interactivo de ventilación mecánica en tiempo real construido a partir de la ingeniería inversa exhaustiva de **8 plataformas de simulación clínica** (**9 simuladores web/open-source + planillas VBA de Vanderbilt**).
 
-> **Simulador en vivo (GitHub Pages)**: accesible desde cualquier PC o celular en:
-> `https://frverao-max.github.io/ventilacion-mecanica-lab/`
-> *(También puedes descargar `index.html` o `simulator/index.html` y abrirlo sin internet en cualquier navegador).*
+> **Simuladores en vivo (GitHub Pages)**: accesibles desde cualquier PC o celular en:
+> - Simulador General v2.0 (6 modos): `https://frverao-max.github.io/ventilacion-mecanica-lab/`
+> - **Simulador Dedicado APRV / TCAV™**: `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv/`
 
 ---
 
@@ -13,7 +13,9 @@ Base de conocimiento técnica, datasets experimentales y simulador interactivo d
 ```text
 ventilacion-mecanica-lab/
 ├── README.md                                  # Este índice maestro
-├── index.html                                 # Simulador Interactivo v2.0 (raíz para GitHub Pages)
+├── index.html                                 # Simulador Interactivo v2.0 (6 modos)
+├── aprv/
+│   └── index.html                             # Simulador Dedicado APRV / TCAV™ (bicompartimental, PL, Pendelluft, 7 escenarios)
 ├── simulator/
 │   └── index.html                             # Copia organizada del Simulador Interactivo v2.0
 ├── docs/
