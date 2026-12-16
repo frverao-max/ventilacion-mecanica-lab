@@ -26,7 +26,10 @@ ventilacion-mecanica-lab/
 │   ├── 06_venteducation.md                    # VentEducation / VentSim (14 modos Inv/VNI, fugas, secreciones)
 │   ├── 07_tracingsmd.md                       # TracingsMD (Kitware Pulse 4.3.2, cinética CO₂/O₂, ABG real)
 │   ├── 08_matriz_combinaciones_fisiologia.md  # Manual maestro: 15 modos, matrices causa→efecto, 9 asincronías y ecuaciones
-│   └── 09_open_vent_sim.md                    # Open Vent Sim v3.12 MIT (código fuente: 4 máquinas, NAVA/EAdi, Starling, Cipulli 2026)
+│   ├── 09_open_vent_sim.md                    # Open Vent Sim v3.12 MIT (código fuente: 4 máquinas, NAVA/EAdi, Starling, Cipulli 2026)
+│   ├── 10_fisiologia_fisica_respiratoria.md   # Tratado de fisiología y física respiratoria (aire → alvéolo → mitocondria)
+│   ├── 11_fisiopatologia_entidades_y_combinaciones.md # EPOC, Asma, Fibrosis, SDRA, CPFE, ACO y combinaciones estructurales
+│   └── 12_revision_sistematica_aprv.md        # Revisión sistemática y crítica del modo APRV (1987–2026: beneficios y daños)
 └── data/
     ├── simuladores_catalogo.json              # Catálogo estructurado en JSON de los 9 simuladores
     └── experimentos_respuestas.csv            # Dataset CSV con 51 corridas empíricas entrada → salida
