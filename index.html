@@ -57,6 +57,17 @@
     canvas { display: block; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .abg-card { background: var(--content); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 0.55rem 0.65rem; transition: border-color 0.2s; }
+    .abg-track { position: relative; height: 7px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow: visible; }
+    .abg-normal-band { position: absolute; top: 0; bottom: 0; background: var(--success); opacity: 0.34; border-radius: 999px; }
+    .abg-marker { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 999px; transform: translate(-50%, -50%); border: 2px solid var(--card); box-shadow: 0 0 0 1.5px currentColor; transition: left 0.22s ease; }
+    [data-tip] { cursor: help; }
+    div[data-tip] { cursor: default; }
+    #hover-popover {
+      position: fixed; z-index: 95; max-width: 295px; pointer-events: none;
+      background: var(--card); color: var(--foreground); border: 1.5px solid var(--primary);
+      border-radius: 0.65rem; padding: 0.55rem 0.7rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen text-sm">
@@ -262,31 +273,174 @@
             </p>
           </div>
 
-          <!-- VIEW 3: ABG & Davenport -->
+          <!-- VIEW 3: INTUITIVE CLINICAL GASOMETRY & 4-QUADRANT ACID-BASE MAP -->
           <div id="view-abg" class="hidden space-y-3">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-              <div class="md:col-span-7">
-                <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1 flex justify-between">
-                  <span>Nomograma Ácido-Base de Davenport (pH vs. HCO₃⁻)</span>
-                  <span id="abg-diagnosis-badge" class="font-semibold text-[var(--foreground)]">Normal</span>
+            <!-- 1. HERO CLINICAL DIAGNOSIS + ACTION BANNER -->
+            <div id="abg-hero-card" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Diagnóstico Gasométrico:</span>
+                  <span id="abg-diagnosis-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold border border-[var(--success)] bg-[var(--card)] text-[var(--success)]">✓ Equilibrio Normal</span>
+                  <span id="abg-berlin-note" class="px-2 py-0.5 rounded-full text-xs font-bold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">Oxigenación normal (P/F &gt; 300)</span>
                 </div>
-                <canvas id="canvas-davenport" class="w-full rounded-lg border border-[var(--card-border)]" height="330"></canvas>
+                <p id="abg-action-hint" class="text-xs text-[var(--foreground)] leading-snug">
+                  Gasometría en rango objetivo. Mueve FR, VT, PEEP o FiO₂ a la izquierda para ver cómo se desplazan los marcadores en tiempo real.
+                </p>
               </div>
-              <div class="md:col-span-5 space-y-2">
-                <div class="text-xs font-semibold text-[var(--muted-foreground)]">Gasometría Arterial Completa</div>
-                <div class="grid grid-cols-2 gap-1.5 text-xs font-mono tabular-nums">
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">pH arterial</div><div id="abg-ph" class="text-lg font-bold">7.40</div></div>
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">PaCO₂ (mmHg)</div><div id="abg-paco2" class="text-lg font-bold">38.0</div></div>
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">HCO₃⁻ (mEq/L)</div><div id="abg-hco3" class="text-lg font-bold">23.5</div></div>
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">BE (mEq/L)</div><div id="abg-be" class="text-lg font-bold">0.0</div></div>
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">PaO₂ (mmHg)</div><div id="abg-pao2" class="text-lg font-bold">85.4</div></div>
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">SaO₂ (%)</div><div id="abg-sao2" class="text-lg font-bold">96.8%</div></div>
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">PaO₂ / FiO₂</div><div id="abg-pf" class="text-lg font-bold">407</div></div>
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">P(a-et)CO₂</div><div id="abg-paet" class="text-lg font-bold">2.0</div></div>
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">PAO₂ alveolar</div><div id="abg-pao2-alv" class="text-base font-bold">102.0</div></div>
-                  <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2"><div class="text-[var(--muted-foreground)] font-sans">Gradiente A-a</div><div id="abg-aa" class="text-base font-bold">16.6</div></div>
+              <div class="text-[11px] text-[var(--muted-foreground)] shrink-0">
+                Pasa el mouse sobre cualquier tarjeta para ver la sigla y qué significa.
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+              <!-- LEFT 7/12: 6 VISUAL RANGE GAUGES (TERMÓMETROS) + 4 COMPACT COMPLEMENTARY CARDS -->
+              <div class="lg:col-span-7 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <!-- 1. pH -->
+                  <div id="abg-card-ph" class="abg-card space-y-1.5" data-tip="abg_ph">
+                    <div class="flex items-center justify-between">
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">pH</span> <span class="text-[11px] text-[var(--muted-foreground)]">Acidez sangre</span></div>
+                      <span id="abg-st-ph" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                    </div>
+                    <div class="flex items-baseline justify-between font-mono tabular-nums">
+                      <span id="abg-ph" class="text-xl font-extrabold">7.40</span>
+                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta: 7.35–7.45</span>
+                    </div>
+                    <div class="abg-track">
+                      <div class="abg-normal-band" style="left:50%;width:14.3%"></div>
+                      <div id="abg-dot-ph" class="abg-marker" style="left:57%;background:var(--success);color:var(--success)"></div>
+                    </div>
+                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>7.00 Ácido</span><span>7.35–7.45</span><span>7.70 Alcalino</span></div>
+                  </div>
+
+                  <!-- 2. PaCO2 -->
+                  <div id="abg-card-paco2" class="abg-card space-y-1.5" data-tip="abg_paco2">
+                    <div class="flex items-center justify-between">
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">PaCO₂</span> <span class="text-[11px] text-[var(--muted-foreground)]">Ventilación</span></div>
+                      <span id="abg-st-paco2" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                    </div>
+                    <div class="flex items-baseline justify-between font-mono tabular-nums">
+                      <span><strong id="abg-paco2" class="text-xl font-extrabold">38.0</strong> <span class="text-[10.5px] text-[var(--muted-foreground)]">mmHg</span></span>
+                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta: 35–45</span>
+                    </div>
+                    <div class="abg-track">
+                      <div class="abg-normal-band" style="left:25%;width:12.5%"></div>
+                      <div id="abg-dot-paco2" class="abg-marker" style="left:29%;background:var(--success);color:var(--success)"></div>
+                    </div>
+                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>15 Bajo</span><span>35–45</span><span>95 Retiene CO₂</span></div>
+                  </div>
+
+                  <!-- 3. HCO3 -->
+                  <div id="abg-card-hco3" class="abg-card space-y-1.5" data-tip="abg_hco3">
+                    <div class="flex items-center justify-between">
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">HCO₃⁻</span> <span class="text-[11px] text-[var(--muted-foreground)]">Bicarbonato</span></div>
+                      <span id="abg-st-hco3" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                    </div>
+                    <div class="flex items-baseline justify-between font-mono tabular-nums">
+                      <span><strong id="abg-hco3" class="text-xl font-extrabold">23.5</strong> <span class="text-[10.5px] text-[var(--muted-foreground)]">mEq/L</span></span>
+                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta: 22–26</span>
+                    </div>
+                    <div class="abg-track">
+                      <div class="abg-normal-band" style="left:43.7%;width:12.5%"></div>
+                      <div id="abg-dot-hco3" class="abg-marker" style="left:48%;background:var(--success);color:var(--success)"></div>
+                    </div>
+                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>8 Acid. met.</span><span>22–26</span><span>40 Alc. met.</span></div>
+                  </div>
+
+                  <!-- 4. PaO2 -->
+                  <div id="abg-card-pao2" class="abg-card space-y-1.5" data-tip="abg_pao2">
+                    <div class="flex items-center justify-between">
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">PaO₂</span> <span class="text-[11px] text-[var(--muted-foreground)]">Oxígeno arterial</span></div>
+                      <span id="abg-st-pao2" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                    </div>
+                    <div class="flex items-baseline justify-between font-mono tabular-nums">
+                      <span><strong id="abg-pao2" class="text-xl font-extrabold">85.4</strong> <span class="text-[10.5px] text-[var(--muted-foreground)]">mmHg</span></span>
+                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta: 75–110</span>
+                    </div>
+                    <div class="abg-track">
+                      <div class="abg-normal-band" style="left:20.4%;width:16%"></div>
+                      <div id="abg-dot-pao2" class="abg-marker" style="left:25%;background:var(--success);color:var(--success)"></div>
+                    </div>
+                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>30 Hipoxemia</span><span>80–100</span><span>250 Hiperoxia</span></div>
+                  </div>
+
+                  <!-- 5. SaO2 -->
+                  <div id="abg-card-sao2" class="abg-card space-y-1.5" data-tip="abg_sao2">
+                    <div class="flex items-center justify-between">
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">SaO₂</span> <span class="text-[11px] text-[var(--muted-foreground)]">Saturación O₂</span></div>
+                      <span id="abg-st-sao2" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">ÓPTIMA ✓</span>
+                    </div>
+                    <div class="flex items-baseline justify-between font-mono tabular-nums">
+                      <span id="abg-sao2" class="text-xl font-extrabold">96.8%</span>
+                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta UCI: 92–98%</span>
+                    </div>
+                    <div class="abg-track">
+                      <div class="abg-normal-band" style="left:77%;width:20%"></div>
+                      <div id="abg-dot-sao2" class="abg-marker" style="left:91%;background:var(--success);color:var(--success)"></div>
+                    </div>
+                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>65% Crítica</span><span>92–98%</span><span>100%</span></div>
+                  </div>
+
+                  <!-- 6. PaO2 / FiO2 (Kirby / Berlin) -->
+                  <div id="abg-card-pf" class="abg-card space-y-1.5" data-tip="abg_pf">
+                    <div class="flex items-center justify-between">
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">PaO₂/FiO₂</span> <span class="text-[11px] text-[var(--muted-foreground)]">Índice Kirby</span></div>
+                      <span id="abg-st-pf" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                    </div>
+                    <div class="flex items-baseline justify-between font-mono tabular-nums">
+                      <span id="abg-pf" class="text-xl font-extrabold">407</span>
+                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Normal &gt; 300</span>
+                    </div>
+                    <div class="abg-track">
+                      <div class="abg-normal-band" style="left:60%;width:40%"></div>
+                      <div id="abg-dot-pf" class="abg-marker" style="left:81%;background:var(--success);color:var(--success)"></div>
+                    </div>
+                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>&lt;100 Severo</span><span>200 Mod</span><span>&gt;300 Normal</span></div>
+                  </div>
                 </div>
-                <div id="abg-berlin-note" class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2">Oxigenación normal.</div>
+
+                <!-- 4 SECONDARY GASES STRIP (COLOR-CODED + HOVER ACRONYM POPOVERS) -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono tabular-nums">
+                  <div class="abg-card" data-tip="abg_be">
+                    <div class="text-[10.5px] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">BE</strong><span>(-2 a +2)</span></div>
+                    <div id="abg-be" class="text-base font-extrabold mt-0.5">0.0</div>
+                    <div class="text-[10px] text-[var(--muted-foreground)] font-sans">Exceso de base</div>
+                  </div>
+                  <div class="abg-card" data-tip="abg_paet">
+                    <div class="text-[10.5px] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">ΔCO₂</strong><span>(≤5)</span></div>
+                    <div id="abg-paet" class="text-base font-extrabold mt-0.5">2.0</div>
+                    <div class="text-[10px] text-[var(--muted-foreground)] font-sans">Brecha P(a-et)CO₂</div>
+                  </div>
+                  <div class="abg-card" data-tip="abg_pao2_alv">
+                    <div class="text-[10.5px] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">PAO₂</strong><span>mmHg</span></div>
+                    <div id="abg-pao2-alv" class="text-base font-extrabold mt-0.5">102.0</div>
+                    <div class="text-[10px] text-[var(--muted-foreground)] font-sans">O₂ en alvéolo</div>
+                  </div>
+                  <div class="abg-card" data-tip="abg_aa">
+                    <div class="text-[10.5px] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">A-a</strong><span>(&lt;20)</span></div>
+                    <div id="abg-aa" class="text-base font-extrabold mt-0.5">16.6</div>
+                    <div class="text-[10px] text-[var(--muted-foreground)] font-sans">Gradiente alveolar</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT 5/12: CLEAR 4-QUADRANT ACID-BASE MAP + 3-STEP BEDSIDE GUIDE -->
+              <div class="lg:col-span-5 space-y-2">
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-1.5" data-tip="abg_davenport">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold">Mapa Ácido-Base (4 Cuadrantes)</span>
+                    <span class="text-[10.5px] font-mono text-[var(--muted-foreground)]">pH vs HCO₃⁻</span>
+                  </div>
+                  <canvas id="canvas-davenport" class="w-full rounded-lg border border-[var(--card-border)]" height="270"></canvas>
+                </div>
+
+                <!-- 3-STEP BEDSIDE READING GUIDE -->
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-1 text-[11.5px]">
+                  <div class="font-bold text-xs text-[var(--primary)]">Lectura rápida en 3 pasos:</div>
+                  <div id="abg-step-1" class="leading-snug"><strong>1. pH:</strong> Normal (7.40).</div>
+                  <div id="abg-step-2" class="leading-snug"><strong>2. Causa (CO₂ vs HCO₃⁻):</strong> Ventilación y componente metabólico equilibrados.</div>
+                  <div id="abg-step-3" class="leading-snug"><strong>3. Oxigenación:</strong> PaO₂ 85 mmHg · P/F 407 (sin hipoxemia).</div>
+                </div>
               </div>
             </div>
           </div>
@@ -605,6 +759,15 @@
         </div>
       </aside>
     </div>
+  </div>
+
+  <!-- FLOATING HOVER POPOVER (STARTS WITH SIGLA!) -->
+  <div id="hover-popover" class="hidden">
+    <div class="flex items-center gap-1.5 mb-1">
+      <span id="hp-sigla" class="px-1.5 py-0.5 rounded font-mono text-[10.5px] font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
+      <span id="hp-title" class="text-[11.5px] font-bold text-[var(--primary)] leading-tight"></span>
+    </div>
+    <div id="hp-body" class="text-[11px] leading-snug text-[var(--foreground)]"></div>
   </div>
 
 <script>
@@ -1299,31 +1462,72 @@
   }
 
   function drawDavenport() {
-    const { ctx, w, h } = prepCanvas(document.getElementById('canvas-davenport'), 330);
+    const { ctx, w, h } = prepCanvas(document.getElementById('canvas-davenport'), 270);
     const tc = getTC(); ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
-    const pad = { l: 46, r: 18, t: 18, b: 34 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const pad = { l: 42, r: 14, t: 16, b: 32 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
     const mx = p => pad.l + ((Math.max(7.0, Math.min(7.7, p)) - 7.0) / 0.7) * pw;
     const my = hc => pad.t + ph - ((Math.max(6, Math.min(44, hc)) - 6) / 38) * ph;
-    ctx.fillStyle = tc.success; ctx.globalAlpha = 0.16; ctx.fillRect(mx(7.35), my(26), mx(7.45) - mx(7.35), my(22) - my(26)); ctx.globalAlpha = 1;
-    ctx.strokeStyle = tc.border; ctx.strokeRect(pad.l, pad.t, pw, ph);
-    ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = tc.muted;
-    [7.0, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7].forEach(p => { ctx.textAlign = 'center'; ctx.fillText(p.toFixed(1), mx(p), pad.t + ph + 15); });
-    [10, 20, 24, 30, 40].forEach(hc => { ctx.textAlign = 'right'; ctx.fillText(hc, pad.l - 6, my(hc) + 4); });
-    ctx.textAlign = 'center'; ctx.fillText('pH arterial', pad.l + pw / 2, h - 5);
-    [20, 30, 40, 60, 80].forEach(co2 => {
-      ctx.beginPath(); ctx.strokeStyle = co2 === 40 ? tc.primary : tc.muted; ctx.globalAlpha = co2 === 40 ? 0.85 : 0.45; ctx.lineWidth = co2 === 40 ? 1.8 : 1.1;
-      let st = false, lp = null;
-      for (let p = 7.0; p <= 7.7; p += 0.01) {
-        const hc = 0.0301 * co2 * Math.pow(10, p - 6.1);
-        if (hc >= 6 && hc <= 44) { const x = mx(p), y = my(hc); st ? ctx.lineTo(x, y) : (ctx.moveTo(x, y), st = true); if (hc <= 42) lp = { x, y }; }
-      }
-      ctx.stroke();
-      if (lp) { ctx.globalAlpha = 0.85; ctx.fillStyle = co2 === 40 ? tc.primary : tc.muted; ctx.textAlign = 'left'; ctx.fillText(`${co2}`, Math.min(pad.l + pw - 22, lp.x - 10), Math.max(pad.t + 12, lp.y - 4)); }
-    });
+
+    // 4 softly tinted clinical quadrants split at pH=7.40 and HCO3=24!
+    const xMid = mx(7.40), yMid = my(24);
+    ctx.fillStyle = tc.error; ctx.globalAlpha = 0.06; ctx.fillRect(pad.l, pad.t, xMid - pad.l, yMid - pad.t); // Top-left: Acidosis Resp
+    ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.07; ctx.fillRect(pad.l, yMid, xMid - pad.l, pad.t + ph - yMid); // Bottom-left: Acidosis Metab
+    ctx.fillStyle = tc.c2; ctx.globalAlpha = 0.06; ctx.fillRect(xMid, pad.t, pad.l + pw - xMid, yMid - pad.t); // Top-right: Alcalosis Metab
+    ctx.fillStyle = tc.c5; ctx.globalAlpha = 0.06; ctx.fillRect(xMid, yMid, pad.l + pw - xMid, pad.t + ph - yMid); // Bottom-right: Alcalosis Resp
     ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.strokeStyle = tc.c4; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
-    ctx.moveTo(mx(7.05), my(24 - 14 * (7.05 - 7.4))); ctx.lineTo(mx(7.65), my(24 - 14 * (7.65 - 7.4))); ctx.stroke(); ctx.setLineDash([]);
-    ctx.beginPath(); ctx.arc(mx(sim.metrics.ph), my(sim.metrics.hco3), 7, 0, Math.PI * 2); ctx.fillStyle = tc.error; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = tc.fg; ctx.stroke();
+
+    // Crosshairs at pH 7.40 & HCO3 24
+    ctx.strokeStyle = tc.border; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(xMid, pad.t); ctx.lineTo(xMid, pad.t + ph); ctx.moveTo(pad.l, yMid); ctx.lineTo(pad.l + pw, yMid); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Green NORMAL center box (pH 7.35–7.45, HCO3 22–26)
+    const nx = mx(7.35), ny = my(26), nw = mx(7.45) - nx, nh = my(22) - ny;
+    ctx.fillStyle = tc.success; ctx.globalAlpha = 0.24; ctx.fillRect(nx, ny, nw, nh); ctx.globalAlpha = 1;
+    ctx.strokeStyle = tc.success; ctx.lineWidth = 1.6; ctx.strokeRect(nx, ny, nw, nh);
+
+    // Quadrant labels in plain Spanish so anyone reads it in 1 second!
+    ctx.font = '700 10px sans-serif'; ctx.textBaseline = 'top';
+    ctx.fillStyle = tc.error; ctx.textAlign = 'left'; ctx.fillText('ACIDOSIS', pad.l + 6, pad.t + 5); ctx.fillText('RESPIRATORIA (↑CO₂)', pad.l + 6, pad.t + 17);
+    ctx.fillStyle = tc.c2; ctx.textAlign = 'right'; ctx.fillText('ALCALOSIS', pad.l + pw - 6, pad.t + 5); ctx.fillText('METABÓLICA (↑HCO₃)', pad.l + pw - 6, pad.t + 17);
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = tc.warning; ctx.textAlign = 'left'; ctx.fillText('ACIDOSIS', pad.l + 6, pad.t + ph - 16); ctx.fillText('METABÓLICA (↓HCO₃)', pad.l + 6, pad.t + ph - 4);
+    ctx.fillStyle = tc.c5; ctx.textAlign = 'right'; ctx.fillText('ALCALOSIS', pad.l + pw - 6, pad.t + ph - 16); ctx.fillText('RESPIRATORIA (↓CO₂)', pad.l + pw - 6, pad.t + ph - 4);
+
+    // Single crisp PaCO2 = 40 reference curve (no spaghetti!)
+    ctx.beginPath(); ctx.strokeStyle = tc.primary; ctx.globalAlpha = 0.72; ctx.lineWidth = 1.6;
+    let st = false;
+    for (let p = 7.0; p <= 7.7; p += 0.01) {
+      const hc = 0.0301 * 40 * Math.pow(10, p - 6.1);
+      if (hc >= 6 && hc <= 44) { const x = mx(p), y = my(hc); st ? ctx.lineTo(x, y) : (ctx.moveTo(x, y), st = true); }
+    }
+    ctx.stroke(); ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = tc.border; ctx.lineWidth = 1; ctx.strokeRect(pad.l, pad.t, pw, ph);
+    ctx.font = '10.5px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textBaseline = 'top';
+    [7.0, 7.2, 7.4, 7.6].forEach(p => { ctx.textAlign = 'center'; ctx.fillText(p.toFixed(1), mx(p), pad.t + ph + 4); });
+    ctx.textBaseline = 'middle';
+    [10, 24, 38].forEach(hc => { ctx.textAlign = 'right'; ctx.fillText(hc, pad.l - 5, my(hc)); });
+    ctx.font = '600 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText('← Ácido   |   pH arterial   |   Alcalino →', pad.l + pw / 2, h - 2);
+
+    // Live patient glowing point + readable callout pill!
+    const m = sim.metrics;
+    const px = mx(m.ph), py = my(m.hco3);
+    const isNorm = m.ph >= 7.35 && m.ph <= 7.45 && m.hco3 >= 22 && m.hco3 <= 26;
+    const dotCol = isNorm ? tc.success : ((m.ph < 7.25 || m.ph > 7.55) ? tc.error : tc.warning);
+    ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.fillStyle = dotCol; ctx.globalAlpha = 0.25; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fillStyle = dotCol; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = tc.fg; ctx.stroke();
+
+    const lbl = `pH ${m.ph.toFixed(2)} · CO₂ ${Math.round(m.paco2)}`;
+    ctx.font = '700 10px ui-monospace, monospace';
+    const lw = ctx.measureText(lbl).width + 10;
+    const lx = Math.max(pad.l + 4, Math.min(pad.l + pw - lw - 4, px - lw / 2));
+    const ly = py > pad.t + 36 ? py - 24 : py + 12;
+    ctx.fillStyle = tc.card; ctx.fillRect(lx, ly, lw, 16);
+    ctx.strokeStyle = dotCol; ctx.lineWidth = 1.2; ctx.strokeRect(lx, ly, lw, 16);
+    ctx.fillStyle = tc.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(lbl, lx + 5, ly + 8);
   }
 
   function updateLungAndFormulas() {
@@ -1387,23 +1591,61 @@
     document.getElementById('val-aprv-pef').textContent = `${sim.aprvEndFlowPct}% (meta 50–75%)`;
     document.getElementById('p-ibw-bmi').textContent = `${m.ibw.toFixed(1)} · ${m.bmi.toFixed(1)}`;
 
-    // ABG panel
-    document.getElementById('abg-ph').textContent = m.ph.toFixed(2);
-    document.getElementById('abg-paco2').textContent = m.paco2.toFixed(1);
-    document.getElementById('abg-hco3').textContent = m.hco3.toFixed(1);
-    document.getElementById('abg-be').textContent = (m.be >= 0 ? '+' : '') + m.be.toFixed(1);
-    document.getElementById('abg-pao2').textContent = m.pao2.toFixed(1);
-    document.getElementById('abg-sao2').textContent = `${m.sao2.toFixed(1)}%`;
-    document.getElementById('abg-pf').textContent = `${Math.round(m.pf)}`;
-    document.getElementById('abg-paet').textContent = m.paEt.toFixed(1);
-    document.getElementById('abg-pao2-alv').textContent = m.pAO2.toFixed(1);
-    document.getElementById('abg-aa').textContent = m.aaGrad.toFixed(1);
+    // INTUITIVE ABG PANEL: Visual Range Gauges + Status Pills + 3-Step Bedside Guide!
+    const setGauge = (key, val, fmtStr, min, max, loOk, hiOk, loCrit, hiCrit) => {
+      const pct = Math.max(2, Math.min(98, ((val - min) / (max - min)) * 100));
+      let lvl = 'ok', stTxt = 'NORMAL ✓';
+      if (val < loCrit) { lvl = 'err'; stTxt = 'MUY BAJO ↓'; }
+      else if (val > hiCrit) { lvl = 'err'; stTxt = 'MUY ALTO ↑'; }
+      else if (val < loOk) { lvl = 'warn'; stTxt = 'BAJO ↓'; }
+      else if (val > hiOk) { lvl = 'warn'; stTxt = 'ALTO ↑'; }
+      const col = lvl === 'err' ? 'var(--error)' : (lvl === 'warn' ? 'var(--warning)' : 'var(--success)');
+      const valEl = document.getElementById(`abg-${key}`); if (valEl) { valEl.textContent = fmtStr; valEl.style.color = lvl === 'ok' ? 'var(--foreground)' : col; }
+      const stEl = document.getElementById(`abg-st-${key}`); if (stEl) { stEl.textContent = stTxt; stEl.style.color = col; }
+      const dotEl = document.getElementById(`abg-dot-${key}`); if (dotEl) { dotEl.style.left = `${pct.toFixed(1)}%`; dotEl.style.background = col; dotEl.style.color = col; }
+      const cardEl = document.getElementById(`abg-card-${key}`); if (cardEl) cardEl.style.borderColor = lvl === 'ok' ? 'var(--card-border)' : col;
+    };
 
-    let diag = 'Equilibrio Normal';
-    if (m.ph < 7.35) diag = (m.paco2 > 45 && m.be < -3) ? 'Acidosis Mixta' : (m.paco2 > 45 ? 'Acidosis Respiratoria' : 'Acidosis Metabólica');
-    else if (m.ph > 7.45) diag = (m.paco2 < 35 && m.be > 3) ? 'Alcalosis Mixta' : (m.paco2 < 35 ? 'Alcalosis Respiratoria' : 'Alcalosis Metabólica');
-    document.getElementById('abg-diagnosis-badge').textContent = diag;
-    document.getElementById('abg-berlin-note').textContent = m.pf < 100 ? 'SDRA Severo (P/F < 100)' : (m.pf < 200 ? 'SDRA Moderado (P/F 100–200)' : (m.pf <= 300 ? 'SDRA Leve (P/F 200–300)' : 'Oxigenación normal (P/F > 300)'));
+    setGauge('ph', m.ph, m.ph.toFixed(2), 7.0, 7.7, 7.35, 7.45, 7.25, 7.55);
+    setGauge('paco2', m.paco2, m.paco2.toFixed(1), 15, 95, 35, 45, 25, 58);
+    setGauge('hco3', m.hco3, m.hco3.toFixed(1), 8, 40, 22, 26, 16, 32);
+    setGauge('pao2', m.pao2, m.pao2.toFixed(1), 30, 250, 75, 130, 60, 200);
+    setGauge('sao2', m.sao2, `${m.sao2.toFixed(1)}%`, 65, 100, 92, 100, 88, 101);
+    setGauge('pf', m.pf, `${Math.round(m.pf)}`, 0, 500, 300, 999, 150, 999);
+
+    setC('abg-be', (m.be >= 0 ? '+' : '') + m.be.toFixed(1), Math.abs(m.be) > 6 ? 'err' : (Math.abs(m.be) > 2.5 ? 'warn' : 'ok'));
+    setC('abg-paet', m.paEt.toFixed(1), m.paEt > 12 ? 'err' : (m.paEt > 6 ? 'warn' : 'ok'));
+    document.getElementById('abg-pao2-alv').textContent = m.pAO2.toFixed(1);
+    setC('abg-aa', m.aaGrad.toFixed(1), m.aaGrad > 100 ? 'err' : (m.aaGrad > 25 ? 'warn' : 'ok'));
+
+    let diag = '✓ Equilibrio Normal', diagLvl = 'ok', actionHint = 'Gasometría en rango objetivo. Mueve PEEP, FR, VT o FiO₂ a la izquierda para observar los cambios en vivo.';
+    if (m.ph < 7.35) {
+      diagLvl = m.ph < 7.25 ? 'err' : 'warn';
+      if (m.paco2 > 45 && m.be < -3) { diag = '⛔ Acidosis Mixta'; actionHint = `pH ácido (${m.ph.toFixed(2)}) por retención de CO₂ (${m.paco2.toFixed(0)}) + componente metabólico (BE ${m.be.toFixed(1)}). Sube ventilación minuto si no hay Auto-PEEP.`; }
+      else if (m.paco2 > 45) { diag = '⚠ Acidosis Respiratoria'; actionHint = `pH ácido (${m.ph.toFixed(2)}) porque retiene CO₂ (${m.paco2.toFixed(0)} mmHg). ${m.autopeep > 3 ? 'Hay Auto-PEEP: baja FR para dar más tiempo espiratorio.' : 'Sube FR o VT para lavar CO₂.'}`; }
+      else { diag = '⚠ Acidosis Metabólica'; actionHint = `pH ácido (${m.ph.toFixed(2)}) por bicarbonato bajo (${m.hco3.toFixed(1)} mEq/L, BE ${m.be.toFixed(1)}). Revisa causa metabólica y compensación ventilatoria.`; }
+    } else if (m.ph > 7.45) {
+      diagLvl = m.ph > 7.55 ? 'err' : 'warn';
+      if (m.paco2 < 35 && m.be > 3) { diag = '⚠ Alcalosis Mixta'; actionHint = `pH alcalino (${m.ph.toFixed(2)}) con CO₂ bajo (${m.paco2.toFixed(0)}) y HCO₃⁻ alto (${m.hco3.toFixed(1)}). Baja la FR o el VT.`; }
+      else if (m.paco2 < 35) { diag = '⚠ Alcalosis Respiratoria'; actionHint = `Hiperventilación: PaCO₂ baja (${m.paco2.toFixed(0)} mmHg) sube el pH a ${m.ph.toFixed(2)}. Baja FR o VT.`; }
+      else { diag = '⚠ Alcalosis Metabólica'; actionHint = `pH alcalino (${m.ph.toFixed(2)}) por HCO₃⁻ elevado (${m.hco3.toFixed(1)} mEq/L).`; }
+    }
+    if (m.pf < 200) actionHint += ` Además hay hipoxemia (P/F ${Math.round(m.pf)}): titula PEEP o FiO₂.`;
+
+    const dCol = diagLvl === 'err' ? 'var(--error)' : (diagLvl === 'warn' ? 'var(--warning)' : 'var(--success)');
+    const dBadge = document.getElementById('abg-diagnosis-badge');
+    dBadge.textContent = diag; dBadge.style.color = dCol; dBadge.style.borderColor = dCol;
+    document.getElementById('abg-hero-card').style.borderColor = diagLvl === 'ok' && m.pf >= 200 ? 'var(--border)' : dCol;
+    document.getElementById('abg-action-hint').textContent = actionHint;
+
+    const pfTxt = m.pf < 100 ? `⛔ SDRA Severo (P/F ${Math.round(m.pf)})` : (m.pf < 200 ? `⚠ SDRA Moderado (P/F ${Math.round(m.pf)})` : (m.pf <= 300 ? `⚠ SDRA Leve (P/F ${Math.round(m.pf)})` : `✓ Oxigenación Normal (P/F ${Math.round(m.pf)})`));
+    const bNote = document.getElementById('abg-berlin-note');
+    bNote.textContent = pfTxt;
+    bNote.style.color = m.pf < 150 ? 'var(--error)' : (m.pf <= 300 ? 'var(--warning)' : 'var(--success)');
+
+    document.getElementById('abg-step-1').innerHTML = `<strong>1. pH (${m.ph.toFixed(2)}):</strong> ${m.ph < 7.35 ? 'Acidemia (bajo <7.35).' : (m.ph > 7.45 ? 'Alcalemia (alto >7.45).' : 'En rango normal (7.35–7.45) ✓.')}`;
+    document.getElementById('abg-step-2').innerHTML = `<strong>2. Causa:</strong> PaCO₂ ${m.paco2.toFixed(1)} mmHg (${m.paco2 > 45 ? 'retiene CO₂' : (m.paco2 < 35 ? 'hiperventila' : 'normal')}) · HCO₃⁻ ${m.hco3.toFixed(1)} mEq/L (${m.hco3 < 22 ? 'bajo' : (m.hco3 > 26 ? 'alto' : 'normal')}).`;
+    document.getElementById('abg-step-3').innerHTML = `<strong>3. Oxigenación:</strong> PaO₂ ${m.pao2.toFixed(0)} mmHg · SaO₂ ${m.sao2.toFixed(0)}% · Gradiente A-a ${m.aaGrad.toFixed(0)} mmHg.`;
 
     // Panel 3 Power & Weaning
     document.getElementById('adv-mp').textContent = `${m.mp.toFixed(1)} J/m`;
@@ -1623,6 +1865,36 @@
     }
     requestAnimationFrame(loop);
   }
+
+  const ABG_TIPS = {
+    abg_ph: ['pH', 'Acidez / Alcalinidad Arterial', 'Normal: 7.35–7.45. Menor a 7.35 = Acidemia (exceso de ácido o CO₂); mayor a 7.45 = Alcalemia.'],
+    abg_paco2: ['PaCO₂', 'Presión Arterial de CO₂ (Ventilación)', 'Normal: 35–45 mmHg. Refleja qué tan bien ventila el pulmón: sube si hipoventila o hay Auto-PEEP/espacio muerto; baja si hiperventila.'],
+    abg_hco3: ['HCO₃⁻', 'Bicarbonato Plasmático (Metabólico)', 'Normal: 22–26 mEq/L. Regulado por el riñón: baja en acidosis metabólica y sube en alcalosis metabólica o compensación crónica.'],
+    abg_pao2: ['PaO₂', 'Presión Arterial de Oxígeno (mmHg)', 'Normal: 75–100 mmHg a nivel del mar. Mide el O₂ disuelto en sangre; cae en hipoxemia por Shunt o baja FiO₂.'],
+    abg_sao2: ['SaO₂', 'Saturación Arterial de Hemoglobina (%)', 'Porcentaje de hemoglobina cargada con O₂. Objetivo UCI general: 92–98%.'],
+    abg_pf: ['PaO₂/FiO₂', 'Índice de Kirby (Severidad SDRA / Berlín)', '>300 normal · 200–300 SDRA leve · 100–200 SDRA moderado · <100 SDRA severo.'],
+    abg_be: ['BE', 'Exceso de Base (mEq/L)', 'Normal: -2 a +2 mEq/L. Cuantifica el componente puramente metabólico: negativo = acidosis metabólica; positivo = alcalosis metabólica.'],
+    abg_paet: ['P(a-et)CO₂', 'Gradiente PaCO₂ − EtCO₂ (ΔCO₂)', 'Normal ≤ 5 mmHg. Si supera 12–15 mmHg alerta de Espacio Muerto alveolar aumentado (sobredistensión / Zona 1) o bajo gasto cardíaco.'],
+    abg_pao2_alv: ['PAO₂', 'Presión Alveolar de Oxígeno (mmHg)', 'Oxígeno disponible dentro del alvéolo según la ecuación del gas alveolar: FiO₂ × (PB − 47) − PaCO₂ / 0.8.'],
+    abg_aa: ['Grad. A-a', 'Gradiente Alvéolo-Arterial (PAO₂ − PaO₂)', 'Normal < 15–20 mmHg. Cuando es alto indica trastorno real del intercambio gaseoso (Shunt o alteración V/Q), no solo hipoventilación.'],
+    abg_davenport: ['MAPA AB', 'Mapa Ácido-Base de 4 Cuadrantes', 'Ubica el punto del paciente según pH (horizontal) y HCO₃⁻ (vertical): el recuadro verde es lo normal; cada esquina muestra el trastorno exacto.']
+  };
+  const pop = document.getElementById('hover-popover'), hpS = document.getElementById('hp-sigla'), hpT = document.getElementById('hp-title'), hpB = document.getElementById('hp-body');
+  let activeTip = null;
+  function posPop(cx, cy) {
+    if (!pop || pop.classList.contains('hidden')) return;
+    const pad = 14, vw = window.innerWidth || 1280, vh = window.innerHeight || 720, w = pop.offsetWidth || 280, h = pop.offsetHeight || 92;
+    pop.style.left = `${Math.round(cx + pad + w + 8 > vw ? Math.max(8, cx - w - pad) : cx + pad)}px`;
+    pop.style.top = `${Math.round(cy + pad + h + 8 > vh ? Math.max(8, cy - h - pad) : cy + pad)}px`;
+  }
+  document.addEventListener('mouseover', e => {
+    const t = e.target?.closest?.('[data-tip]');
+    const entry = t && ABG_TIPS[t.getAttribute('data-tip')];
+    if (entry && pop) { activeTip = t; hpS.textContent = entry[0]; hpT.textContent = entry[1]; hpB.textContent = entry[2]; pop.classList.remove('hidden'); posPop(e.clientX || 200, e.clientY || 200); }
+    else if (activeTip && pop) { activeTip = null; pop.classList.add('hidden'); }
+  });
+  document.addEventListener('mousemove', e => { if (activeTip) posPop(e.clientX || 200, e.clientY || 200); });
+  document.addEventListener('mouseout', e => { if (activeTip && !e.relatedTarget?.closest?.('[data-tip]') && pop) { activeTip = null; pop.classList.add('hidden'); } });
 
   bindEvents(); syncControlsFromState(); prewarmSimulation(14); updateUI(); renderCurrentView(); requestAnimationFrame(loop);
 })();
