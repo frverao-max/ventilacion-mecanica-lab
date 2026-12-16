@@ -60,9 +60,31 @@
     .quick-pill[data-active="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
     .vital-card { background: var(--content); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 0.55rem 0.7rem; transition: border-color 0.25s; position: relative; }
     .delta-pill { font-size: 0.72rem; font-family: ui-monospace, monospace; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
-    html { font-size: 16px; }
-    html.fs-lg { font-size: 18.5px; }
-    html.fs-xl { font-size: 21px; }
+    /* Layout-locked typography scaling: root stays 16px so Tailwind spacing, widths, gaps & header NEVER shift! */
+    html { font-size: 16px; scrollbar-gutter: stable; --fs: 1; }
+    html.fs-lg { --fs: 1.13; }
+    html.fs-xl { --fs: 1.25; }
+    body { overflow-x: hidden; }
+    .font-mono { font-variant-numeric: tabular-nums; }
+    main * { min-width: 0; }
+    html.fs-lg main .text-xs, html.fs-xl main .text-xs,
+    html.fs-lg #hover-popover .text-xs, html.fs-xl #hover-popover .text-xs,
+    html.fs-lg [id*="modal"] .text-xs, html.fs-xl [id*="modal"] .text-xs { font-size: calc(0.75rem * var(--fs)) !important; line-height: 1.38 !important; }
+    html.fs-lg main .text-sm, html.fs-xl main .text-sm,
+    html.fs-lg #hover-popover .text-sm, html.fs-xl #hover-popover .text-sm,
+    html.fs-lg [id*="modal"] .text-sm, html.fs-xl [id*="modal"] .text-sm { font-size: calc(0.875rem * var(--fs)) !important; line-height: 1.4 !important; }
+    html.fs-lg main .text-base, html.fs-xl main .text-base { font-size: calc(1rem * var(--fs)) !important; line-height: 1.35 !important; }
+    html.fs-lg main .text-lg, html.fs-xl main .text-lg { font-size: calc(1.125rem * var(--fs)) !important; line-height: 1.28 !important; }
+    html.fs-lg main .text-xl, html.fs-xl main .text-xl { font-size: calc(1.25rem * var(--fs)) !important; line-height: 1.22 !important; }
+    html.fs-lg main .text-2xl, html.fs-xl main .text-2xl { font-size: calc(1.5rem * var(--fs)) !important; line-height: 1.15 !important; }
+    html.fs-lg main [class*="text-[0."], html.fs-xl main [class*="text-[0."],
+    html.fs-lg #hover-popover [class*="text-[0."], html.fs-xl #hover-popover [class*="text-[0."] { font-size: calc(0.76rem * var(--fs)) !important; line-height: 1.35 !important; }
+    html.fs-lg .gas-pill, html.fs-xl .gas-pill { font-size: calc(0.82rem * var(--fs)) !important; }
+    html.fs-lg #hover-popover, html.fs-xl #hover-popover { max-width: 24rem; font-size: calc(0.8rem * var(--fs)) !important; }
+    html.fs-lg header .text-xs { font-size: 0.81rem !important; }
+    html.fs-xl header .text-xs { font-size: 0.85rem !important; }
+    html.fs-lg header .text-sm { font-size: 0.94rem !important; }
+    html.fs-xl header .text-sm { font-size: 1rem !important; }
     .gas-pill {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 3.4rem; padding: 0.14rem 0.4rem; border-radius: 0.4rem;
