@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PB-980 Beca — Cabina Fisiológica Paralela</title>
+  <title>PB-980 / Hamilton Beca — Cabina Fisiológica Paralela</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -15,6 +15,13 @@
       --chart-1: #4ea8de; --chart-2: #34b37e; --chart-3: #e09f3e;
       --chart-4: #e05a5a; --chart-5: #9b87f5;
     }
+    /* Hamilton-C6 / Dynamic Lung clinical dark palette */
+    html.skin-hamilton {
+      --background: #0c0f12; --card: #13181e; --content: #182028;
+      --border: #263340; --card-border: #1e2934;
+      --primary: #2dd4bf; --primary-foreground: #042f2e;
+      --chart-1: #2dd4bf; --chart-2: #60a5fa; --chart-3: #f59e0b;
+    }
     html.light {
       --background: #f4f6f9; --card: #ffffff; --content: #f0f3f8;
       --border: #dde3ec; --card-border: #e6ebf2;
@@ -23,6 +30,10 @@
       --success: #1b8a5a; --warning: #b86e11; --error: #c43c3c;
       --chart-1: #0f6cbd; --chart-2: #1b8a5a; --chart-3: #b86e11;
       --chart-4: #c43c3c; --chart-5: #6d4aff;
+    }
+    html.light.skin-hamilton {
+      --primary: #0d9488; --primary-foreground: #ffffff;
+      --chart-1: #0d9488; --chart-2: #2563eb;
     }
     * { box-sizing: border-box; }
     input[type="range"] { accent-color: var(--primary); height: 5px; border-radius: 999px; cursor: pointer; }
@@ -37,12 +48,18 @@
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[13px]">
 
-  <!-- SLIM TOP BAR (46px) -->
+  <!-- SLIM TOP BAR -->
   <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="px-2 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-[11px] shrink-0">PB-980</div>
+    <div class="flex flex-wrap items-center gap-2 min-w-0">
+      <!-- Skin Switcher: Puritan Bennett <-> Hamilton -->
+      <div class="flex items-center gap-0.5 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)] shrink-0">
+        <button id="skin-pb" class="seg-btn px-2 py-1 text-[11px] font-bold rounded-md cursor-pointer" data-active="true">PB-980</button>
+        <button id="skin-ham" class="seg-btn px-2 py-1 text-[11px] font-bold rounded-md cursor-pointer" data-active="false">Hamilton</button>
+      </div>
+
+      <!-- 4 Fellowship Cases -->
       <div class="flex flex-wrap items-center gap-1 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)]">
-        <button class="seg-btn px-2 py-1 text-[11px] font-semibold rounded-md cursor-pointer" data-case="pneumonia_beca" data-active="true">1 · Neumonía (SpO₂ 80%)</button>
+        <button class="seg-btn px-2 py-1 text-[11px] font-semibold rounded-md cursor-pointer" data-case="pneumonia_beca" data-active="true">1 · Neumonía (80%)</button>
         <button class="seg-btn px-2 py-1 text-[11px] font-semibold rounded-md cursor-pointer" data-case="copd_fr" data-active="false">2 · EPOC (FR→CO₂)</button>
         <button class="seg-btn px-2 py-1 text-[11px] font-semibold rounded-md cursor-pointer" data-case="ards_nonrecr" data-active="false">3 · Fibrosis</button>
         <button class="seg-btn px-2 py-1 text-[11px] font-semibold rounded-md cursor-pointer" data-case="normal_lung" data-active="false">4 · Sano</button>
@@ -61,23 +78,21 @@
   <!-- ZERO-SCROLL 3-COLUMN PARALLEL COCKPIT -->
   <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 p-2.5 overflow-y-auto lg:overflow-hidden">
 
-    <!-- LEFT (3/12): PB-980 VENTILATOR CONTROLS + HIDDEN INSTRUCTOR TAB -->
+    <!-- LEFT (3/12): VENTILATOR CONTROLS + HIDDEN INSTRUCTOR TAB -->
     <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-2 lg:overflow-y-auto min-h-0">
-      <!-- Switch between Ventilator Controls and Instructor Patient Setup -->
       <div class="grid grid-cols-2 gap-1 bg-[var(--content)] p-1 rounded-lg border border-[var(--border)] shrink-0">
         <button id="tab-vent" class="seg-btn py-1 rounded-md text-xs font-semibold cursor-pointer" data-active="true">🎛 Ventilador</button>
         <button id="tab-inst" class="seg-btn py-1 rounded-md text-xs font-semibold cursor-pointer" data-active="false">🫁 Instructor</button>
       </div>
 
-      <!-- VENTILATOR TAB -->
       <div id="pane-vent" class="flex-1 flex flex-col justify-between gap-2 min-h-0">
         <div class="space-y-2">
-          <!-- Mode bar -->
+          <!-- Mode buttons adapt naming between PB-980 and Hamilton! -->
           <div class="grid grid-cols-4 gap-1">
-            <button class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="VC" data-active="true">A/C VC</button>
-            <button class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PC" data-active="false">A/C PC</button>
-            <button class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PRVC" data-active="false">VC+</button>
-            <button class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PSV" data-active="false">PSV</button>
+            <button id="mbtn-vc" class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="VC" data-active="true">A/C VC</button>
+            <button id="mbtn-pc" class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PC" data-active="false">A/C PC</button>
+            <button id="mbtn-prvc" class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PRVC" data-active="false">VC+</button>
+            <button id="mbtn-psv" class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PSV" data-active="false">PSV</button>
           </div>
 
           <div class="pb-knob" id="tile-peep">
@@ -86,12 +101,12 @@
           </div>
 
           <div class="pb-knob" id="tile-fio2">
-            <div class="flex justify-between text-xs"><label for="c-fio2" class="font-medium">FiO₂</label><span class="font-mono font-bold"><span id="vc-fio2">60</span> %</span></div>
+            <div class="flex justify-between text-xs"><label for="c-fio2" id="lbl-fio2" class="font-medium">FiO₂</label><span class="font-mono font-bold"><span id="vc-fio2">60</span> %</span></div>
             <input id="c-fio2" type="range" min="21" max="100" step="1" value="60" class="w-full mt-1" />
           </div>
 
           <div class="pb-knob" id="tile-rr">
-            <div class="flex justify-between text-xs"><label for="c-rr" class="font-semibold text-[var(--primary)]">Frecuencia (FR)</label><span class="font-mono font-bold"><span id="vc-rr">16</span> /min</span></div>
+            <div class="flex justify-between text-xs"><label for="c-rr" id="lbl-rr" class="font-semibold text-[var(--primary)]">Frecuencia (FR)</label><span class="font-mono font-bold"><span id="vc-rr">16</span> /min</span></div>
             <input id="c-rr" type="range" min="6" max="42" step="1" value="16" class="w-full mt-1" />
           </div>
 
@@ -101,7 +116,7 @@
           </div>
 
           <div class="pb-knob hidden" id="tile-pi">
-            <div class="flex justify-between text-xs"><label for="c-pi" class="font-medium">Presión (P<sub>I</sub> / PS)</label><span class="font-mono font-bold"><span id="vc-pi">14</span> cmH₂O</span></div>
+            <div class="flex justify-between text-xs"><label for="c-pi" id="lbl-pi" class="font-medium">Presión (P<sub>I</sub> / PS)</label><span class="font-mono font-bold"><span id="vc-pi">14</span> cmH₂O</span></div>
             <input id="c-pi" type="range" min="4" max="32" step="1" value="14" class="w-full mt-1" />
           </div>
 
@@ -130,13 +145,13 @@
         <div class="pt-1.5 border-t border-[var(--card-border)] space-y-1.5">
           <label class="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] cursor-pointer select-none">
             <input id="chk-pb-confirm" type="checkbox" />
-            <span>Modo confirmación PB-980 ("Aceptar")</span>
+            <span id="lbl-confirm">Confirmar cambios ("Aceptar")</span>
           </label>
           <button id="btn-accept" class="hidden w-full py-1.5 text-xs font-bold rounded-lg bg-[var(--warning)] text-black cursor-pointer">✓ ACEPTAR CAMBIOS</button>
         </div>
       </div>
 
-      <!-- INSTRUCTOR TAB (Hidden from students while teaching!) -->
+      <!-- INSTRUCTOR TAB -->
       <div id="pane-inst" class="hidden space-y-2.5 text-xs">
         <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">
           Configura el pulmón del caso y vuelve a <strong>🎛 Ventilador</strong>. Durante la clase todo responde automáticamente sin tocar nada aquí.
@@ -172,7 +187,6 @@
 
     <!-- CENTER (6/12): COMPACT LIVE TELEMETRY + FULL-HEIGHT WAVEFORMS -->
     <section class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-2 min-h-[420px] lg:min-h-0">
-      <!-- Single compact clinical telemetry strip right above the curves -->
       <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 font-mono tabular-nums shrink-0">
         <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-2 py-1">
           <div class="text-[10px] font-sans text-[var(--muted-foreground)]">SpO₂</div>
@@ -216,29 +230,42 @@
         </div>
       </div>
 
-      <!-- Waveforms fill 100% of remaining vertical space! -->
       <div class="relative flex-1 min-h-[290px] rounded-lg border border-[var(--card-border)] overflow-hidden">
         <canvas id="canvas-wave"></canvas>
         <div id="hold-overlay" class="hidden absolute top-2 right-2 px-2.5 py-1 rounded bg-[var(--warning)] text-black text-xs font-bold shadow">PAUSA</div>
       </div>
     </section>
 
-    <!-- RIGHT (3/12): LIVE ALVEOLUS-CAPILLARY + BIPHASIC PEEP CURVE + VERDICT -->
+    <!-- RIGHT (3/12): DYNAMIC LUNG / ALVEOLUS + LIVE TITRATION TREND (SpO2/CO2/PEEP) + VERDICT -->
     <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col justify-between gap-2 lg:overflow-y-auto min-h-0">
-      <!-- 1. Alveolus & Perialveolar Capillary -->
+
+      <!-- 1. Alveolus-Capillary (PB) OR Dynamic Lung™ (Hamilton) Visual -->
       <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 space-y-1.5">
         <div class="flex items-center justify-between text-[11px]">
-          <span class="font-semibold">Alvéolo y Capilar</span>
+          <span id="lung-card-title" class="font-semibold">Alvéolo y Capilar</span>
           <span id="alv-state-pill" class="font-mono font-bold text-[var(--warning)]">Colapso</span>
         </div>
         <div class="grid grid-cols-12 gap-2 items-center">
           <div class="col-span-6">
-            <svg id="svg-alv" viewBox="0 0 160 125" class="w-full h-auto">
-              <rect x="74" y="2" width="12" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.5"/>
-              <circle id="svg-alv-circle" cx="80" cy="56" r="30" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2.5"/>
-              <text id="svg-alv-lbl2" x="80" y="60" text-anchor="middle" font-size="10.5" font-weight="bold" fill="currentColor" class="font-mono">45%</text>
-              <path id="svg-cap" d="M16 100 Q80 100 144 100" fill="none" stroke="var(--error)" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
-              <text id="svg-cap-txt" x="80" y="119" text-anchor="middle" font-size="9.5" fill="currentColor">Capilar permeable</text>
+            <!-- PB-980 Alveolus-Capillary SVG -->
+            <svg id="svg-alv" viewBox="0 0 160 122" class="w-full h-auto">
+              <rect id="svg-trach" x="74" y="2" width="12" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.55"/>
+              <circle id="svg-alv-circle" cx="80" cy="55" r="30" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2.5"/>
+              <text id="svg-alv-lbl2" x="80" y="59" text-anchor="middle" font-size="10.5" font-weight="bold" fill="currentColor" class="font-mono">45%</text>
+              <path id="svg-cap" d="M16 98 Q80 98 144 98" fill="none" stroke="var(--error)" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
+              <text id="svg-cap-txt" x="80" y="116" text-anchor="middle" font-size="9.5" fill="currentColor">Capilar permeable</text>
+            </svg>
+
+            <!-- Hamilton Dynamic Lung™ SVG (shown when Hamilton skin active!) -->
+            <svg id="svg-ham" viewBox="0 0 160 122" class="hidden w-full h-auto">
+              <rect id="ham-trach" x="72" y="4" width="16" height="22" rx="4" fill="var(--primary)" fill-opacity="0.2" stroke="var(--primary)" stroke-width="2.5"/>
+              <path d="M76 26 L52 40 M84 26 L108 40" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/>
+              <g id="ham-lungs" transform="translate(80,68) scale(1)">
+                <ellipse cx="-26" cy="0" rx="24" ry="30" id="ham-l" fill="var(--primary)" fill-opacity="0.22" stroke="var(--primary)" stroke-width="2"/>
+                <ellipse cx="26" cy="0" rx="24" ry="30" id="ham-r" fill="var(--primary)" fill-opacity="0.22" stroke="var(--primary)" stroke-width="2"/>
+              </g>
+              <circle id="ham-heart" cx="80" cy="76" r="10" fill="var(--error)" fill-opacity="0.7"/>
+              <text id="ham-lbl" x="80" y="116" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="currentColor">C 30 · R 10</text>
             </svg>
           </div>
           <div class="col-span-6 space-y-1.5 text-[10.5px]">
@@ -259,14 +286,25 @@
         </div>
       </div>
 
-      <!-- 2. Live Biphasic PEEP -> SpO2 & VD/VT Curve -->
-      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 flex flex-col gap-1 flex-1 min-h-[140px]">
-        <div class="flex items-center justify-between text-[11px] shrink-0">
-          <span class="font-semibold">Curva PEEP → SpO₂ y VD/VT</span>
-          <span class="font-mono text-[10px] text-[var(--muted-foreground)]">Umbral <strong id="lbl-thresh-mini">18</strong></span>
+      <!-- 2. LIVE TITRATION TREND (SpO2 / PaCO2 / PEEP over time) <-> PEEP CURVE MAP -->
+      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 flex flex-col gap-1.5 flex-1 min-h-[155px]">
+        <div class="flex items-center justify-between gap-1 shrink-0">
+          <div class="flex items-center gap-0.5 bg-[var(--card)] p-0.5 rounded-md border border-[var(--border)]">
+            <button id="rtab-trend" class="seg-btn px-2 py-0.5 text-[10.5px] font-semibold rounded cursor-pointer" data-active="true">📈 Tendencia</button>
+            <button id="rtab-curve" class="seg-btn px-2 py-0.5 text-[10.5px] font-semibold rounded cursor-pointer" data-active="false">📊 Curva PEEP</button>
+          </div>
+          <button id="btn-clear-trend" class="px-1.5 py-0.5 text-[10px] font-medium rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" title="Reiniciar registro temporal para una nueva titulación en clase">↺ Reiniciar</button>
         </div>
+
         <div class="flex-1 min-h-[115px] rounded overflow-hidden">
-          <canvas id="canvas-peep-curve"></canvas>
+          <canvas id="canvas-right-chart"></canvas>
+        </div>
+
+        <div id="right-chart-legend" class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)] shrink-0">
+          <span><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--success)"></span>SpO₂%</span>
+          <span><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--warning)"></span><span id="leg-2">PaCO₂</span></span>
+          <span><span id="leg-3-swatch" class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--primary)"></span><span id="leg-3">PEEP</span></span>
+          <span>Umbral <strong id="lbl-thresh-mini">18</strong></span>
         </div>
       </div>
 
@@ -274,7 +312,7 @@
       <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-1 shrink-0">
         <div id="phys-title" class="text-xs font-bold text-[var(--warning)]">Hipoxemia por Shunt Alto</div>
         <p id="phys-desc" class="text-[11px] leading-snug text-[var(--foreground)]">
-          Sube <strong>PEEP</strong> en la izquierda (5 → 16) y observa cómo el Shunt baja solo y la SpO₂ sube hasta el umbral 18.
+          Sube <strong>PEEP</strong> a la izquierda (5 → 16 → 22) y mira la tendencia en vivo de SpO₂ y CO₂.
         </p>
       </div>
     </aside>
@@ -304,7 +342,8 @@
   };
 
   const state = {
-    running: true, activeCase: 'pneumonia_beca', confirmMode: false, holdType: null, holdTimer: 0,
+    running: true, skin: 'pb', rightTab: 'trend',
+    activeCase: 'pneumonia_beca', confirmMode: false, holdType: null, holdTimer: 0,
     vent: { ...CASES.pneumonia_beca.vent },
     pendingVent: { ...CASES.pneumonia_beca.vent },
     pat: { ...CASES.pneumonia_beca.pat }
@@ -379,6 +418,7 @@
   }
 
   const DT = 0.005, WINDOW_SEC = 12.0, MAX_SAMPLES = Math.round(WINDOW_SEC / DT);
+  const MAX_TREND = 140; // ~70 seconds of live classroom titration trend
   const sim = {
     t: 0, breathT: 0, vol: 0, paw: 5, palv: 5, flow: 0,
     vtiAcc: 0, vteAcc: 0, ppeakCycle: 5, pplatCycle: 5, autoPeep: 0, prvcPi: 14,
@@ -387,8 +427,14 @@
       ppeak: 26, pplat: 19, peeptot: 5, autoPeep: 0, dp: 13.6, vte: 420, ti: 0.5, te: 3.25, tau: 0.3,
       co: 5.2, map: 86, hr: 78, overdistCm: 0, overPct: 0, collPct: 50, openPct: 50
     },
-    history: []
+    history: [],
+    trend: []
   };
+
+  function pushTrendPoint() {
+    sim.trend.push({ t: sim.t, spo2: sim.m.spo2, paco2: sim.m.paco2, peep: state.vent.peep });
+    if (sim.trend.length > MAX_TREND) sim.trend.shift();
+  }
 
   function getBreathTiming() {
     const v = state.vent, tCycle = 60.0 / v.rr;
@@ -463,6 +509,7 @@
 
   function updatePhysiology(alpha = 0.25) {
     const v = state.vent, p = state.pat, m = sim.m;
+    m.peeptot = v.peep + m.autoPeep;
     const eq = evaluatePeepState(m.peeptot, v, p, m.autoPeep, m.vte);
     const lerp = (a, b) => a + alpha * (b - a);
     m.cEff = lerp(m.cEff, eq.cEff); m.effShunt = lerp(m.effShunt, eq.effShunt);
@@ -474,13 +521,15 @@
   }
 
   function prewarm(sec = 12) {
-    sim.history = []; sim.t = 0; sim.breathT = 0; sim.vol = 0; sim.vtiAcc = 0; sim.vteAcc = 0;
+    sim.history = []; sim.trend = []; sim.t = 0; sim.breathT = 0; sim.vol = 0; sim.vtiAcc = 0; sim.vteAcc = 0;
     sim.autoPeep = 0; sim.m.autoPeep = 0; sim.m.peeptot = state.vent.peep;
     sim.m.cEff = state.pat.cst; sim.m.vte = state.vent.vt;
     sim.prvcPi = Math.max(8, Math.min(26, state.vent.vt / state.pat.cst));
     const steps = Math.round(sec / DT);
     for (let i = 0; i < steps; i++) { stepPhysics(); if (i % 50 === 0) updatePhysiology(0.35); }
     updatePhysiology(0.95);
+    // Seed initial baseline trend history (12 baseline points so chart starts clean)
+    for (let k = 0; k < 12; k++) sim.trend.push({ t: sim.t - (12 - k) * 0.5, spo2: sim.m.spo2, paco2: sim.m.paco2, peep: state.vent.peep });
   }
 
   function getColors() {
@@ -519,7 +568,6 @@
     const mapX = t => padL + ((t - tStart) / WINDOW_SEC) * plotW;
     let s0 = 0; while (s0 < hist.length && hist[s0].t < tStart) s0++;
 
-    // Panel 1: Pressure
     let y0 = padT, ph = hs[0], y1 = y0 + ph;
     const pMax = Math.max(45, Math.ceil((Math.max(sim.m.ppeak, state.vent.pmax) + 5) / 10) * 10);
     const mapP = val => y1 - (Math.max(0, Math.min(pMax, val)) / pMax) * ph;
@@ -542,7 +590,6 @@
       ctx.stroke();
     }
 
-    // Panel 2: Flow
     y0 = y1 + gap; ph = hs[1]; y1 = y0 + ph;
     const fMax = 90;
     const mapF = val => y1 - ((Math.max(-fMax, Math.min(fMax, val)) + fMax) / (2 * fMax)) * ph;
@@ -562,7 +609,6 @@
       ctx.stroke();
     }
 
-    // Panel 3: Volume
     y0 = y1 + gap; ph = hs[2]; y1 = y0 + ph;
     const vMax = Math.max(700, Math.ceil((Math.max(...hist.slice(s0).map(s => s.vol), 500) + 120) / 200) * 200);
     const mapV = val => y1 - (Math.max(0, Math.min(vMax, val)) / vMax) * ph;
@@ -581,38 +627,116 @@
     for (let s = 0; s <= WINDOW_SEC; s += 2) ctx.fillText(`-${WINDOW_SEC - s}s`, padL + (s / WINDOW_SEC) * plotW, h - 13);
   }
 
-  function drawPeepCurve() {
-    const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-peep-curve'));
+  function drawRightChart() {
+    const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-right-chart'));
     const tc = getColors();
     ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
-    const padL = 30, padR = 10, padT = 10, padB = 18, pw = w - padL - padR, ph = h - padT - padB;
-    const mapX = pp => padL + (pp / 26) * pw;
-    const mapY = pct => padT + ph - ((Math.max(20, Math.min(100, pct)) - 20) / 80) * ph;
+    const padL = 30, padR = 26, padT = 10, padB = 18, pw = w - padL - padR, ph = h - padT - padB;
 
-    const xThr = mapX(state.pat.overdistPeep);
-    ctx.fillStyle = tc.error; ctx.globalAlpha = 0.10; ctx.fillRect(xThr, padT, padL + pw - xThr, ph);
-    ctx.globalAlpha = 0.8; ctx.strokeStyle = tc.error; ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(xThr, padT); ctx.lineTo(xThr, padT + ph); ctx.stroke(); ctx.setLineDash([]);
-    ctx.globalAlpha = 1;
+    if (state.rightTab === 'trend') {
+      // REAL-TIME CLASSROOM TITRATION TREND: SpO2 (left 50..100%), PaCO2 (right 20..120), PEEP step-ladder (0..26 mapped subtly)
+      const mapSpo2 = s => padT + ph - ((Math.max(50, Math.min(100, s)) - 50) / 50) * ph;
+      const mapCo2 = c => padT + ph - ((Math.max(20, Math.min(120, c)) - 20) / 100) * ph;
+      const mapPeep = p => padT + ph - (Math.max(0, Math.min(26, p)) / 26) * ph;
 
-    ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
-    ctx.font = '9.5px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    [30, 60, 80, 100].forEach(tk => ctx.fillText(tk, padL - 4, mapY(tk)));
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    [0, 6, 12, 18, 24].forEach(tk => ctx.fillText(tk, mapX(tk), padT + ph + 4));
+      ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
+      ctx.font = '9px ui-monospace, monospace'; ctx.textBaseline = 'middle';
+      // Left axis SpO2
+      ctx.fillStyle = tc.success; ctx.textAlign = 'right';
+      [60, 80, 100].forEach(tk => {
+        const y = mapSpo2(tk);
+        ctx.strokeStyle = tc.border; ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillText(tk, padL - 3, y);
+      });
+      // Right axis PaCO2
+      ctx.fillStyle = tc.warning; ctx.textAlign = 'left';
+      [30, 60, 100].forEach(tk => ctx.fillText(tk, padL + pw + 3, mapCo2(tk)));
 
-    const pts = [];
-    for (let pp = 0; pp <= 26; pp++) pts.push({ pp, ...evaluatePeepState(pp, state.vent, state.pat, 0, sim.m.vte) });
-    ctx.beginPath(); ctx.strokeStyle = tc.success; ctx.lineWidth = 2.0;
-    pts.forEach((pt, i) => i === 0 ? ctx.moveTo(mapX(pt.pp), mapY(pt.spo2)) : ctx.lineTo(mapX(pt.pp), mapY(pt.spo2)));
-    ctx.stroke();
-    ctx.beginPath(); ctx.strokeStyle = tc.warning; ctx.lineWidth = 1.8;
-    pts.forEach((pt, i) => i === 0 ? ctx.moveTo(mapX(pt.pp), mapY(pt.vdEff * 100)) : ctx.lineTo(mapX(pt.pp), mapY(pt.vdEff * 100)));
-    ctx.stroke();
+      const tr = sim.trend;
+      if (tr.length > 1) {
+        const mapX = i => padL + (i / Math.max(1, tr.length - 1)) * pw;
 
-    const curX = mapX(Math.min(26, sim.m.peeptot));
-    ctx.beginPath(); ctx.arc(curX, mapY(sim.m.spo2), 4.5, 0, Math.PI * 2); ctx.fillStyle = tc.success; ctx.fill(); ctx.strokeStyle = tc.fg; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.beginPath(); ctx.arc(curX, mapY(sim.m.vdEff * 100), 4, 0, Math.PI * 2); ctx.fillStyle = tc.warning; ctx.fill(); ctx.stroke();
+        // PEEP step-ladder shaded subtly in primary color!
+        ctx.beginPath();
+        tr.forEach((pt, i) => { const x = mapX(i), y = mapPeep(pt.peep); i === 0 ? ctx.moveTo(x, padT + ph) : null; ctx.lineTo(x, y); });
+        ctx.lineTo(mapX(tr.length - 1), padT + ph); ctx.closePath();
+        ctx.fillStyle = tc.primary; ctx.globalAlpha = 0.11; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.strokeStyle = tc.primary; ctx.setLineDash([3, 2]); ctx.lineWidth = 1.4;
+        tr.forEach((pt, i) => i === 0 ? ctx.moveTo(mapX(i), mapPeep(pt.peep)) : ctx.lineTo(mapX(i), mapPeep(pt.peep)));
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // PaCO2 line (warning amber)
+        ctx.beginPath(); ctx.strokeStyle = tc.warning; ctx.lineWidth = 2.0;
+        tr.forEach((pt, i) => i === 0 ? ctx.moveTo(mapX(i), mapCo2(pt.paco2)) : ctx.lineTo(mapX(i), mapCo2(pt.paco2)));
+        ctx.stroke();
+
+        // SpO2 line (success green)
+        ctx.beginPath(); ctx.strokeStyle = tc.success; ctx.lineWidth = 2.3;
+        tr.forEach((pt, i) => i === 0 ? ctx.moveTo(mapX(i), mapSpo2(pt.spo2)) : ctx.lineTo(mapX(i), mapSpo2(pt.spo2)));
+        ctx.stroke();
+
+        // Live endpoint dots
+        const last = tr[tr.length - 1], lx = mapX(tr.length - 1);
+        ctx.beginPath(); ctx.arc(lx, mapSpo2(last.spo2), 3.5, 0, Math.PI * 2); ctx.fillStyle = tc.success; ctx.fill();
+        ctx.beginPath(); ctx.arc(lx, mapCo2(last.paco2), 3.5, 0, Math.PI * 2); ctx.fillStyle = tc.warning; ctx.fill();
+      }
+      ctx.font = '9px sans-serif'; ctx.fillStyle = tc.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('Tiempo de titulación en clase →', padL + pw / 2, padT + ph + 4);
+    } else {
+      // BIPHASIC PEEP -> SpO2 & VD/VT MAP
+      const mapX = pp => padL + (pp / 26) * pw;
+      const mapY = pct => padT + ph - ((Math.max(20, Math.min(100, pct)) - 20) / 80) * ph;
+      const xThr = mapX(state.pat.overdistPeep);
+      ctx.fillStyle = tc.error; ctx.globalAlpha = 0.10; ctx.fillRect(xThr, padT, padL + pw - xThr, ph);
+      ctx.globalAlpha = 0.8; ctx.strokeStyle = tc.error; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(xThr, padT); ctx.lineTo(xThr, padT + ph); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
+      ctx.font = '9.5px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [30, 60, 80, 100].forEach(tk => ctx.fillText(tk, padL - 4, mapY(tk)));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      [0, 6, 12, 18, 24].forEach(tk => ctx.fillText(tk, mapX(tk), padT + ph + 4));
+
+      const pts = [];
+      for (let pp = 0; pp <= 26; pp++) pts.push({ pp, ...evaluatePeepState(pp, state.vent, state.pat, 0, sim.m.vte) });
+      ctx.beginPath(); ctx.strokeStyle = tc.success; ctx.lineWidth = 2.0;
+      pts.forEach((pt, i) => i === 0 ? ctx.moveTo(mapX(pt.pp), mapY(pt.spo2)) : ctx.lineTo(mapX(pt.pp), mapY(pt.spo2)));
+      ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle = tc.warning; ctx.lineWidth = 1.8;
+      pts.forEach((pt, i) => i === 0 ? ctx.moveTo(mapX(pt.pp), mapY(pt.vdEff * 100)) : ctx.lineTo(mapX(pt.pp), mapY(pt.vdEff * 100)));
+      ctx.stroke();
+
+      const curX = mapX(Math.min(26, sim.m.peeptot));
+      ctx.beginPath(); ctx.arc(curX, mapY(sim.m.spo2), 4.5, 0, Math.PI * 2); ctx.fillStyle = tc.success; ctx.fill(); ctx.strokeStyle = tc.fg; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.beginPath(); ctx.arc(curX, mapY(sim.m.vdEff * 100), 4, 0, Math.PI * 2); ctx.fillStyle = tc.warning; ctx.fill(); ctx.stroke();
+    }
+  }
+
+  function applySkin(skin) {
+    state.skin = skin;
+    const isHam = skin === 'hamilton';
+    document.documentElement.classList.toggle('skin-hamilton', isHam);
+    document.getElementById('skin-pb').dataset.active = isHam ? 'false' : 'true';
+    document.getElementById('skin-ham').dataset.active = isHam ? 'true' : 'false';
+
+    // Authentic mode naming: PB-980 vs Hamilton-C6!
+    document.getElementById('mbtn-vc').textContent = isHam ? '(S)CMV' : 'A/C VC';
+    document.getElementById('mbtn-pc').textContent = isHam ? 'P-CMV' : 'A/C PC';
+    document.getElementById('mbtn-prvc').textContent = isHam ? 'APVcmv' : 'VC+';
+    document.getElementById('mbtn-psv').textContent = isHam ? 'SPONT' : 'PSV';
+    document.getElementById('lbl-fio2').textContent = isHam ? 'Oxígeno' : 'FiO₂';
+    document.getElementById('lbl-rr').textContent = isHam ? 'Frec. (Rate)' : 'Frecuencia (FR)';
+    document.getElementById('lbl-pi').textContent = isHam ? 'Pcontrol / Psop' : 'Presión (Pᵢ / PS)';
+    document.getElementById('lbl-confirm').textContent = isHam ? 'Confirmar cambios (Hamilton)' : 'Confirmar cambios PB-980 ("Aceptar")';
+
+    // Switch anatomical visual: Alveolus-Capillary (PB) <-> Dynamic Lung™ (Hamilton)
+    document.getElementById('lung-card-title').textContent = isHam ? 'Pulmón Dinámico (Hamilton)' : 'Alvéolo y Capilar';
+    document.getElementById('svg-alv').classList.toggle('hidden', isHam);
+    document.getElementById('svg-ham').classList.toggle('hidden', !isHam);
+
+    drawWaveforms();
+    drawRightChart();
   }
 
   function updateUI() {
@@ -663,18 +787,32 @@
     if (alarms.length) { ab.textContent = `⚠ ${alarms.slice(0, 2).join(' · ')}`; ab.style.borderColor = 'var(--error)'; ab.style.color = 'var(--error)'; }
     else { ab.textContent = '✓ Estable'; ab.style.borderColor = 'var(--success)'; ab.style.color = 'var(--success)'; }
 
+    // Update PB Alveolus SVG
     const rAlv = Math.max(18, Math.min(39, 19 + m.openPct * 0.12 + m.overdistCm * 2.0 + sim.vol * 10));
     const alvCirc = document.getElementById('svg-alv-circle');
     alvCirc.setAttribute('r', rAlv.toFixed(1));
     const alvCol = m.overdistCm > 0.5 ? 'var(--warning)' : (m.collPct > 40 ? 'var(--error)' : 'var(--success)');
     alvCirc.setAttribute('stroke', alvCol); alvCirc.setAttribute('fill', alvCol);
-    document.getElementById('svg-alv-lbl2').textContent = m.overdistCm > 0.5 ? `Zona 1` : `${m.openPct}%`;
+    document.getElementById('svg-alv-lbl2').textContent = m.overdistCm > 0.5 ? 'Zona 1' : `${m.openPct}%`;
 
     const capW = Math.max(2.2, 9.5 - m.overdistCm * 1.2 - Math.max(0, m.autoPeep - 3) * 0.45);
     const capEl = document.getElementById('svg-cap');
     capEl.setAttribute('stroke-width', capW.toFixed(1));
     capEl.setAttribute('stroke', capW < 5 ? 'var(--warning)' : 'var(--error)');
     document.getElementById('svg-cap-txt').textContent = capW < 5 ? '⚠ Capilar comprimido' : 'Capilar permeable';
+
+    // Update Hamilton Dynamic Lung™ SVG
+    const hScale = Math.max(0.75, Math.min(1.18, 0.80 + (m.cEff / 120) + sim.vol * 0.25 + m.overdistCm * 0.02));
+    document.getElementById('ham-lungs').setAttribute('transform', `translate(80,68) scale(${hScale.toFixed(3)})`);
+    const hCol = m.overdistCm > 0.5 ? 'var(--warning)' : (m.collPct > 40 ? 'var(--error)' : 'var(--primary)');
+    ['ham-l', 'ham-r'].forEach(id => { const el = document.getElementById(id); el.setAttribute('stroke', hCol); el.setAttribute('fill', hCol); });
+    const trachW = Math.max(8, Math.min(20, 22 - p.raw * 0.5));
+    const hTrach = document.getElementById('ham-trach');
+    hTrach.setAttribute('width', trachW.toFixed(1)); hTrach.setAttribute('x', (80 - trachW / 2).toFixed(1));
+    hTrach.setAttribute('stroke', p.raw >= 16 ? 'var(--warning)' : 'var(--primary)');
+    const heartR = Math.max(6, Math.min(12, 6 + (m.co / 5.2) * 5.5));
+    document.getElementById('ham-heart').setAttribute('r', heartR.toFixed(1));
+    document.getElementById('ham-lbl').textContent = `C ${Math.round(m.cEff)} · R ${p.raw} · MAP ${Math.round(m.map)}`;
 
     document.getElementById('bar-coll').style.width = `${m.collPct}%`; document.getElementById('bar-coll-txt').textContent = `${m.collPct}%`;
     document.getElementById('bar-open').style.width = `${m.openPct}%`; document.getElementById('bar-open-txt').textContent = `${m.openPct}%`;
@@ -690,7 +828,7 @@
       pd.textContent = `Colapsan capilares perialveolares: ↑VD/VT (${vdPct}%), ↑PaCO₂ (${Math.round(m.paco2)}), ↓MAP (${Math.round(m.map)}) y cae SpO₂ (${m.spo2}%).`;
     } else if (m.effShunt > 30 && m.spo2 < 90) {
       pt.textContent = `Hipoxemia por Shunt (${Math.round(m.effShunt)}%)`; pt.style.color = 'var(--warning)'; ap.textContent = 'Colapso'; ap.style.color = 'var(--error)';
-      pd.textContent = `Sube PEEP a la izquierda (sin pasar de ${p.overdistPeep}): el shunt bajará solo y subirá la SpO₂.`;
+      pd.textContent = `Sube PEEP a la izquierda (sin pasar de ${p.overdistPeep}): el shunt bajará solo y subirá la SpO₂ en la tendencia.`;
     } else {
       pt.textContent = `✓ Reclutamiento Óptimo (PEEP ${m.peeptot.toFixed(0)} ≤ ${p.overdistPeep})`; pt.style.color = 'var(--success)'; ap.textContent = 'Óptimo'; ap.style.color = 'var(--success)';
       pd.textContent = `Shunt bajó a ${Math.round(m.effShunt)}%, SpO₂ ${m.spo2}% y capilares abiertos (VD/VT ${vdPct}%). Pasa de ${p.overdistPeep} para ver el quiebre.`;
@@ -727,10 +865,43 @@
     state.activeCase = key; state.vent = { ...cs.vent }; state.pendingVent = { ...cs.vent }; state.pat = { ...cs.pat };
     document.getElementById('btn-accept').classList.add('hidden');
     document.querySelectorAll('.pb-knob').forEach(k => k.classList.remove('pending'));
-    syncVentControls(); syncInstructorControls(); prewarm(12); updateUI(); drawWaveforms(); drawPeepCurve();
+    syncVentControls(); syncInstructorControls(); prewarm(12); updateUI(); drawWaveforms(); drawRightChart();
   }
 
-  // Left-panel tab switcher (Ventilator vs Instructor)
+  // Skin switch PB-980 <-> Hamilton
+  document.getElementById('skin-pb').addEventListener('click', () => applySkin('pb'));
+  document.getElementById('skin-ham').addEventListener('click', () => applySkin('hamilton'));
+
+  function updateRightLegend() {
+    const isTrend = state.rightTab === 'trend';
+    document.getElementById('leg-2').textContent = isTrend ? 'PaCO₂' : 'VD/VT';
+    document.getElementById('leg-3').textContent = isTrend ? 'PEEP' : 'Zona 1';
+    document.getElementById('leg-3-swatch').style.background = isTrend ? 'var(--primary)' : 'var(--error)';
+  }
+
+  // Right chart tab switch: Trend <-> PEEP Curve
+  document.getElementById('rtab-trend').addEventListener('click', () => {
+    state.rightTab = 'trend';
+    document.getElementById('rtab-trend').dataset.active = 'true';
+    document.getElementById('rtab-curve').dataset.active = 'false';
+    document.getElementById('btn-clear-trend').classList.remove('hidden');
+    updateRightLegend();
+    drawRightChart();
+  });
+  document.getElementById('rtab-curve').addEventListener('click', () => {
+    state.rightTab = 'curve';
+    document.getElementById('rtab-trend').dataset.active = 'false';
+    document.getElementById('rtab-curve').dataset.active = 'true';
+    document.getElementById('btn-clear-trend').classList.add('hidden');
+    updateRightLegend();
+    drawRightChart();
+  });
+  document.getElementById('btn-clear-trend').addEventListener('click', () => {
+    sim.trend = [{ t: sim.t, spo2: sim.m.spo2, paco2: sim.m.paco2, peep: state.vent.peep }];
+    drawRightChart();
+  });
+
+  // Left-panel tab switcher
   document.getElementById('tab-vent').addEventListener('click', () => {
     document.getElementById('pane-vent').classList.remove('hidden'); document.getElementById('pane-inst').classList.add('hidden');
     document.getElementById('tab-vent').dataset.active = 'true'; document.getElementById('tab-inst').dataset.active = 'false';
@@ -752,7 +923,7 @@
   document.getElementById('btn-accept').addEventListener('click', () => {
     state.vent = { ...state.pendingVent }; document.getElementById('btn-accept').classList.add('hidden');
     document.querySelectorAll('.pb-knob').forEach(k => k.classList.remove('pending'));
-    updatePhysiology(0.5); updateUI(); drawPeepCurve();
+    updatePhysiology(0.5); pushTrendPoint(); updateUI(); drawRightChart();
   });
   document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
     const m = b.dataset.mode;
@@ -764,7 +935,7 @@
   const bindVent = (id, key, vid, tileId, fmt = x => x) => document.getElementById(id).addEventListener('input', e => {
     const val = Number(e.target.value); document.getElementById(vid).textContent = fmt(val);
     if (state.confirmMode) { state.pendingVent[key] = val; document.getElementById(tileId).classList.add('pending'); document.getElementById('btn-accept').classList.remove('hidden'); }
-    else { state.vent[key] = val; state.pendingVent[key] = val; updatePhysiology(0.45); updateUI(); drawPeepCurve(); }
+    else { state.vent[key] = val; state.pendingVent[key] = val; updatePhysiology(0.45); pushTrendPoint(); updateUI(); drawRightChart(); }
   });
   bindVent('c-peep', 'peep', 'vc-peep', 'tile-peep'); bindVent('c-fio2', 'fio2', 'vc-fio2', 'tile-fio2');
   bindVent('c-rr', 'rr', 'vc-rr', 'tile-rr'); bindVent('c-vt', 'vt', 'vc-vt', 'tile-vt');
@@ -774,29 +945,33 @@
 
   document.querySelectorAll('.shunt-lvl').forEach(b => b.addEventListener('click', () => {
     state.pat.shuntLvl = Number(b.dataset.shunt); state.pat.recrPot = state.pat.shuntLvl >= 50 ? 1.0 : (state.pat.shuntLvl === 25 ? 0.55 : 0.20);
-    state.activeCase = 'custom'; syncInstructorControls(); updatePhysiology(0.8); updateUI(); drawPeepCurve();
+    state.activeCase = 'custom'; syncInstructorControls(); updatePhysiology(0.8); pushTrendPoint(); updateUI(); drawRightChart();
   }));
   const bindPat = (id, key, vid) => document.getElementById(id).addEventListener('input', e => {
     state.pat[key] = Number(e.target.value); document.getElementById(vid).textContent = state.pat[key];
-    state.activeCase = 'custom'; syncInstructorControls(); updatePhysiology(0.6); updateUI(); drawPeepCurve();
+    state.activeCase = 'custom'; syncInstructorControls(); updatePhysiology(0.6); pushTrendPoint(); updateUI(); drawRightChart();
   });
   bindPat('p-cst', 'cst', 'v-cst'); bindPat('p-raw', 'raw', 'v-raw'); bindPat('p-thresh', 'overdistPeep', 'v-thresh');
 
   document.getElementById('btn-theme')?.addEventListener('click', () => { document.documentElement.classList.toggle('light'); window.dispatchEvent(new Event('themechange')); });
-  window.addEventListener('themechange', () => { drawWaveforms(); drawPeepCurve(); });
-  window.addEventListener('resize', () => { drawWaveforms(); drawPeepCurve(); });
+  window.addEventListener('themechange', () => { drawWaveforms(); drawRightChart(); });
+  window.addEventListener('resize', () => { drawWaveforms(); drawRightChart(); });
 
   let last = performance.now(), acc = 0, ticks = 0;
   function frame(now) {
     const dt = Math.min(0.06, (now - last) / 1000); last = now;
     if (state.running) {
       acc += dt;
-      while (acc >= DT) { stepPhysics(); acc -= DT; ticks++; if (ticks % 40 === 0) { updatePhysiology(0.22); updateUI(); drawPeepCurve(); } }
+      while (acc >= DT) {
+        stepPhysics(); acc -= DT; ticks++;
+        if (ticks % 40 === 0) { updatePhysiology(0.22); updateUI(); }
+        if (ticks % 100 === 0) { pushTrendPoint(); drawRightChart(); }
+      }
       drawWaveforms();
     }
     requestAnimationFrame(frame);
   }
-  syncVentControls(); syncInstructorControls(); prewarm(12); updateUI(); drawWaveforms(); drawPeepCurve();
+  syncVentControls(); syncInstructorControls(); prewarm(12); updateUI(); drawWaveforms(); drawRightChart();
   requestAnimationFrame(frame);
 })();
 </script>
