@@ -355,49 +355,27 @@
       <!-- STAGE 1: Classic vs APRV Lungs + Release Phase Animation + Comparison Table -->
       <div id="stage-l1" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Conventional -->
-          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col items-center justify-between gap-1.5" data-tip="conv_vs_aprv">
-            <div class="w-full flex items-center justify-between text-xs">
+          <!-- Conventional Anatomical Mesh -->
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 flex flex-col gap-1.5" data-tip="conv_vs_aprv">
+            <div class="w-full flex items-center justify-between text-xs px-0.5">
               <span class="font-bold">Ventilación Convencional</span>
               <span id="l1-norm-phase" class="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)]">ESPIRACIÓN</span>
             </div>
-            <svg viewBox="0 0 220 155" class="w-full h-[175px]">
-              <rect x="103" y="4" width="14" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.5"/>
-              <path d="M106 26 L74 42 M114 26 L146 42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
-              <g id="l1-norm-g" transform="translate(110,92) scale(0.84)">
-                <ellipse cx="-35" cy="0" rx="36" ry="44" fill="var(--chart-1)" fill-opacity="0.16" stroke="var(--chart-1)" stroke-width="2.2"/>
-                <ellipse cx="35" cy="0" rx="36" ry="44" fill="var(--chart-1)" fill-opacity="0.16" stroke="var(--chart-1)" stroke-width="2.2"/>
-                <circle id="l1-norm-alv1" cx="-35" cy="24" r="9" fill="var(--error)" opacity="0.9"/>
-                <circle id="l1-norm-alv2" cx="35" cy="24" r="9" fill="var(--error)" opacity="0.9"/>
-              </g>
-            </svg>
+            <div class="w-full h-[210px] rounded-lg overflow-hidden bg-[var(--background)]/40 border border-[var(--card-border)]">
+              <canvas id="canvas-l1-norm"></canvas>
+            </div>
             <div id="l1-norm-txt" class="text-xs text-center text-[var(--muted-foreground)]">Pasa ~75% del tiempo abajo (PEEP)</div>
           </div>
 
-          <!-- APRV with Visible Release Valve & CO2 Exit -->
-          <div class="bg-[var(--content)] border border-[var(--primary)]/60 rounded-xl p-3 flex flex-col items-center justify-between gap-1.5" data-tip="release_phase">
-            <div class="w-full flex items-center justify-between text-xs">
-              <span class="font-bold text-[var(--primary)]">APRV (CPAP alta + Liberación)</span>
+          <!-- APRV Anatomical Mesh with Visible Release Valve & CO2 Stream -->
+          <div class="bg-[var(--content)] border border-[var(--primary)]/60 rounded-xl p-2.5 flex flex-col gap-1.5" data-tip="release_phase">
+            <div class="w-full flex items-center justify-between text-xs px-0.5">
+              <span class="font-bold text-[var(--primary)]">APRV (Malla Abierta + Liberación)</span>
               <span id="l1-aprv-phase" class="font-mono font-bold text-xs px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--success)]">FASE ALTA</span>
             </div>
-            <svg viewBox="0 0 220 155" class="w-full h-[175px]">
-              <rect id="l1-gate-box" x="28" y="2" width="164" height="20" rx="5" fill="var(--success)" fill-opacity="0.20" stroke="var(--success)" stroke-width="1.5"/>
-              <text id="l1-gate-txt" x="110" y="15" text-anchor="middle" font-size="10.5" font-weight="bold" fill="currentColor">PRESIÓN ALTA · RECLUTANDO O₂</text>
-              <!-- CO2 exit arrows (visible only during Release Phase!) -->
-              <g id="l1-co2-arrows" opacity="0">
-                <path d="M110 42 L110 24 M104 30 L110 23 L116 30" stroke="var(--warning)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-                <circle cx="96" cy="30" r="3" fill="var(--warning)"/><circle cx="124" cy="28" r="3" fill="var(--warning)"/>
-                <text x="150" y="36" font-size="9.5" font-weight="bold" fill="var(--warning)">Sale CO₂</text>
-              </g>
-              <rect x="103" y="24" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.5"/>
-              <path d="M106 38 L74 52 M114 38 L146 52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
-              <g id="l1-aprv-g" transform="translate(110,98) scale(1.02)">
-                <ellipse cx="-35" cy="0" rx="36" ry="42" fill="var(--success)" fill-opacity="0.18" stroke="var(--success)" stroke-width="2.2"/>
-                <ellipse cx="35" cy="0" rx="36" ry="42" fill="var(--success)" fill-opacity="0.18" stroke="var(--success)" stroke-width="2.2"/>
-                <circle id="l1-aprv-alv1" cx="-35" cy="22" r="10.5" fill="var(--success)" opacity="0.9"/>
-                <circle id="l1-aprv-alv2" cx="35" cy="22" r="10.5" fill="var(--success)" opacity="0.9"/>
-              </g>
-            </svg>
+            <div class="w-full h-[210px] rounded-lg overflow-hidden bg-[var(--background)]/40 border border-[var(--primary)]/30">
+              <canvas id="canvas-l1-aprv"></canvas>
+            </div>
             <div id="l1-aprv-txt" class="text-xs text-center font-semibold">91% del tiempo abierto · liberación breve</div>
           </div>
         </div>
@@ -487,40 +465,39 @@
           <canvas id="canvas-l3-flow"></canvas>
         </div>
 
-        <!-- BOTTOM: LIVE ALVEOLUS + TRAPPED AIR VISUALIZER (Makes 75% instantly click!) -->
+        <!-- BOTTOM: LIVE MICROSCOPIC HEXAGONAL ALVEOLAR MESH (Malla de Mead + Capilares!) -->
         <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center" data-tip="auto_peep">
-          <div class="sm:col-span-5 flex flex-col items-center">
-            <div class="text-xs font-bold mb-1">Qué pasa dentro del alvéolo al cortar</div>
-            <svg viewBox="0 0 210 130" class="w-full h-[125px]">
-              <rect x="97" y="4" width="16" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/>
-              <!-- Valve bar closing -->
-              <rect id="l3-valve" x="87" y="12" width="36" height="6" rx="2" fill="var(--success)"/>
-              <g id="l3-alv-g" transform="translate(105,78)">
-                <ellipse id="l3-alv-body" cx="0" cy="0" rx="46" ry="38" fill="var(--success)" fill-opacity="0.22" stroke="var(--success)" stroke-width="3"/>
-                <text id="l3-alv-lbl" x="0" y="-4" text-anchor="middle" font-size="11" font-weight="bold" fill="currentColor">ABIERTO ✓</text>
-                <text id="l3-alv-sub" x="0" y="12" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)">Aire colchón adentro</text>
-              </g>
-            </svg>
+          <div class="sm:col-span-6 flex flex-col gap-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold">Malla Alveolar Microscópica (Mead)</span>
+              <span id="l3-alv-lbl" class="font-mono font-extrabold text-[var(--success)]">MALLA ABIERTA ✓</span>
+            </div>
+            <div class="w-full h-[170px] rounded-lg overflow-hidden bg-[var(--background)]/50 border border-[var(--card-border)]">
+              <canvas id="canvas-l3-mesh"></canvas>
+            </div>
           </div>
-          <div class="sm:col-span-7 space-y-2 text-xs">
+          <div class="sm:col-span-6 space-y-2 text-xs">
             <div class="flex items-center justify-between">
-              <span class="font-bold">Presión residual que quedó adentro (Auto-PEEP)</span>
-              <span id="l3-ipeep-val" class="font-mono font-extrabold text-sm text-[var(--success)]">18.0 cmH₂O</span>
+              <span class="font-bold">Colchón interno (Auto-PEEP)</span>
+              <span id="l3-ipeep-val" class="font-mono font-extrabold text-sm text-[var(--success)]">21.0 cmH₂O</span>
             </div>
             <div class="h-3 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
               <div id="l3-ipeep-bar" class="h-full transition-all duration-150" style="width:75%;background:var(--success)"></div>
             </div>
             <p id="l3-alv-explain" class="leading-relaxed text-[var(--foreground)]">
-              Aunque programaste <strong>P baja = 0</strong>, la presión dentro del alvéolo <strong>NO llega a 0</strong> porque cerramos la salida al 75%. Ese aire que queda adentro mantiene el alvéolo abierto.
+              Aunque programaste <strong>P baja = 0</strong>, la presión dentro de la malla alveolar <strong>NO llega a 0</strong> porque cerramos la salida al 75%. Las paredes hexagonales compartidas se sostienen entre sí sin colapsar.
             </p>
+            <div class="text-[var(--muted-foreground)]">
+              <strong class="text-[var(--foreground)]">Capilares:</strong> <span id="l3-cap-txt">Sangre se oxigena en rojo brillante alrededor de los hexágonos abiertos.</span>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- STAGE 4: ANATOMICAL DANGER VIEW + INTERACTIVE PROBLEM -> VARIABLE GUIDE -->
       <div id="stage-l4" class="hidden space-y-3">
-        <!-- Clear Anatomical Visual (Lung + Diaphragm + Heart) -->
-        <div class="h-[280px] rounded-xl border border-[var(--card-border)] overflow-hidden" data-tip="anatomy_dangers">
+        <!-- Full Artistic Thoracic Anatomy (Lungs + Hexagonal Mesh + Bronchi + Diaphragm + Beating Heart) -->
+        <div class="h-[330px] rounded-xl border border-[var(--card-border)] overflow-hidden bg-[var(--background)]/40" data-tip="anatomy_dangers">
           <canvas id="canvas-l4"></canvas>
         </div>
 
@@ -833,18 +810,449 @@
   }
 
   // =========================================================================
-  // STEP 1: CLASSIC VS APRV + CRYSTAL-CLEAR RELEASE PHASE VISUALIZATION
+  // ORIGINAL ARTISTIC ANATOMICAL ENGINE (SCULPTED LUNGS + HEXAGONAL MESH +
+  // CARTILAGINOUS BRONCHIAL TREE + CAPILLARY RBCs + DIAPHRAGM + BEATING HEART)
+  // =========================================================================
+  function traceAnatomicalLung(ctx, cx, cy, side, rx, ry, cardiacNotch) {
+    // side = -1 (anatomical right lung, left on screen), +1 (anatomical left lung, right on screen)
+    const s = side;
+    ctx.beginPath();
+    ctx.moveTo(cx + s * rx * 0.14, cy - ry * 0.96);
+    // Rounded apex sweeping out to lateral costal curve
+    ctx.bezierCurveTo(
+      cx + s * rx * 0.72, cy - ry * 0.94,
+      cx + s * rx * 1.12, cy - ry * 0.25,
+      cx + s * rx * 1.04, cy + ry * 0.62
+    );
+    // Costophrenic angle to concave diaphragmatic base
+    ctx.bezierCurveTo(
+      cx + s * rx * 0.98, cy + ry * 0.94,
+      cx + s * rx * 0.56, cy + ry * 0.86,
+      cx + s * rx * 0.12, cy + ry * 0.78
+    );
+    // Medial mediastinal border (with cardiac notch on screen-right lung!)
+    if (cardiacNotch && s > 0) {
+      ctx.bezierCurveTo(
+        cx + s * rx * 0.34, cy + ry * 0.54,
+        cx + s * rx * 0.30, cy + ry * 0.12,
+        cx + s * rx * 0.06, cy - ry * 0.18
+      );
+      ctx.bezierCurveTo(
+        cx - s * rx * 0.02, cy - ry * 0.55,
+        cx + s * rx * 0.02, cy - ry * 0.88,
+        cx + s * rx * 0.14, cy - ry * 0.96
+      );
+    } else {
+      ctx.bezierCurveTo(
+        cx + s * rx * 0.02, cy + ry * 0.36,
+        cx + s * rx * 0.02, cy - ry * 0.45,
+        cx + s * rx * 0.14, cy - ry * 0.96
+      );
+    }
+    ctx.closePath();
+  }
+
+  function drawHexPolygon(ctx, x, y, rX, rY, pinch) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 3) * i - Math.PI / 6;
+      // When pinched/collapsed, top & bottom vertices fold inward creating crumpled alveoli!
+      const pMul = (i === 1 || i === 4) ? (1 - pinch * 0.42) : 1;
+      const vx = x + Math.cos(ang) * rX * pMul;
+      const vy = y + Math.sin(ang) * rY * (1 - pinch * 0.48);
+      i === 0 ? ctx.moveTo(vx, vy) : ctx.lineTo(vx, vy);
+    }
+    ctx.closePath();
+  }
+
+  function drawHexMeshInsideLung(ctx, cx, cy, side, rx, ry, opts) {
+    const tc = getColors();
+    const {
+      basalCollapse = 0, // 0..1: basal hexagons crumple & turn crimson-dark
+      stress = 0,        // 0..1: bright tensile stress on septa (P-SILI / overdist)
+      trapMist = 0,      // 0..1: golden CO2 mist inside emphysematous hexagons
+      hexR = 9.5,
+      t = 0
+    } = opts;
+
+    ctx.save();
+    traceAnatomicalLung(ctx, cx, cy, side, rx, ry, true);
+
+    // Subtle anatomical parenchyma gradient backdrop
+    const grad = ctx.createRadialGradient(cx + side * rx * 0.45, cy - ry * 0.2, rx * 0.1, cx + side * rx * 0.45, cy + ry * 0.15, ry * 1.25);
+    if (basalCollapse > 0.45) {
+      grad.addColorStop(0, 'rgba(56, 163, 232, 0.18)');
+      grad.addColorStop(0.65, 'rgba(46, 194, 134, 0.10)');
+      grad.addColorStop(1, 'rgba(235, 94, 94, 0.34)');
+    } else if (stress > 0.45) {
+      grad.addColorStop(0, 'rgba(235, 94, 94, 0.28)');
+      grad.addColorStop(1, 'rgba(232, 164, 58, 0.16)');
+    } else if (trapMist > 0.35) {
+      grad.addColorStop(0, 'rgba(232, 164, 58, 0.26)');
+      grad.addColorStop(1, 'rgba(235, 94, 94, 0.22)');
+    } else {
+      grad.addColorStop(0, 'rgba(56, 163, 232, 0.22)');
+      grad.addColorStop(1, 'rgba(46, 194, 134, 0.14)');
+    }
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.clip();
+
+    // True staggered Hexagonal Alveolar Mesh (Mead viscoelastic network)
+    const dx = hexR * Math.sqrt(3);
+    const dy = hexR * 1.5;
+    const minX = cx + (side < 0 ? -rx * 1.15 : 0);
+    const maxX = cx + (side < 0 ? 0 : rx * 1.15);
+    const minY = cy - ry * 1.0;
+    const maxY = cy + ry * 0.95;
+
+    let row = 0;
+    for (let y = minY; y <= maxY; y += dy, row++) {
+      const yNorm = Math.max(0, Math.min(1, (y - minY) / (maxY - minY))); // 0=apex, 1=dorsal base
+      const localCollapse = yNorm > 0.56 ? basalCollapse * ((yNorm - 0.56) / 0.44) : 0;
+      const xOff = (row % 2) * (dx * 0.5);
+      for (let x = minX - dx; x <= maxX + dx; x += dx) {
+        const pulse = 1 + Math.sin(t * 2.4 + x * 0.05 + y * 0.05) * 0.03;
+        const rScale = (1 + trapMist * 0.22 + stress * 0.14) * pulse;
+        const rX = hexR * 0.90 * rScale;
+        const rY = hexR * 0.90 * rScale;
+        drawHexPolygon(ctx, x + xOff, y, rX, rY, localCollapse);
+
+        if (localCollapse > 0.32) {
+          ctx.fillStyle = `rgba(235, 94, 94, ${(0.22 + localCollapse * 0.42).toFixed(2)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(255, 118, 118, ${(0.55 + localCollapse * 0.4).toFixed(2)})`;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        } else if (stress > 0.45) {
+          ctx.fillStyle = `rgba(235, 94, 94, ${(0.08 + stress * 0.18).toFixed(2)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(255, 130, 100, ${(0.45 + stress * 0.45).toFixed(2)})`;
+          ctx.lineWidth = 1.2 + stress * 0.7;
+          ctx.stroke();
+        } else if (trapMist > 0.35) {
+          ctx.fillStyle = `rgba(232, 164, 58, ${(0.12 + trapMist * 0.18).toFixed(2)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(232, 164, 58, 0.52)`;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = `rgba(46, 194, 134, ${(0.07 + (1 - yNorm) * 0.08).toFixed(2)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(78, 198, 224, ${(0.34 + (1 - yNorm) * 0.22).toFixed(2)})`;
+          ctx.lineWidth = 0.95;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Subtle interlobar oblique fissure line for realism
+    ctx.beginPath();
+    ctx.moveTo(cx + side * rx * 0.96, cy - ry * 0.28);
+    ctx.quadraticCurveTo(cx + side * rx * 0.48, cy + ry * 0.06, cx + side * rx * 0.14, cy + ry * 0.46);
+    ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.20; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Animated capillary micro-RBC dots along basal zone (red when aerated, violet-blue when collapsed/shunt!)
+    for (let i = 0; i < 6; i++) {
+      const u = ((t * 0.35 + i / 6) % 1);
+      const bx = cx + side * (rx * (0.18 + u * 0.72));
+      const by = cy + ry * (0.58 + Math.sin(u * Math.PI * 2 + i) * 0.12);
+      ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = basalCollapse > 0.42 ? '#7c6bf0' : '#ff6b6b';
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Outer pleural luminous border
+    traceAnatomicalLung(ctx, cx, cy, side, rx, ry, true);
+    ctx.strokeStyle = basalCollapse > 0.55 ? tc.error : (stress > 0.5 ? tc.error : (trapMist > 0.45 ? tc.warning : tc.primary));
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+  }
+
+  function drawAnatomicalAirway(ctx, cx, topY, carinaY, rx, opts) {
+    const tc = getColors();
+    const {
+      flowDir = 1,       // +1 = O2 entering, -1 = CO2 exiting rapidly (Release!), 0 = static
+      obstruction = 0,   // 0..1: narrowed inflamed mucosa (COPD)
+      valveState = null, // null | 'high' | 'release'
+      t = 0
+    } = opts;
+
+    const trW = Math.max(9, rx * 0.22);
+    // Trachea outer wall
+    ctx.save();
+    ctx.fillStyle = tc.card; ctx.globalAlpha = 0.85;
+    ctx.fillRect(cx - trW / 2, topY, trW, carinaY - topY);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - trW / 2, topY); ctx.lineTo(cx - trW / 2, carinaY);
+    ctx.moveTo(cx + trW / 2, topY); ctx.lineTo(cx + trW / 2, carinaY);
+    ctx.stroke();
+
+    // C-shaped hyaline tracheal cartilage rings
+    ctx.strokeStyle = tc.primary; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.4;
+    for (let y = topY + 6; y < carinaY - 3; y += 6.5) {
+      ctx.beginPath(); ctx.moveTo(cx - trW / 2 + 1.5, y); ctx.lineTo(cx + trW / 2 - 1.5, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Bifurcating primary & segmental bronchial tree into both lobes
+    [-1, 1].forEach(side => {
+      const b1x = cx + side * rx * 0.42, b1y = carinaY + rx * 0.24;
+      const b2x = cx + side * rx * 0.72, b2y = carinaY + rx * 0.52;
+      const b3x = cx + side * rx * 0.66, b3y = carinaY - rx * 0.04;
+      const b4x = cx + side * rx * 0.54, b4y = carinaY + rx * 0.82;
+      ctx.strokeStyle = obstruction > 0.35 ? tc.error : tc.primary;
+      ctx.globalAlpha = obstruction > 0.35 ? 0.75 : 0.45;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(2.5, trW * 0.55);
+      ctx.beginPath(); ctx.moveTo(cx, carinaY - 2); ctx.quadraticCurveTo(cx + side * rx * 0.22, carinaY + rx * 0.06, b1x, b1y); ctx.stroke();
+      ctx.lineWidth = Math.max(1.6, trW * 0.30);
+      ctx.beginPath();
+      ctx.moveTo(b1x, b1y); ctx.lineTo(b2x, b2y);
+      ctx.moveTo(b1x, b1y); ctx.lineTo(b3x, b3y);
+      ctx.moveTo(b1x, b1y); ctx.lineTo(b4x, b4y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+
+    // Inflamed narrowed bronchial walls if COPD obstruction > 0
+    if (obstruction > 0.1) {
+      const pinchW = (trW * 0.42) * obstruction;
+      ctx.fillStyle = tc.error; ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      ctx.ellipse(cx - trW / 2 + pinchW * 0.4, (topY + carinaY) * 0.52, pinchW, (carinaY - topY) * 0.34, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + trW / 2 - pinchW * 0.4, (topY + carinaY) * 0.52, pinchW, (carinaY - topY) * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Animated Airflow Particles (Cyan O2 down, Golden CO2 rushing UP on Release!)
+    if (flowDir !== 0) {
+      const pCol = flowDir < 0 ? tc.warning : tc.primary;
+      const speed = flowDir < 0 ? 2.4 : 1.0;
+      for (let i = 0; i < 4; i++) {
+        let u = ((t * speed + i * 0.25) % 1);
+        if (flowDir < 0) u = 1 - u;
+        const py = topY + 2 + u * (carinaY - topY + 10);
+        const px = cx + Math.sin(u * 6 + i) * (trW * 0.14);
+        ctx.beginPath(); ctx.arc(px, py, flowDir < 0 ? 3.2 : 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = pCol; ctx.fill();
+      }
+    }
+
+    // Active APRV Valve Collar badge at top of trachea
+    if (valveState) {
+      const isRel = valveState === 'release';
+      const vCol = isRel ? tc.warning : tc.success;
+      const bw = 136, bh = 18;
+      ctx.fillStyle = vCol; ctx.globalAlpha = 0.22;
+      ctx.fillRect(cx - bw / 2, 3, bw, bh);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = vCol; ctx.lineWidth = 1.4;
+      ctx.strokeRect(cx - bw / 2, 3, bw, bh);
+      ctx.fillStyle = isRel ? tc.warning : tc.fg;
+      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(isRel ? '⚡ LIBERACIÓN · SALE CO₂ ↑' : '● P ALTA · MALLA ABIERTA', cx, 12.5);
+    }
+    ctx.restore();
+  }
+
+  function drawMuscularDiaphragm(ctx, cx, baseY, spanW, contraction, violent) {
+    const tc = getColors();
+    const lift = 18 - contraction * 18;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx - spanW, baseY + 12);
+    ctx.quadraticCurveTo(cx - spanW * 0.45, baseY - lift, cx, baseY - lift * 0.45);
+    ctx.quadraticCurveTo(cx + spanW * 0.45, baseY - lift, cx + spanW, baseY + 12);
+    ctx.strokeStyle = violent ? tc.error : tc.muted;
+    ctx.lineWidth = violent ? 4.5 : 3.0;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Subtle muscle shadow band beneath the dome
+    ctx.lineTo(cx + spanW, baseY + 19);
+    ctx.quadraticCurveTo(cx, baseY - lift * 0.15 + 10, cx - spanW, baseY + 19);
+    ctx.closePath();
+    ctx.fillStyle = violent ? tc.error : tc.muted;
+    ctx.globalAlpha = violent ? 0.24 : 0.14;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAnatomicalHeart(ctx, cx, cy, scale, squeeze, beat, mapVal) {
+    const tc = getColors();
+    const danger = mapVal < 65;
+    const hCol = danger ? tc.error : (mapVal < 72 ? tc.warning : '#e05870');
+    const sx = scale * (1 - squeeze * 0.30) * beat;
+    const sy = scale * (1 + squeeze * 0.06) * beat;
+
+    ctx.save();
+    // Superior & Inferior Vena Cava (narrows visibly when lung pressure compresses it!)
+    const vcW = Math.max(5, 16 * scale * (1 - squeeze * 0.65));
+    ctx.fillStyle = '#4b7bec'; ctx.globalAlpha = 0.72;
+    ctx.fillRect(cx - 12 * sx - vcW * 0.5, cy - 58 * scale, vcW, 42 * scale); // SVC
+    ctx.fillRect(cx - 10 * sx - vcW * 0.5, cy + 22 * sy, vcW, 52 * scale);    // IVC
+    ctx.globalAlpha = 1;
+
+    // Flowing venous droplets climbing IVC into Right Atrium (slower when compressed!)
+    const vSpeed = Math.max(0.25, 1.3 - squeeze * 1.0);
+    for (let i = 0; i < 4; i++) {
+      const u = ((st.t * vSpeed + i * 0.25) % 1);
+      const dy = cy + 70 * scale - u * 48 * scale;
+      ctx.beginPath(); ctx.arc(cx - 10 * sx, dy, Math.max(1.8, vcW * 0.26), 0, Math.PI * 2);
+      ctx.fillStyle = '#8ec5ff'; ctx.fill();
+    }
+
+    // Aortic Arch curving out the top
+    ctx.beginPath();
+    ctx.moveTo(cx + 2 * sx, cy - 18 * sy);
+    ctx.bezierCurveTo(cx - 4 * sx, cy - 52 * scale, cx + 26 * sx, cy - 52 * scale, cx + 22 * sx, cy - 22 * sy);
+    ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 6 * scale; ctx.lineCap = 'round'; ctx.stroke();
+
+    // Sculpted Heart Silhouette (RA + RV + LV oblique apex)
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 26 * sy);
+    ctx.bezierCurveTo(cx - 32 * sx, cy - 24 * sy, cx - 34 * sx, cy + 16 * sy, cx + 6 * sx, cy + 38 * sy);
+    ctx.bezierCurveTo(cx + 36 * sx, cy + 20 * sy, cx + 34 * sx, cy - 22 * sy, cx, cy - 26 * sy);
+    ctx.closePath();
+    const hg = ctx.createRadialGradient(cx - 6 * sx, cy - 6 * sy, 4, cx, cy + 4, 42 * scale);
+    hg.addColorStop(0, '#ff8599');
+    hg.addColorStop(0.65, hCol);
+    hg.addColorStop(1, '#7a1c2e');
+    ctx.fillStyle = hg; ctx.globalAlpha = 0.88; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = danger ? tc.error : '#ffb3c0'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Interventricular sulcus highlight (shows RV on screen-left, LV on screen-right)
+    ctx.beginPath();
+    ctx.moveTo(cx - 2 * sx, cy - 12 * sy);
+    ctx.quadraticCurveTo(cx + 4 * sx, cy + 8 * sy, cx + 6 * sx, cy + 32 * sy);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.4; ctx.stroke();
+
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`MAP ${mapVal}`, cx, cy + 6 * sy);
+    ctx.restore();
+  }
+
+  function drawAlveolarAcinusMesh(ctx, w, h, endPct, ipeep, t) {
+    const tc = getColors();
+    ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5, cy = h * 0.58;
+    const isCollapsed = endPct < 50;
+    const isOverFull = endPct > 78;
+    const col = isCollapsed ? tc.error : (isOverFull ? tc.warning : tc.success);
+    const collapseAmt = isCollapsed ? Math.min(1, (50 - endPct) / 36) : 0;
+
+    // Terminal Respiratory Bronchiole feeding the acinus from top
+    ctx.save();
+    ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.5; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, 4); ctx.lineTo(cx - 9, 26);
+    ctx.moveTo(cx + 9, 4); ctx.lineTo(cx + 9, 26);
+    ctx.stroke();
+    // Valve gate closing across bronchiole
+    ctx.fillStyle = col; ctx.globalAlpha = 0.85;
+    ctx.fillRect(cx - 17, 11, 34, 5);
+    ctx.globalAlpha = 1;
+
+    // 19-cell Concentric Hexagonal Alveolar Mesh (Malla de Mead)
+    const baseR = 16.5 * (0.72 + (endPct / 100) * 0.36);
+    const dx = baseR * Math.sqrt(3);
+    const dy = baseR * 1.5;
+    const coords = [
+      [0, 0],
+      [-1, 0], [1, 0], [-0.5, -1], [0.5, -1], [-0.5, 1], [0.5, 1],
+      [-2, 0], [2, 0], [-1.5, -1], [1.5, -1], [-1.5, 1], [1.5, 1],
+      [-1, -2], [0, -2], [1, -2], [-1, 2], [0, 2], [1, 2]
+    ];
+
+    coords.forEach(([gx, gy], idx) => {
+      const px = cx + gx * dx * (1 - collapseAmt * 0.20);
+      const py = cy + gy * dy * (1 - collapseAmt * 0.34);
+      if (py < 24 || py > h - 10) return;
+      const breath = 1 + Math.sin(t * 2.5 + idx) * 0.025;
+      const cellPinch = collapseAmt * (0.55 + (gy > 0 ? 0.35 : 0.1));
+      drawHexPolygon(ctx, px, py, baseR * 0.94 * breath, baseR * 0.94 * breath, cellPinch);
+
+      ctx.fillStyle = col;
+      ctx.globalAlpha = isCollapsed ? 0.28 : (isOverFull ? 0.24 : 0.16);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = isCollapsed ? 1.8 : 1.5;
+      ctx.stroke();
+
+      // Inner surfactant sheen (open) or swirling CO2 dot (overfull)
+      if (isOverFull) {
+        ctx.beginPath();
+        ctx.arc(px + Math.cos(t * 2 + idx) * 3, py + Math.sin(t * 2 + idx) * 3, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = tc.warning; ctx.fill();
+      } else if (!isCollapsed) {
+        ctx.beginPath();
+        ctx.arc(px - baseR * 0.22, py - baseR * 0.22, 2.0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
+      }
+    });
+
+    // Curving Perialveolar Capillary Vessel weaving around the honeycomb + moving RBCs!
+    ctx.beginPath();
+    ctx.moveTo(10, cy + 28);
+    ctx.bezierCurveTo(w * 0.28, cy + 54, w * 0.72, cy + 54, w - 10, cy + 22);
+    ctx.strokeStyle = isCollapsed ? 'rgba(124, 107, 240, 0.55)' : 'rgba(255, 107, 107, 0.55)';
+    ctx.lineWidth = 4.5; ctx.stroke();
+
+    for (let i = 0; i < 8; i++) {
+      const u = ((t * 0.28 + i / 8) % 1);
+      const x = 10 + u * (w - 20);
+      const y = cy + 26 + Math.sin(u * Math.PI) * 22;
+      ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+      // Blue venous blood entering left -> turns crimson red across open mesh, stays purple-blue if collapsed (shunt)!
+      ctx.fillStyle = (u < 0.28 || isCollapsed) ? '#7c6bf0' : '#ff5e6c';
+      ctx.fill();
+    }
+
+    // Crisp bottom micro-badge
+    ctx.fillStyle = tc.muted; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Auto-PEEP ${ipeep.toFixed(1)} cmH₂O`, 8, h - 7);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = isCollapsed ? '#9b87f5' : '#ff6b6b';
+    ctx.fillText(isCollapsed ? 'Capilar: Shunt (sin O₂)' : 'Capilar: O₂ normal', w - 8, h - 7);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // STEP 1: CLASSIC VS APRV ANATOMICAL MESH + CRYSTAL-CLEAR RELEASE PHASE
   // =========================================================================
   function renderLevel1() {
     const tn = st.t % 4.0;
     const normInsp = tn < 1.0;
     const normFrac = normInsp ? Math.sin((tn / 1.0) * Math.PI * 0.5) : Math.exp(-(tn - 1.0) / 0.55);
-    document.getElementById('l1-norm-g').setAttribute('transform', `translate(110,92) scale(${(0.78 + normFrac * 0.24).toFixed(3)})`);
+    const normCollapse = st.l1Sick ? Math.max(0, Math.min(1, (0.55 - normFrac) / 0.55)) : 0;
+
     document.getElementById('l1-norm-phase').textContent = normInsp ? 'INSPIRA (1s)' : 'ESPIRA (3s)';
-    const nCol = (st.l1Sick && normFrac < 0.35) ? 'var(--error)' : 'var(--success)';
-    const nR = (st.l1Sick && normFrac < 0.35) ? 5.5 : 9.5;
-    ['l1-norm-alv1', 'l1-norm-alv2'].forEach(id => { const el = document.getElementById(id); el.setAttribute('fill', nCol); el.setAttribute('r', String(nR)); });
-    document.getElementById('l1-norm-txt').textContent = st.l1Sick ? (normFrac < 0.35 ? 'Base colapsada en espiración (atelectrauma)' : 'Se abre de golpe al insuflar') : 'Pulmón sano se mantiene abierto';
+    document.getElementById('l1-norm-txt').textContent = st.l1Sick
+      ? (normCollapse > 0.35 ? 'Malla basal colapsada en espiración (atelectrauma)' : 'Reapertura brusca de la malla')
+      : 'Malla sana estable en todo el ciclo';
+
+    // Draw Conventional Artistic Thorax Canvas
+    {
+      const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l1-norm'));
+      const tc = getColors();
+      ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
+      const cx = w * 0.5, cy = h * 0.56;
+      const sc = 0.82 + normFrac * 0.18;
+      const rx = Math.min(w * 0.37, 74) * sc, ry = Math.min(h * 0.34, 62) * sc;
+      drawMuscularDiaphragm(ctx, cx, cy + ry * 0.85, rx * 1.15, normInsp ? normFrac * 0.55 : 0.1, false);
+      drawHexMeshInsideLung(ctx, cx - 5, cy, -1, rx, ry, { basalCollapse: normCollapse, hexR: 8.5, t: st.t });
+      drawHexMeshInsideLung(ctx, cx + 5, cy, 1, rx, ry, { basalCollapse: normCollapse, hexR: 8.5, t: st.t });
+      drawAnatomicalAirway(ctx, cx, 10, cy - ry * 0.38, rx, { flowDir: normInsp ? 1 : -1, t: st.t });
+    }
 
     const tHigh = 5.0;
     const cycA = tHigh + st.l1Gate;
@@ -853,33 +1261,40 @@
     const relFrac = inRel ? Math.exp(-(ta - tHigh) / 0.45) : 1.0;
     const endPct = Math.round(Math.exp(-st.l1Gate / 0.45) * 100);
     const highBoost = (st.l1High - 14) / 20 * 0.14;
-    const aprvScale = 0.84 + highBoost + (inRel ? (relFrac - 1.0) * 0.28 : Math.sin(st.t * 2.2) * 0.018);
-    document.getElementById('l1-aprv-g').setAttribute('transform', `translate(110,98) scale(${aprvScale.toFixed(3)})`);
+    const aprvSc = 0.88 + highBoost + (inRel ? (relFrac - 1.0) * 0.24 : Math.sin(st.t * 2.2) * 0.015);
+    const aprvCollapse = (st.l1Sick && endPct < 48)
+      ? Math.min(1, (inRel ? (1 - relFrac) * 1.15 : 0.35) * ((50 - endPct) / 30))
+      : 0;
+    const aprvStress = st.l1High >= 31 ? (st.l1High - 29) / 6 : 0;
 
-    const gb = document.getElementById('l1-gate-box'), gt = document.getElementById('l1-gate-txt'), ap = document.getElementById('l1-aprv-phase');
-    const co2Arrows = document.getElementById('l1-co2-arrows');
+    const ap = document.getElementById('l1-aprv-phase');
     if (inRel) {
-      gb.setAttribute('fill', 'var(--warning)'); gb.setAttribute('stroke', 'var(--warning)');
-      gt.textContent = `LIBERACIÓN (${st.l1Gate.toFixed(2)}s) · SALE CO₂`;
       ap.textContent = 'LIBERACIÓN'; ap.style.color = 'var(--warning)';
-      co2Arrows.setAttribute('opacity', '1');
     } else {
-      gb.setAttribute('fill', 'var(--success)'); gb.setAttribute('stroke', 'var(--success)');
-      gt.textContent = `PRESIÓN ALTA (${st.l1High} cmH₂O) · ABIERTO`;
       ap.textContent = 'FASE ALTA'; ap.style.color = 'var(--success)';
-      co2Arrows.setAttribute('opacity', '0');
     }
-    const aprvColl = st.l1Sick && endPct < 48 && inRel && relFrac < 0.55;
-    ['l1-aprv-alv1', 'l1-aprv-alv2'].forEach(id => {
-      const el = document.getElementById(id);
-      el.setAttribute('fill', aprvColl ? 'var(--error)' : 'var(--success)');
-      el.setAttribute('r', aprvColl ? '6' : '10.5');
-    });
     const pctHigh = Math.round((tHigh / cycA) * 100);
     document.getElementById('l1-aprv-txt').textContent = (st.l1Sick && endPct < 48)
-      ? '⚠ Liberación muy larga: el alvéolo alcanzó a colapsar'
-      : `${pctHigh}% del ciclo arriba · liberación corta (${st.l1Gate.toFixed(2)} s)`;
+      ? '⚠ Liberación muy larga: la malla basal alcanzó a colapsar'
+      : `${pctHigh}% del ciclo abierto · liberación corta (${st.l1Gate.toFixed(2)} s)`;
     document.getElementById('stage-pill').textContent = inRel ? '⚡ EN LIBERACIÓN (sale CO₂)' : `✓ En P alta (${pctHigh}% ciclo)`;
+
+    // Draw APRV Artistic Thorax Canvas
+    {
+      const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l1-aprv'));
+      const tc = getColors();
+      ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
+      const cx = w * 0.5, cy = h * 0.59;
+      const rx = Math.min(w * 0.37, 74) * aprvSc, ry = Math.min(h * 0.32, 58) * aprvSc;
+      drawMuscularDiaphragm(ctx, cx, cy + ry * 0.85, rx * 1.15, inRel ? 0.1 : 0.35 + Math.sin(st.t * 2.2) * 0.12, false);
+      drawHexMeshInsideLung(ctx, cx - 5, cy, -1, rx, ry, { basalCollapse: aprvCollapse, stress: aprvStress, hexR: 8.5, t: st.t });
+      drawHexMeshInsideLung(ctx, cx + 5, cy, 1, rx, ry, { basalCollapse: aprvCollapse, stress: aprvStress, hexR: 8.5, t: st.t });
+      drawAnatomicalAirway(ctx, cx, 24, cy - ry * 0.38, rx, {
+        flowDir: inRel ? -1 : 1,
+        valveState: inRel ? 'release' : 'high',
+        t: st.t
+      });
+    }
 
     // Comparative Pressure Curve Highlighting the Yellow Release Phase
     const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l1'));
@@ -1145,26 +1560,27 @@
     iBar.style.width = `${Math.max(6, Math.min(100, endPct))}%`;
     iBar.style.background = dotCol;
 
-    // Physically deform the alveolus below so the user SEES what 75% vs 30% vs 90% means!
-    const alv = document.getElementById('l3-alv-body');
+    // Draw LIVE Microscopic 19-cell Hexagonal Alveolar Mesh (Malla de Mead + Capilares!)
+    {
+      const mCanvas = sizeCanvas(document.getElementById('canvas-l3-mesh'));
+      drawAlveolarAcinusMesh(mCanvas.ctx, mCanvas.w, mCanvas.h, endPct, ipeep, st.t);
+    }
     const alvLbl = document.getElementById('l3-alv-lbl');
-    const alvSub = document.getElementById('l3-alv-sub');
-    const valve = document.getElementById('l3-valve');
-    const rx = Math.round(22 + (endPct / 100) * 34);
-    const ry = Math.round(14 + (endPct / 100) * 28);
-    alv.setAttribute('rx', String(rx)); alv.setAttribute('ry', String(ry));
-    alv.setAttribute('fill', dotCol); alv.setAttribute('stroke', dotCol);
-    valve.setAttribute('fill', dotCol);
+    const capTxt = document.getElementById('l3-cap-txt');
+    alvLbl.style.color = dotCol;
 
     if (endPct < 50) {
-      alvLbl.textContent = 'APLASTADO ⛔'; alvSub.textContent = 'Se escapó casi todo el aire';
-      document.getElementById('l3-alv-explain').innerHTML = `Dejaste salir aire hasta <strong>−${cutFlow} L/min (${endPct}%)</strong>: casi no quedó colchón interno (${ipeep} cmH₂O). El alvéolo <strong>colapsa</strong> y se daña al reabrirse. Acorta T baja.`;
+      alvLbl.textContent = 'MALLA COLAPSADA ⛔';
+      capTxt.textContent = 'Capilar morado (Shunt): sangre pasa sin recibir O₂ porque la malla colapsó.';
+      document.getElementById('l3-alv-explain').innerHTML = `Dejaste salir aire hasta <strong>−${cutFlow} L/min (${endPct}%)</strong>: casi no quedó colchón (${ipeep} cmH₂O). Las paredes hexagonales se <strong>aplastan</strong> y sufren atelectrauma al reabrirse. Acorta T baja.`;
     } else if (endPct > 78) {
-      alvLbl.textContent = 'MUY LLENO ⚠'; alvSub.textContent = 'Casi no salió CO₂';
-      document.getElementById('l3-alv-explain').innerHTML = `Cortaste muy pronto en <strong>−${cutFlow} L/min (${endPct}%)</strong>: el alvéolo queda abierto (${ipeep} cmH₂O), pero salió muy poco aire y el <strong>CO₂ se acumula</strong>.`;
+      alvLbl.textContent = 'CO₂ RETENIDO ⚠';
+      capTxt.textContent = 'Hexágonos abiertos pero con gas CO₂ acumulado adentro (falta ventilación).';
+      document.getElementById('l3-alv-explain').innerHTML = `Cortaste muy pronto en <strong>−${cutFlow} L/min (${endPct}%)</strong>: la malla queda abierta (${ipeep} cmH₂O), pero salió muy poco aire y el <strong>CO₂ se acumula</strong>.`;
     } else {
-      alvLbl.textContent = 'ABIERTO ✓'; alvSub.textContent = `Colchón ${ipeep} cmH₂O`;
-      document.getElementById('l3-alv-explain').innerHTML = `¡Exacto! Aunque P baja = 0, al cortar en <strong>−${cutFlow} L/min (${endPct}%)</strong> quedan <strong>${ipeep} cmH₂O</strong> de aire adentro: bota CO₂ y evita el colapso.`;
+      alvLbl.textContent = 'MALLA ABIERTA ✓';
+      capTxt.textContent = 'Sangre se oxigena en rojo brillante alrededor de los hexágonos abiertos.';
+      document.getElementById('l3-alv-explain').innerHTML = `¡Exacto! Aunque P baja = 0, al cortar en <strong>−${cutFlow} L/min (${endPct}%)</strong> quedan <strong>${ipeep} cmH₂O</strong> dentro de la malla: bota CO₂ y las paredes compartidas evitan el colapso.`;
     }
 
     const co2 = Math.min(92, Math.max(28, Math.round(32 + (endPct - 45) * 0.72)));
@@ -1176,7 +1592,7 @@
     setBar('fx-safe-bar', 'fx-safe-val', Math.min(100, ipeep * 3.8), `Auto-PEEP ${ipeep}`, endPct < 50 ? '--error' : (endPct > 78 ? '--warning' : '--success'));
 
     if (endPct >= 50 && endPct <= 78) {
-      setVerdict('Corte ideal', '--success', `Corte al ${endPct}% PEF (Zona Verde)`, `Salió aire suficiente para limpiar CO₂ (${co2} mmHg) y quedó un colchón interno de ${ipeep} cmH₂O manteniendo abierto el alvéolo.`);
+      setVerdict('Corte ideal', '--success', `Corte al ${endPct}% PEF (Zona Verde)`, `Salió aire suficiente para limpiar CO₂ (${co2} mmHg) y quedó un colchón interno de ${ipeep} cmH₂O manteniendo abierta la malla alveolar.`);
     } else if (endPct < 50) {
       setVerdict('Colapso', '--error', `Corte muy bajo (${endPct}% < 50%)`, `T baja de ${st.l3Tl.toFixed(2)} s vació demasiado el pulmón: perdiste la presión protectora (${ipeep} cmH₂O). Acorta T baja a la izquierda.`);
     } else {
@@ -1185,47 +1601,62 @@
   }
 
   // =========================================================================
-  // STEP 4: CRYSTAL-CLEAR ANATOMICAL DIAGRAMS (NO CONFUSING "X-RAY" GRAPH!)
+  // STEP 4: FULL ARTISTIC THORACIC ANATOMY (HEXAGONAL LUNG MESH + HEART + AIRWAY)
   // =========================================================================
   function renderLevel4() {
     const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l4'));
     const tc = getColors(), fs = fontScale();
     ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
 
-    const cx = w * 0.5, cy = h * 0.48;
+    const cx = w * 0.5, cy = h * 0.50;
     const breath = Math.sin(st.t * 2.6);
 
     if (st.l4Danger === 'psili') {
-      // Visual: Ventilator pushing +28 DOWN + Diaphragm pulling -Pmus DOWN = Total Alveolar Stretch!
+      // Sculpted bilateral lung mesh stretched between +28 Ventilator push & -Pmus Diaphragm pull!
       const pVent = 28;
       const pTot = pVent + st.l4Pmus;
       const danger = pTot > 34;
+      const stress = Math.max(0, Math.min(1, (pTot - 28) / 18));
       const col = danger ? tc.error : (pTot > 30 ? tc.warning : tc.success);
-      const stretch = 1 + Math.max(0, breath) * (st.l4Pmus / 22) * 0.24;
+      const effortWave = Math.max(0, breath) * (st.l4Pmus / 22);
+      const rx = Math.min(w * 0.27, 108) * (1 + effortWave * 0.14);
+      const ry = Math.min(h * 0.30, 88) * (1 + effortWave * 0.18);
 
-      // Top Ventilator push arrow (+28)
-      ctx.fillStyle = tc.primary; ctx.font = `bold ${Math.round(12 * fs)}px sans-serif`; ctx.textAlign = 'center';
-      ctx.fillText(`Ventilador empuja desde arriba: +${pVent} cmH₂O`, cx, 22);
-      ctx.strokeStyle = tc.primary; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(cx, 30); ctx.lineTo(cx, 58); ctx.moveTo(cx - 8, 50); ctx.lineTo(cx, 58); ctx.lineTo(cx + 8, 50); ctx.stroke();
+      // Top ventilator push banner & glowing arrows
+      ctx.fillStyle = tc.primary; ctx.font = `bold ${Math.round(11.5 * fs)}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(`Ventilador empuja desde arriba: +${pVent} cmH₂O`, cx, 18);
 
-      // Central Alveolus / Lung stretching visibly!
-      const rx = 74 * stretch, ry = 46 * stretch;
-      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = col; ctx.globalAlpha = 0.20; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = col; ctx.lineWidth = danger ? 4 : 2.5; ctx.stroke();
+      // Muscular diaphragm violently pulling downward!
+      drawMuscularDiaphragm(ctx, cx, cy + ry * 0.90 + effortWave * 14, rx * 1.32, 0.25 + effortWave * 0.95, danger);
+      // Downward tension arrows on diaphragm
+      if (st.l4Pmus >= 6) {
+        ctx.strokeStyle = tc.error; ctx.lineWidth = 2.6;
+        [-rx * 0.6, 0, rx * 0.6].forEach(dx => {
+          const ay = cy + ry * 0.88 + effortWave * 12;
+          ctx.beginPath(); ctx.moveTo(cx + dx, ay - 6); ctx.lineTo(cx + dx, ay + 12);
+          ctx.moveTo(cx + dx - 5, ay + 6); ctx.lineTo(cx + dx, ay + 12); ctx.lineTo(cx + dx + 5, ay + 6); ctx.stroke();
+        });
+      }
 
-      ctx.fillStyle = tc.fg; ctx.font = `bold ${Math.round(13 * fs)}px ui-monospace, monospace`;
-      ctx.fillText(`Estiramiento real (Ptp): ${pTot} cmH₂O`, cx, cy - 6);
-      ctx.fillStyle = col; ctx.font = `bold ${Math.round(11 * fs)}px sans-serif`;
-      ctx.fillText(danger ? '⛔ PELIGRO P-SILI (sobreestiramiento oculto)' : '✓ Estiramiento seguro (esfuerzo suave)', cx, cy + 14);
+      // Sculpted hexagonal lung meshes glowing with tensile stress
+      drawHexMeshInsideLung(ctx, cx - 10, cy, -1, rx, ry, { stress, hexR: 10, t: st.t });
+      drawHexMeshInsideLung(ctx, cx + 10, cy, 1, rx, ry, { stress, hexR: 10, t: st.t });
+      drawAnatomicalAirway(ctx, cx, 26, cy - ry * 0.36, rx, { flowDir: 1, t: st.t });
 
-      // Bottom Diaphragm pulling DOWN (-Pmus)
-      const dy = cy + ry + 26 + Math.max(0, breath) * (st.l4Pmus * 0.7);
-      ctx.beginPath(); ctx.moveTo(cx - 110, dy + 12); ctx.quadraticCurveTo(cx, dy - 16, cx + 110, dy + 12);
-      ctx.strokeStyle = tc.error; ctx.lineWidth = 4; ctx.stroke();
-      ctx.fillStyle = tc.error; ctx.font = `bold ${Math.round(11.5 * fs)}px sans-serif`;
-      ctx.fillText(`Diafragma jala hacia abajo: −${st.l4Pmus} cmH₂O  (Suma total = ${pVent} + ${st.l4Pmus} = ${pTot})`, cx, h - 14);
+      // Clean floating center Ptp callout pill
+      const pillW = Math.min(w - 24, 240);
+      ctx.fillStyle = tc.card; ctx.globalAlpha = 0.92;
+      ctx.fillRect(cx - pillW / 2, cy - 16, pillW, 38);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+      ctx.strokeRect(cx - pillW / 2, cy - 16, pillW, 38);
+      ctx.fillStyle = tc.fg; ctx.font = `bold ${Math.round(12 * fs)}px ui-monospace, monospace`;
+      ctx.fillText(`Ptp real = ${pVent} + ${st.l4Pmus} = ${pTot} cmH₂O`, cx, cy - 1);
+      ctx.fillStyle = col; ctx.font = `bold ${Math.round(10 * fs)}px sans-serif`;
+      ctx.fillText(danger ? '⛔ SOBREESTIRAMIENTO DE MALLA (P-SILI)' : '✓ Estiramiento seguro de la malla', cx, cy + 14);
+
+      ctx.fillStyle = tc.error; ctx.font = `bold ${Math.round(11 * fs)}px sans-serif`;
+      ctx.fillText(`Diafragma jala hacia abajo: −${st.l4Pmus} cmH₂O`, cx, h - 10);
 
       document.getElementById('stage-pill').textContent = `Pantalla marca 28 · Real = ${pTot} cmH₂O`;
       setBar('fx-o2-bar', 'fx-o2-val', 95, '95% SpO₂', '--chart-1');
@@ -1234,93 +1665,73 @@
       setBar('fx-safe-bar', 'fx-safe-val', Math.min(100, pTot * 2), `Ptp ${pTot} cmH₂O`, danger ? '--error' : '--success');
       setVerdict(danger ? 'Peligro P-SILI' : 'Seguro', danger ? '--error' : '--success',
         danger ? `Presión real oculta: ${pTot} cmH₂O` : `Esfuerzo suave controlado (${pTot} cmH₂O)`,
-        danger ? `La pantalla solo muestra 28, pero el esfuerzo violento del paciente (−${st.l4Pmus}) se SUMA y desgarra el alvéolo. Trata fiebre/dolor y titula sedación.`
-               : `Con esfuerzo suave (Pmus ${st.l4Pmus}) el diafragma ayuda a ventilar las bases sin lesionar el alvéolo.`);
+        danger ? `La pantalla solo muestra 28, pero el esfuerzo violento del paciente (−${st.l4Pmus}) se SUMA y desgarra la malla alveolar. Trata fiebre/dolor y titula sedación.`
+               : `Con esfuerzo suave (Pmus ${st.l4Pmus}) el diafragma ayuda a ventilar las bases sin lesionar la malla.`);
 
     } else if (st.l4Danger === 'copd') {
-      // Visual: Narrowed bronchi -> air enters easily but CANNOT leave -> trapped balloon!
+      // Sculpted hyper-expanded emphysematous hexagonal lungs + inflamed narrowed bronchi!
       const obs = st.l4Obs / 100;
-      const trap = 1 + obs * 0.34 + Math.sin(st.t * 1.8) * 0.04;
+      const trap = 1 + obs * 0.24 + Math.sin(st.t * 1.8) * 0.03;
       const col = obs > 0.50 ? tc.error : tc.warning;
+      const rx = Math.min(w * 0.28, 112) * trap;
+      const ry = Math.min(h * 0.30, 88) * trap;
 
-      // Trachea & Narrowed Bronchi
-      const lumen = Math.max(4, 18 * (1 - obs * 0.78));
-      ctx.strokeStyle = col; ctx.lineWidth = 3;
-      ctx.strokeRect(cx - 14, 18, 28, 36);
-      // Narrowing walls inside airway
-      ctx.fillStyle = col; ctx.globalAlpha = 0.45;
-      ctx.fillRect(cx - 14, 24, (28 - lumen) / 2, 24);
-      ctx.fillRect(cx + lumen / 2, 24, (28 - lumen) / 2, 24);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = col; ctx.font = `bold ${Math.round(11 * fs)}px sans-serif`; ctx.textAlign = 'center';
-      ctx.fillText(`Bronquio estrecho (${st.l4Obs}% obstrucción) → aire NO alcanza a salir en 0.5 s`, cx, 13);
+      ctx.fillStyle = col; ctx.font = `bold ${Math.round(11.5 * fs)}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(`Bronquio inflamado (${st.l4Obs}% obstrucción) → aire NO sale en 0.5 s`, cx, 18);
 
-      // Overinflated left & right lungs
-      const rx = 56 * trap, ry = 54 * trap;
-      [-78, 78].forEach(dx => {
-        ctx.beginPath(); ctx.ellipse(cx + dx, cy + 20, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fillStyle = col; ctx.globalAlpha = 0.22; ctx.fill(); ctx.globalAlpha = 1;
-        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
-      });
-      ctx.fillStyle = tc.fg; ctx.font = `bold ${Math.round(12 * fs)}px sans-serif`;
-      ctx.fillText('AIRE ATRAPADO', cx - 78, cy + 16);
-      ctx.fillText('AIRE ATRAPADO', cx + 78, cy + 16);
-      ctx.fillStyle = col; ctx.font = `bold ${Math.round(11 * fs)}px ui-monospace, monospace`;
+      // Flattened pushed-down diaphragm (classic COPD hyperinflation!)
+      drawMuscularDiaphragm(ctx, cx, cy + ry * 0.90, rx * 1.25, 0.85, false);
+      drawHexMeshInsideLung(ctx, cx - 10, cy + 4, -1, rx, ry, { trapMist: obs, hexR: 11.5, t: st.t });
+      drawHexMeshInsideLung(ctx, cx + 10, cy + 4, 1, rx, ry, { trapMist: obs, hexR: 11.5, t: st.t });
+      drawAnatomicalAirway(ctx, cx, 26, cy - ry * 0.34, rx, { flowDir: -1, obstruction: obs, t: st.t * 0.35 });
+
       const autoPeep = Math.round(10 + obs * 14);
       const co2 = Math.round(46 + obs * 48);
-      ctx.fillText(`Auto-PEEP ${autoPeep} cmH₂O · PaCO₂ ${co2} mmHg`, cx, h - 14);
+      ctx.fillStyle = col; ctx.font = `bold ${Math.round(11.5 * fs)}px ui-monospace, monospace`;
+      ctx.fillText(`Hiperinsuflación · Auto-PEEP ${autoPeep} cmH₂O · PaCO₂ ${co2} mmHg`, cx, h - 10);
 
       document.getElementById('stage-pill').textContent = `EPOC · Auto-PEEP ${autoPeep} · Contraindicado`;
       setBar('fx-o2-bar', 'fx-o2-val', Math.round(95 - obs * 12), `${Math.round(95 - obs * 12)}% SpO₂`, '--warning');
       setBar('fx-co2-bar', 'fx-co2-val', Math.max(10, 95 - co2), `${co2} mmHg`, '--error');
       setBar('fx-pef-bar', 'fx-pef-val', Math.round(62 + obs * 28), `${Math.round(62 + obs * 28)}% PEF`, '--error');
       setBar('fx-safe-bar', 'fx-safe-val', Math.min(100, autoPeep * 4), `Atrapamiento ${autoPeep}`, '--error');
-      setVerdict('Contraindicado', '--error', 'Atrapamiento aéreo en EPOC / Asma', `Con bronquios obstruidos (${st.l4Obs}%), 0.5 s es demasiado corto para vaciar el pulmón: se infla cada ciclo, retiene CO₂ (${co2} mmHg) y aprieta el corazón.`);
+      setVerdict('Contraindicado', '--error', 'Atrapamiento aéreo en EPOC / Asma', `Con bronquios estrechos (${st.l4Obs}%), 0.5 s es demasiado corto para vaciar la malla pulmonar: se infla cada ciclo, retiene CO₂ (${co2} mmHg) y aplana el diafragma.`);
 
     } else {
-      // Visual: High P-alta inflating both lungs and visibly SQUEEZING the heart & vena cava in the middle!
+      // Bilateral expanded hexagonal lung meshes visibly compressing the sculpted beating Heart & Vena Cava!
       const phVal = st.l4Ph;
       const squeeze = Math.max(0, (phVal - 16) / 20); // 0..1
       const map = Math.round(88 - squeeze * 38);
       const danger = map < 65;
       const col = danger ? tc.error : (map < 72 ? tc.warning : tc.success);
+      const rx = Math.min(w * 0.27, 108) * (0.94 + squeeze * 0.22);
+      const ry = Math.min(h * 0.31, 90) * (0.94 + squeeze * 0.14);
+      const heartGap = Math.max(14, 34 - squeeze * 22);
 
-      // Lungs expanding inward toward the heart
-      const lungPush = squeeze * 26;
-      [-1, 1].forEach(side => {
-        ctx.beginPath();
-        ctx.ellipse(cx + side * (105 - lungPush), cy + 6, 62 + squeeze * 18, 72 + squeeze * 12, 0, 0, Math.PI * 2);
-        ctx.fillStyle = tc.primary; ctx.globalAlpha = 0.20; ctx.fill(); ctx.globalAlpha = 1;
-        ctx.strokeStyle = tc.primary; ctx.lineWidth = 2.5; ctx.stroke();
-        // Inward squeeze arrows
-        ctx.strokeStyle = col; ctx.lineWidth = 3;
-        const ax = cx + side * (56 - lungPush * 0.5);
-        ctx.beginPath(); ctx.moveTo(ax + side * 20, cy + 6); ctx.lineTo(ax, cy + 6); ctx.stroke();
-      });
+      ctx.fillStyle = tc.fg; ctx.font = `bold ${Math.round(11.5 * fs)}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(`P alta = ${phVal} cmH₂O → ${danger ? '⛔ Pulmones aprietan vena cava y corazón derecho' : '✓ Retorno venoso al corazón conservado'}`, cx, 18);
 
-      // Vena Cava (narrowing with pressure!)
-      const vcW = Math.max(6, 22 - squeeze * 15);
-      ctx.fillStyle = tc.c1; ctx.globalAlpha = 0.65;
-      ctx.fillRect(cx - vcW / 2, cy + 44, vcW, 50);
-      ctx.globalAlpha = 1;
+      drawMuscularDiaphragm(ctx, cx, cy + ry * 0.92, rx * 1.45, 0.35 + squeeze * 0.35, false);
+      drawHexMeshInsideLung(ctx, cx - heartGap, cy + 2, -1, rx, ry, { stress: squeeze * 0.75, hexR: 9.5, t: st.t });
+      drawHexMeshInsideLung(ctx, cx + heartGap, cy + 2, 1, rx, ry, { stress: squeeze * 0.75, hexR: 9.5, t: st.t });
+      drawAnatomicalAirway(ctx, cx, 24, cy - ry * 0.45, rx * 0.85, { flowDir: 1, t: st.t });
 
-      // Heart in the center getting compressed!
-      const beat = 1 + Math.sin(st.t * 6.5) * 0.05;
-      const hrX = Math.max(18, (36 - squeeze * 16)) * beat;
-      const hrY = 38 * beat;
-      ctx.beginPath(); ctx.ellipse(cx, cy + 8, hrX, hrY, 0, 0, Math.PI * 2);
-      ctx.fillStyle = col; ctx.globalAlpha = 0.30; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+      // Beating Sculpted Heart + Narrowing Vena Cava right in the mediastinum!
+      const beat = 1 + Math.sin(st.t * 6.5) * 0.055;
+      drawAnatomicalHeart(ctx, cx + 4, cy + 16, Math.min(1.08, h / 290), squeeze, beat, map);
 
-      ctx.fillStyle = tc.fg; ctx.font = `bold ${Math.round(11 * fs)}px sans-serif`; ctx.textAlign = 'center';
-      ctx.fillText('CORAZÓN', cx, cy + 6);
-      ctx.font = `bold ${Math.round(10.5 * fs)}px ui-monospace, monospace`; ctx.fillStyle = col;
-      ctx.fillText(`MAP ${map}`, cx, cy + 22);
+      // Inward compression arrows when squeezing heart
+      if (squeeze > 0.3) {
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+        [-1, 1].forEach(side => {
+          const ax = cx + side * (46 - squeeze * 12);
+          ctx.beginPath(); ctx.moveTo(ax + side * 22, cy + 12); ctx.lineTo(ax, cy + 12);
+          ctx.moveTo(ax + side * 7, cy + 7); ctx.lineTo(ax, cy + 12); ctx.lineTo(ax + side * 7, cy + 17); ctx.stroke();
+        });
+      }
 
-      ctx.fillStyle = tc.fg; ctx.font = `bold ${Math.round(11.5 * fs)}px sans-serif`;
-      ctx.fillText(`P alta = ${phVal} cmH₂O → ${danger ? '⛔ Aprieta vena cava y corazón derecho' : '✓ Retorno venoso conservado'}`, cx, 22);
       ctx.fillStyle = tc.muted; ctx.font = `${Math.round(10.5 * fs)}px sans-serif`;
-      ctx.fillText('Vena cava (sangre que vuelve al corazón)', cx, h - 10);
+      ctx.fillText('Vena cava inferior (sangre venosa azul subiendo al corazón derecho)', cx, h - 8);
 
       document.getElementById('stage-pill').textContent = `P alta ${phVal} → MAP ${map} mmHg`;
       setBar('fx-o2-bar', 'fx-o2-val', 96, '96% SpO₂', '--chart-1');
@@ -1329,7 +1740,7 @@
       setBar('fx-safe-bar', 'fx-safe-val', Math.max(15, map), `MAP ${map} mmHg`, danger ? '--error' : (map < 72 ? '--warning' : '--success'));
       setVerdict(danger ? 'Hipotensión' : 'Estable', danger ? '--error' : (map < 72 ? '--warning' : '--success'),
         danger ? `Corazón comprimido (MAP ${map} mmHg)` : `Hemodinamia tolerada (MAP ${map} mmHg)`,
-        danger ? `Subir P alta a ${phVal} cmH₂O mantiene SpO₂ en 96%, pero aprieta la vena cava y desploma la presión arterial. Baja P alta o evalúa volumen.`
+        danger ? `Subir P alta a ${phVal} cmH₂O mantiene SpO₂ en 96%, pero la malla hiperinflada aprieta la vena cava y desploma la presión arterial. Baja P alta o evalúa volumen.`
                : `Con P alta en ${phVal} cmH₂O la sangre aún logra llenar bien el ventrículo derecho (MAP ${map} mmHg).`);
     }
   }
