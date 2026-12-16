@@ -46,3 +46,7 @@ TracingsMD,TM-3,Increase PEEP 5->15 (+2m),VC-CMV,377,16,15,27.0,21.0,0.1,6.0,7.5
 TracingsMD,TM-5,PC-CMV + C x0.50,PC-CMV,299,16,5,20.0,,0.0,4.5,7.64,22.8,154,100,VTe collapses 667->299 mL triggering Low MV and Low VTe alarms
 TracingsMD,TM-6,PC (VT target) + C x0.50,PRVC,416,16,5,20.0,,0.0,6.6,7.54,28.7,141,99,Auto-regulates back to target ~400 mL
 TracingsMD,TM-7,VC-CMV Severe Bronchospasm,VC-CMV,376,16,5,32.0,13.0,1.5,6.0,,27.3,123,99,Raw triples 11->33 Ppeak 18->32 Pplat unchanged iPEEP 1.5
+OpenVentSim,OVS-1,Cipulli 2026 Case 1 ARDS H1N1,VC,480,24,12,,,0.0,11.5,,48.7,84,,Qs=0.27 VD_Enghoff=0.50 (true 0.47) P/F=129
+OpenVentSim,OVS-2,Cipulli 2026 Case 2 Pneumococcal ARDS,VC,380,28,14,,,0.0,10.6,,58.4,66,,Qs=0.42 VD_Enghoff=0.56 overestimates true 0.52 due to shunt
+OpenVentSim,OVS-3,Cipulli 2026 Case 3 Severe Asthma,VC,650,8,5,,,14.0,5.2,,57.2,,,Auto-PEEP 14 yields EtCO2 63 > PaCO2 57.2 (negative VD/VT -0.10)
+OpenVentSim,OVS-4,Cipulli 2026 Case 4 COVID PEEP 18->10,VC,480,18,10,,18.1,0.0,8.6,,42.8,,,Pplat 30->18.1 Crs 40->59 PaCO2 45.9->42.8 via Fowler dead space drop

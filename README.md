@@ -1,8 +1,8 @@
-# Ventilación Mecánica Lab — Ingeniería Inversa de 7 Ecosistemas y Simulador Didáctico
+# Ventilación Mecánica Lab — Ingeniería Inversa de 8 Ecosistemas y Simulador Didáctico
 
-Base de conocimiento técnica, datasets experimentales y simulador interactivo de ventilación mecánica en tiempo real construido a partir de la ingeniería inversa exhaustiva de **7 plataformas de simulación clínica** (**8 simuladores web interactivos + planillas VBA de Vanderbilt**).
+Base de conocimiento técnica, datasets experimentales y simulador interactivo de ventilación mecánica en tiempo real construido a partir de la ingeniería inversa exhaustiva de **8 plataformas de simulación clínica** (**9 simuladores web/open-source + planillas VBA de Vanderbilt**).
 
-> **Simulador en vivo (GitHub Pages)**: una vez activado Pages en el repositorio, podrás abrirlo desde cualquier PC o celular en:
+> **Simulador en vivo (GitHub Pages)**: accesible desde cualquier PC o celular en:
 > `https://frverao-max.github.io/ventilacion-mecanica-lab/`
 > *(También puedes descargar `index.html` o `simulator/index.html` y abrirlo sin internet en cualquier navegador).*
 
@@ -17,7 +17,7 @@ ventilacion-mecanica-lab/
 ├── simulator/
 │   └── index.html                             # Copia organizada del Simulador Interactivo v2.0
 ├── docs/
-│   ├── 00_matriz_comparativa_global.md        # Comparación lado a lado de los 7 ecosistemas / 8 simuladores
+│   ├── 00_matriz_comparativa_global.md        # Comparación lado a lado de los 8 ecosistemas / 9 simuladores
 │   ├── 01_xlung.md                            # xLung Live & Classic (4 modos, 11 perfiles, Davenport, Xpharma)
 │   ├── 02_rtmaven.md                          # RTMaven (6 modos, Pes/PL, EFL, Stress Index, EIT, 14 escenarios)
 │   ├── 03_society_mv.md                       # SMV Vento (Poder Mecánico 5 comp., P-V histéresis) + Ben Fabry
@@ -25,10 +25,11 @@ ventilacion-mecanica-lab/
 │   ├── 05_canvent_vanderbilt.md               # Vanderbilt CANVENT / SAVE-ME (100 pacientes, MAP/CO/fluidos)
 │   ├── 06_venteducation.md                    # VentEducation / VentSim (14 modos Inv/VNI, fugas, secreciones)
 │   ├── 07_tracingsmd.md                       # TracingsMD (Kitware Pulse 4.3.2, cinética CO₂/O₂, ABG real)
-│   └── 08_matriz_combinaciones_fisiologia.md  # Manual maestro: 15 modos, matrices causa→efecto, 9 asincronías y ecuaciones
+│   ├── 08_matriz_combinaciones_fisiologia.md  # Manual maestro: 15 modos, matrices causa→efecto, 9 asincronías y ecuaciones
+│   └── 09_open_vent_sim.md                    # Open Vent Sim v3.12 MIT (código fuente: 4 máquinas, NAVA/EAdi, Starling, Cipulli 2026)
 └── data/
-    ├── simuladores_catalogo.json              # Catálogo estructurado en JSON de los 8 simuladores
-    └── experimentos_respuestas.csv            # Dataset CSV con ~47 experimentos empíricos entrada → salida
+    ├── simuladores_catalogo.json              # Catálogo estructurado en JSON de los 9 simuladores
+    └── experimentos_respuestas.csv            # Dataset CSV con 51 corridas empíricas entrada → salida
 ```
 
 ---

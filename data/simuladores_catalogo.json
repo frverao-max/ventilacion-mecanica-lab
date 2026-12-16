@@ -1,8 +1,8 @@
 {
   "generated_at": "2026-12-16",
   "repository": "frverao-max/ventilacion-mecanica-lab",
-  "total_ecosystems": 7,
-  "total_interactive_web_simulators": 8,
+  "total_ecosystems": 8,
+  "total_interactive_web_simulators": 9,
   "simulators": [
     {
       "id": "xlung",
@@ -140,6 +140,24 @@
         "Realistic CO2 (20 min) vs O2 (5 min) equilibration kinetics",
         "Simulated 30s ABG analyzer draw with Lactate, BE, A-a, PaCO2-EtCO2",
         "Absolute Lung Volume (FRC) + Dynamic Alveolus View + Baroreflex HR compensation"
+      ]
+    },
+    {
+      "id": "open_vent_sim",
+      "name": "Open Vent Sim v3.12.0 (MIT Open Source)",
+      "urls": ["https://github.com/fedebarra/open-vent-sim"],
+      "engine": "Deterministic 200 Hz ODE + Starling EFL + 8-slice EIT + 3-compartment Riley Gas Exchange (Cipulli 2026)",
+      "environments": ["anestesia", "invasiva", "niv", "alto-flusso"],
+      "modes": ["VC", "PC", "PRVC", "PS", "SIMV", "CPAP", "PAV+", "NEURO (EAdi/NAVA)", "AF (HFNC)"],
+      "presets_count": 8,
+      "additive_mechanics_pictures": 8,
+      "published_cases_count": 9,
+      "unique_features": [
+        "Open-source TypeScript codebase (MIT, Advances in Simulation 2026)",
+        "4 machines in 1: Anesthesia workstation (Sevo/Des/Iso/N2O/APL/Soda lime), Invasive ICU, NIV (>95% leak auto-pause), High-Flow Oxygen (ROX index)",
+        "NEURO (NAVA) with 4-lead esophageal ECG catheter placement, NME & phrenic nerve lesion",
+        "RAMIC-I real ICU asynchrony clusters + cough mechanics + LAN classroom instructor console",
+        "Cipulli 2026 dead space model (shunt effect on PaCO2, negative VD/VT in severe asthma, PEEP-dependent Fowler dead space)"
       ]
     }
   ]
