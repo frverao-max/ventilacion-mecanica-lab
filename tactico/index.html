@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TACTICAL VENTILATION PROTOCOL // SIMULATOR HUD v5.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #090b0e;
+      --metal-dark: #14181e;
+      --metal-mid: #1d232b;
+      --metal-hi: #2e3642;
+      --metal-edge: #465060;
+      --molten: #ff571a;
+      --molten-bright: #ff7e38;
+      --molten-dim: rgba(255, 87, 26, 0.22);
+      --crimson: #ff2938;
+      --cyan: #3ee4ff;
+      --cyan-dim: rgba(62, 228, 255, 0.18);
+      --ok: #3be898;
+      --chrome: #e6eef7;
+      --muted: #8c9aab;
+      --font-hud: 'Rajdhani', sans-serif;
+      --font-title: 'Chakra Petch', sans-serif;
+      --font-rank: 'Orbitron', sans-serif;
+      --font-mono: 'Share Tech Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scrollbar-gutter: stable; }
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(ellipse at 50% 44%, rgba(34, 72, 92, 0.22) 0%, rgba(9, 11, 14, 0.96) 66%),
+        repeating-linear-gradient(128deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px, transparent 1px, transparent 5px);
+      color: var(--chrome);
+      font-family: var(--font-hud);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* =========================================================================
+       ARMORED TITANIUM OUTER CHASSIS
+       ========================================================================= */
+    .chassis {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 10px 14px 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* TOP ARMORED VISOR HEADER */
+    .hud-header {
+      position: relative;
+      background: linear-gradient(180deg, #272e38 0%, #151920 65%, #101318 100%);
+      border: 1.5px solid var(--metal-edge);
+      clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
+      padding: 8px 18px 10px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 8px 24px rgba(0,0,0,0.65);
+    }
+    .hud-header::before, .hud-header::after {
+      content: ''; position: absolute; top: 3px; width: 130px; height: 4px;
+      background: linear-gradient(90deg, transparent, var(--molten), var(--molten-bright));
+      box-shadow: 0 0 12px var(--molten);
+    }
+    .hud-header::before { left: 26px; }
+    .hud-header::after { right: 26px; transform: scaleX(-1); }
+
+    .hdr-row-1 {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hdr-title {
+      font-family: var(--font-title); font-size: 1.02rem; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome);
+      text-shadow: 0 1px 8px rgba(0,0,0,0.9);
+    }
+    .hdr-title span { color: var(--molten-bright); }
+
+    .hdr-cases { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .steel-btn {
+      font-family: var(--font-title); font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 5px 10px; cursor: pointer;
+      color: var(--muted);
+      background: linear-gradient(180deg, #232a34 0%, #151920 100%);
+      border: 1px solid var(--metal-edge);
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      transition: all 0.14s ease;
+    }
+    .steel-btn:hover { color: var(--chrome); border-color: var(--molten-bright); }
+    .steel-btn[data-active="true"] {
+      color: #0b0d10;
+      background: linear-gradient(180deg, var(--molten-bright) 0%, var(--molten) 100%);
+      border-color: var(--molten-bright);
+      box-shadow: 0 0 12px rgba(255, 87, 26, 0.45);
+    }
+    .steel-btn.cyan-btn[data-active="true"] {
+      background: linear-gradient(180deg, #7ef0ff 0%, var(--cyan) 100%);
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(62, 228, 255, 0.45);
+    }
+
+    /* DMC5 PULMONARY DRIVE RANK SUB-BANNER */
+    .rank-strip {
+      margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .chevrons {
+      display: inline-flex; gap: 4px; align-items: center;
+    }
+    .chev {
+      width: 9px; height: 11px; background: var(--molten);
+      transform: skewX(-24deg); box-shadow: 0 0 8px rgba(255,87,26,0.7);
+    }
+    .rank-center {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-family: var(--font-title); font-size: 0.86rem; font-weight: 700; letter-spacing: 0.1em;
+    }
+    .rank-badge {
+      font-family: var(--font-rank); font-size: 1.15rem; font-weight: 800;
+      color: var(--molten-bright); letter-spacing: 0.08em;
+      text-shadow: 0 0 14px rgba(255, 87, 26, 0.85);
+      min-width: 3.1rem; display: inline-block; text-align: center;
+    }
+    .rank-badge.ok { color: var(--cyan); text-shadow: 0 0 14px rgba(62, 228, 255, 0.85); }
+    .rank-badge.err { color: var(--crimson); text-shadow: 0 0 16px rgba(255, 41, 56, 0.95); }
+
+    /* =========================================================================
+       MAIN 3-ZONE COCKPIT (TACHOMETERS | 3D THORAX + SCOPE | CHROME TELEMETRY)
+       ========================================================================= */
+    .cockpit {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 278px minmax(0, 1fr) 292px;
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 1120px) {
+      .cockpit { grid-template-columns: 1fr; }
+    }
+
+    /* ARMORED PANEL BASE */
+    .armor-panel {
+      background:
+        linear-gradient(155deg, rgba(44, 52, 64, 0.55) 0%, rgba(18, 22, 28, 0.96) 45%, rgba(12, 15, 20, 0.98) 100%);
+      border: 1.5px solid var(--metal-edge);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -2px 8px rgba(0,0,0,0.6), 0 10px 26px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    /* LEFT FLANK: MECHANICAL TACHOMETER BAY */
+    .tach-bay {
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+      padding: 12px 12px 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .bay-head {
+      font-family: var(--font-title); font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase;
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.09);
+    }
+    .bay-head span:last-child { color: var(--molten-bright); }
+
+    .tach-card {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 6px 4px;
+      background: radial-gradient(circle at 50% 48%, rgba(255, 87, 26, 0.08), rgba(8, 10, 14, 0.65) 72%);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+    }
+    .tach-label-row {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 0 8px;
+    }
+    .tach-name {
+      font-family: var(--font-title); font-size: 0.86rem; font-weight: 700;
+      letter-spacing: 0.1em; color: var(--chrome);
+    }
+    .tach-hint { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
+
+    .tach-dial-wrap {
+      position: relative; width: 146px; height: 146px; cursor: ns-resize; touch-action: none;
+    }
+    .tach-dial-wrap svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .tach-readout {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    .tach-val {
+      font-family: var(--font-rank); font-size: 1.52rem; font-weight: 800;
+      color: #ffffff; font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 12px rgba(255, 126, 56, 0.45); line-height: 1;
+    }
+    .tach-unit { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
+
+    .tach-steps {
+      display: flex; align-items: center; gap: 8px; width: 100%; justify-content: center; margin-top: 1px;
+    }
+    .t-step {
+      width: 34px; height: 22px; font-family: var(--font-rank); font-size: 0.9rem; font-weight: 700;
+      color: var(--chrome); background: linear-gradient(180deg, #2b333f 0%, #151920 100%);
+      border: 1px solid var(--metal-edge); cursor: pointer;
+      clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    }
+    .t-step:hover { border-color: var(--molten-bright); color: var(--molten-bright); }
+
+    .release-trigger {
+      width: 100%; padding: 9px 10px; cursor: pointer;
+      font-family: var(--font-title); font-size: 0.82rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; color: #0a0c0e;
+      background: linear-gradient(180deg, #ff8f44 0%, #ff5414 100%);
+      border: 1px solid #ffaa6b;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      box-shadow: 0 0 16px rgba(255, 87, 26, 0.42);
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+    .release-trigger:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    /* CENTER STAGE: 3D THORAX VISOR + BLAZING DUAL OSCILLOSCOPE */
+    .center-stage {
+      display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+
+    .thorax-chamber {
+      position: relative;
+      flex: 1;
+      min-height: 370px;
+      background: radial-gradient(circle at 50% 48%, #0e1c26 0%, #070a0d 65%, #050709 100%);
+      border: 1.5px solid var(--metal-edge);
+      clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 18px);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Real 3D Translucent Thorax Layer blended seamlessly on pure black! */
+    #thorax-img-wrap {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    #thorax-img {
+      height: 104%; width: auto; max-width: 100%; object-fit: contain;
+      mix-blend-mode: screen;
+      opacity: 0.94;
+      transform-origin: 50% 50%;
+      will-change: transform, filter;
+    }
+    #canvas-reticle {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+    }
+
+    /* DUAL BLAZING OSCILLOSCOPE MONITOR */
+    .scope-panel {
+      height: 178px;
+      padding: 8px 10px;
+      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .scope-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted);
+    }
+    .scope-hdr strong { color: var(--molten-bright); }
+    .scope-hdr .cy { color: var(--cyan); }
+    .scope-wrap {
+      flex: 1; background: #070a0d; border: 1px solid #2b3542; border-radius: 3px; overflow: hidden;
+    }
+    #canvas-scope { width: 100%; height: 100%; display: block; }
+
+    /* RIGHT FLANK: CHROME TELEMETRY & ARMORED ABG */
+    .tele-bay {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+
+    .chrome-gauge {
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      padding: 11px 14px 12px;
+      display: grid; grid-template-columns: 1fr 78px; align-items: center; gap: 6px;
+    }
+    .cg-label {
+      font-family: var(--font-title); font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 0.08em; color: var(--muted);
+    }
+    .cg-num {
+      font-family: var(--font-rank); font-size: 2.55rem; font-weight: 800; line-height: 1.02;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #ffffff 0%, #c6d5e6 55%, #8ea0b5 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.8));
+    }
+    .cg-unit { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); margin-left: 2px; }
+    .cg-sub { font-family: var(--font-mono); font-size: 0.72rem; color: var(--cyan); margin-top: 2px; }
+    .cg-arc { width: 78px; height: 92px; }
+
+    /* ARMORED ABG MONITOR */
+    .abg-box {
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      padding: 10px 13px;
+    }
+    .abg-title {
+      font-family: var(--font-title); font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase;
+      padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 7px;
+      display: flex; justify-content: space-between;
+    }
+    .abg-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 0.92rem; padding: 3.5px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
+    }
+    .abg-row:last-child { border-bottom: none; }
+    .abg-k { color: var(--molten-bright); display: flex; align-items: center; gap: 6px; }
+    .abg-k span { color: var(--chrome); }
+    .abg-right { display: flex; align-items: center; gap: 8px; }
+    .abg-v { font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; }
+    .abg-warn {
+      font-size: 0.82rem; color: var(--molten-bright); opacity: 0.18; transition: opacity 0.18s;
+    }
+    .abg-warn.lit { opacity: 1; text-shadow: 0 0 8px var(--molten); }
+    .abg-warn.crit { opacity: 1; color: var(--crimson); text-shadow: 0 0 10px var(--crimson); }
+
+    /* LIVE IMPACT FEED INSIDE RIGHT FLANK */
+    .live-hud-feed {
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      padding: 9px 12px;
+      border-left: 3px solid var(--molten) !important;
+      min-height: 82px;
+    }
+    .feed-title {
+      font-family: var(--font-title); font-size: 0.74rem; font-weight: 700;
+      letter-spacing: 0.1em; color: var(--molten-bright); text-transform: uppercase;
+      display: flex; justify-content: space-between; margin-bottom: 4px;
+    }
+    #feed-text { font-size: 0.82rem; line-height: 1.35; color: var(--chrome); }
+
+    /* BOTTOM ARMORED TELEMETRY & QUICK CONTROLS BAR */
+    .hud-footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 14px;
+      clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+    }
+    .foot-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .foot-cell {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #10141a; border: 1px solid var(--metal-hi);
+      padding: 4px 10px; font-family: var(--font-mono); font-size: 0.82rem;
+    }
+    .foot-cell .fk { color: var(--muted); font-size: 0.72rem; }
+    .foot-cell .fv { color: #ffffff; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .mini-adj {
+      width: 20px; height: 20px; border: 1px solid var(--metal-edge); background: #1e252f;
+      color: var(--chrome); font-weight: 700; cursor: pointer; line-height: 1;
+    }
+    .mini-adj:hover { border-color: var(--molten-bright); color: var(--molten-bright); }
+
+    /* MOUSE-HOVER FLOATING SIGLA POPOVER (ARMORED TITANIUM STYLE) */
+    #hover-popover {
+      position: fixed; z-index: 9999; pointer-events: none; max-width: 310px;
+      background: linear-gradient(160deg, #1e242e 0%, #0f1318 100%);
+      border: 1.5px solid var(--molten);
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      padding: 9px 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      display: none;
+    }
+    #hover-popover.show { display: block; }
+    .hp-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+    .hp-sigla {
+      font-family: var(--font-rank); font-size: 0.7rem; font-weight: 800;
+      padding: 2px 6px; background: var(--molten); color: #0a0c0e;
+    }
+    .hp-name { font-family: var(--font-title); font-size: 0.84rem; font-weight: 700; color: var(--cyan); }
+    .hp-body { font-size: 0.8rem; color: var(--chrome); line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <div class="chassis">
+
+    <!-- TOP ARMORED HEADER -->
+    <header class="hud-header">
+      <div class="hdr-row-1">
+        <div class="hdr-title" data-tip="hud_title">
+          TACTICAL VENTILATION PROTOCOL <span>//</span> SIMULATOR HUD v5.0
+        </div>
+        <div class="hdr-cases">
+          <button class="steel-btn" data-case="tcav_ok" data-active="true" data-tip="c_tcav">1 · TCAV™ Óptimo</button>
+          <button class="steel-btn" data-case="tlow_col" data-active="false" data-tip="c_col">2 · Colapso (T-low)</button>
+          <button class="steel-btn" data-case="psili" data-active="false" data-tip="c_psili">3 · P-SILI (Drive)</button>
+          <button class="steel-btn" data-case="pneu80" data-active="false" data-tip="c_pneu">4 · Neumonía 80%</button>
+          <button class="steel-btn" data-case="copd" data-active="false" data-tip="c_copd">5 · EPOC</button>
+        </div>
+      </div>
+
+      <div class="rank-strip">
+        <div class="chevrons"><span class="chev"></span><span class="chev"></span><span class="chev"></span><span class="chev"></span></div>
+        <div class="rank-center">
+          <span data-tip="rank">PULMONARY DRIVE: <span id="rank-val" class="rank-badge">SSS</span></span>
+          <span style="color:var(--metal-edge)">//</span>
+          <span data-tip="ie">VENTILATION RATIO: <strong id="hdr-ie" style="color:var(--molten-bright);font-family:var(--font-mono)">10.0 : 1</strong></span>
+          <span style="color:var(--metal-edge)">//</span>
+          <span data-tip="ptp">Ptp REAL: <strong id="hdr-ptp" style="color:var(--cyan);font-family:var(--font-mono)">25.3 cmH₂O</strong></span>
+        </div>
+        <div class="chevrons"><span class="chev"></span><span class="chev"></span><span class="chev"></span><span class="chev"></span></div>
+      </div>
+    </header>
+
+    <!-- MAIN 3-ZONE ARMORED COCKPIT -->
+    <main class="cockpit">
+
+      <!-- LEFT FLANK: 3 MECHANICAL TACHOMETER ROTARY DIALS -->
+      <aside class="armor-panel tach-bay">
+        <div class="bay-head"><span>REV ENGINE / PRESSURE STATUS</span><span>GIRAR O −/+</span></div>
+
+        <!-- DIAL 1: P-HIGH / P-INSP -->
+        <div class="tach-card" data-tip="phigh">
+          <div class="tach-label-row">
+            <span class="tach-name" id="lbl-d1">P-HIGH</span>
+            <span class="tach-hint" id="hint-d1">MAX: 35</span>
+          </div>
+          <div class="tach-dial-wrap" id="dial-phigh" data-dial="phigh"></div>
+          <div class="tach-steps">
+            <button class="t-step" data-adj="phigh" data-delta="-2">−</button>
+            <span class="tach-hint">Arrastra o gira</span>
+            <button class="t-step" data-adj="phigh" data-delta="2">+</button>
+          </div>
+        </div>
+
+        <!-- DIAL 2: T-LOW / Ti -->
+        <div class="tach-card" data-tip="tlow">
+          <div class="tach-label-row">
+            <span class="tach-name" id="lbl-d2">T-LOW</span>
+            <span class="tach-hint" id="hint-d2">META: 50–75% PEF</span>
+          </div>
+          <div class="tach-dial-wrap" id="dial-tlow" data-dial="tlow"></div>
+          <div class="tach-steps">
+            <button class="t-step" data-adj="tlow" data-delta="-0.05">−</button>
+            <span class="tach-hint">Liberación CO₂</span>
+            <button class="t-step" data-adj="tlow" data-delta="0.05">+</button>
+          </div>
+        </div>
+
+        <!-- DIAL 3: PEEP / P-LOW -->
+        <div class="tach-card" data-tip="peep">
+          <div class="tach-label-row">
+            <span class="tach-name" id="lbl-d3">PEEP / P-LOW</span>
+            <span class="tach-hint" id="hint-d3">TCAV = 0</span>
+          </div>
+          <div class="tach-dial-wrap" id="dial-peep" data-dial="peep"></div>
+          <div class="tach-steps">
+            <button class="t-step" data-adj="peep" data-delta="-1">−</button>
+            <span class="tach-hint">Presión basal</span>
+            <button class="t-step" data-adj="peep" data-delta="1">+</button>
+          </div>
+        </div>
+
+        <button class="release-trigger" id="btn-release" data-tip="release">⚡ DISPARAR LIBERACIÓN AHORA</button>
+      </aside>
+
+      <!-- CENTER STAGE: 3D TRANSLUCENT THORAX + VISOR RETICLE + BLAZING DUAL OSCILLOSCOPE -->
+      <section class="center-stage">
+        <div class="thorax-chamber" data-tip="thorax">
+          <div id="thorax-img-wrap">
+            <img id="thorax-img" src="./thorax_core.jpg" alt="Tórax anatómico 3D translúcido" />
+          </div>
+          <canvas id="canvas-reticle"></canvas>
+        </div>
+
+        <div class="armor-panel scope-panel" data-tip="scope">
+          <div class="scope-hdr">
+            <span>PRESSURE / cmH₂O &nbsp;·&nbsp; <strong id="sc-peak">P-PEAK: 28</strong> &nbsp;·&nbsp; <strong id="sc-mean">Pm: 25.4</strong></span>
+            <span>FLOW / L/min &nbsp;·&nbsp; <span class="cy" id="sc-flow">EXP-CUT: 68% PEF</span></span>
+          </div>
+          <div class="scope-wrap">
+            <canvas id="canvas-scope"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT FLANK: CHROME SpO2 / PaCO2 CURVED LED ARCS + ARMORED ABG + LIVE FEED -->
+      <aside class="tele-bay">
+        <!-- SpO2 CHROME GAUGE -->
+        <div class="armor-panel chrome-gauge" data-tip="spo2">
+          <div>
+            <div class="cg-label">SpO₂</div>
+            <div><span id="m-spo2" class="cg-num">96</span><span class="cg-unit">%</span></div>
+            <div class="cg-sub" id="m-do2-sub">DO₂ 918 mL/min · Shunt 12%</div>
+          </div>
+          <svg class="cg-arc" id="arc-spo2" viewBox="0 0 80 96"></svg>
+        </div>
+
+        <!-- PaCO2 CHROME GAUGE -->
+        <div class="armor-panel chrome-gauge" data-tip="paco2">
+          <div>
+            <div class="cg-label">PaCO₂</div>
+            <div><span id="m-paco2" class="cg-num">42</span><span class="cg-unit">mmHg</span></div>
+            <div class="cg-sub" id="m-vd-sub" style="color:var(--molten-bright)">VD/VT 34% · MAP 78</div>
+          </div>
+          <svg class="cg-arc" id="arc-paco2" viewBox="0 0 80 96"></svg>
+        </div>
+
+        <!-- ARMORED ABG MONITOR -->
+        <div class="armor-panel abg-box" data-tip="abg">
+          <div class="abg-title"><span>ARTERIAL BLOOD GAS // ABG MONITOR</span><span id="abg-status" style="color:var(--ok)">COMPENSADO</span></div>
+          <div class="abg-row"><span class="abg-k">▸ <span>pH</span></span><span class="abg-right"><span id="g-ph" class="abg-v">7.39</span><span id="w-ph" class="abg-warn">⚠</span></span></div>
+          <div class="abg-row"><span class="abg-k">▸ <span>PaO₂</span></span><span class="abg-right"><span id="g-po2" class="abg-v">92</span><span id="w-po2" class="abg-warn">⚠</span></span></div>
+          <div class="abg-row"><span class="abg-k">▸ <span>HCO₃⁻</span></span><span class="abg-right"><span id="g-hco3" class="abg-v">24.2</span><span id="w-hco3" class="abg-warn">⚠</span></span></div>
+          <div class="abg-row"><span class="abg-k">▸ <span>SaO₂</span></span><span class="abg-right"><span id="g-sao2" class="abg-v">96%</span><span id="w-sao2" class="abg-warn">⚠</span></span></div>
+          <div class="abg-row"><span class="abg-k">▸ <span>BE</span></span><span class="abg-right"><span id="g-be" class="abg-v">+0.2</span><span id="w-be" class="abg-warn">⚠</span></span></div>
+        </div>
+
+        <!-- LIVE ACTION FEED -->
+        <div class="armor-panel live-hud-feed" data-tip="feed">
+          <div class="feed-title"><span>⚡ DIAGNÓSTICO EN VIVO</span><span id="feed-tag">ACTIVO</span></div>
+          <div id="feed-text">Arrastra cualquier <strong>tacómetro mecánico</strong> a la izquierda (o usa −/+) y observa la respuesta del tórax 3D, curvas y gasometría.</div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- BOTTOM ARMORED TELEMETRY & QUICK CONTROLS -->
+    <footer class="armor-panel hud-footer">
+      <div class="foot-group">
+        <div class="foot-cell" data-tip="fio2">
+          <span class="fk">FiO₂</span>
+          <button class="mini-adj" data-adj="fio2" data-delta="-5">−</button>
+          <span id="f-fio2" class="fv">55%</span>
+          <button class="mini-adj" data-adj="fio2" data-delta="5">+</button>
+        </div>
+        <div class="foot-cell" data-tip="thigh">
+          <span class="fk" id="fk-thigh">T-HIGH</span>
+          <button class="mini-adj" data-adj="thigh" data-delta="-0.5">−</button>
+          <span id="f-thigh" class="fv">4.5s</span>
+          <button class="mini-adj" data-adj="thigh" data-delta="0.5">+</button>
+        </div>
+        <div class="foot-cell" data-tip="pmus">
+          <span class="fk">Pmus</span>
+          <button class="mini-adj" data-adj="pmus" data-delta="-2">−</button>
+          <span id="f-pmus" class="fv">5</span>
+          <button class="mini-adj" data-adj="pmus" data-delta="2">+</button>
+        </div>
+        <div class="foot-cell" data-tip="mv"><span class="fk">MV</span><span id="f-mv" class="fv">6.8 L/m</span></div>
+        <div class="foot-cell" data-tip="vt"><span class="fk">Vrel / Vt</span><span id="f-vt" class="fv">440 mL</span></div>
+      </div>
+
+      <div class="foot-group">
+        <button class="steel-btn cyan-btn" id="btn-mode-aprv" data-active="true" data-tip="mode_aprv">MODE: APRV / TCAV</button>
+        <button class="steel-btn cyan-btn" id="btn-mode-vcv" data-active="false" data-tip="mode_vcv">MODE: VCV / PEEP</button>
+        <button class="steel-btn" id="btn-pause" data-active="false">⏸ PAUSA</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- FLOATING SIGLA POPOVER -->
+  <div id="hover-popover">
+    <div class="hp-head">
+      <span id="hp-sigla" class="hp-sigla"></span>
+      <span id="hp-name" class="hp-name"></span>
+    </div>
+    <div id="hp-body" class="hp-body"></div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CASES = {
+    tcav_ok:  { mode: 'APRV', phigh: 26, tlow: 0.40, peep: 0,  thigh: 4.0, fio2: 55, pmus: 5,  cst: 38, raw: 11, shunt: 46, thresh: 28, copd: false, label: 'TCAV™ Óptimo' },
+    tlow_col: { mode: 'APRV', phigh: 26, tlow: 1.05, peep: 0,  thigh: 4.5, fio2: 55, pmus: 4,  cst: 38, raw: 11, shunt: 48, thresh: 28, copd: false, label: 'Colapso (T-low largo)' },
+    psili:    { mode: 'APRV', phigh: 28, tlow: 0.45, peep: 0,  thigh: 5.0, fio2: 60, pmus: 18, cst: 34, raw: 10, shunt: 42, thresh: 28, copd: false, label: 'Riesgo P-SILI' },
+    pneu80:   { mode: 'VCV',  phigh: 24, tlow: 0.90, peep: 5,  thigh: 4.0, fio2: 65, pmus: 2,  cst: 32, raw: 10, shunt: 48, thresh: 18, copd: false, label: 'Neumonía SpO₂ 80%' },
+    copd:     { mode: 'APRV', phigh: 24, tlow: 0.35, peep: 0,  thigh: 4.5, fio2: 45, pmus: 5,  cst: 65, raw: 22, shunt: 18, thresh: 21, copd: true,  label: 'EPOC (Peligro)' }
+  };
+
+  const DIAL_CFG = {
+    phigh: { min: 12, max: 36, step: 1,    redAt: 30, unit: 'cmH₂O', fmt: v => String(Math.round(v)) },
+    tlow:  { min: 0.20, max: 1.20, step: 0.05, redAt: 0.75, unit: 's', fmt: v => Number(v).toFixed(2) },
+    peep:  { min: 0,  max: 22, step: 1,    redAt: 18, unit: 'cmH₂O', fmt: v => String(Math.round(v)) }
+  };
+
+  const TIP_DICT = {
+    hud_title: ['HUD v5.0', 'Consola Táctica de Ventilación', 'Interfaz de titanio cepillado inspirada en DOOM × DMC5 con física respiratoria real, tacómetros giratorios y tórax 3D animado.'],
+    rank: ['DRIVE RANK', 'Calidad de Titulación (SSS → D)', 'SSS/S = pulmón protegido y oxigenado · A/B = requiere ajuste fino · C/D = peligro de colapso, P-SILI o sobredistensión.'],
+    ie: ['I : E', 'Relación Inspiración / Espiración', 'En APRV es invertida (ej. 10:1, ~90% del ciclo arriba). En VCV es convencional (ej. 1:2.5).'],
+    ptp: ['Ptp', 'Presión Transpulmonar Real', 'Ptp = Palv − Ppl. Suma la presión del ventilador más el esfuerzo negativo del diafragma (Pmus). Meta segura ≤ 30 cmH₂O.'],
+    phigh: ['P-HIGH / Pinsp', 'Presión Alta Sostenida', 'Arrastra el tacómetro arriba/abajo, usa la rueda del mouse o −/+. Sube reclutamiento y SpO₂; >30 cmH₂O sobredistiende y baja MAP.'],
+    tlow: ['T-LOW', 'Duración de Liberación (o Ti)', 'En APRV controla el corte del flujo espiratorio (meta 50–75% PEF). Muy largo (>0.75 s) colapsa las bases; muy corto retiene CO₂.'],
+    peep: ['PEEP / P-LOW', 'Presión Basal', 'En APRV/TCAV se deja en 0 cmH₂O (T-low mantiene Auto-PEEP). En modo VCV sube PEEP (5 → 16) para reclutar Neumonía 80% (sobre 18 sobredistiende!).'],
+    release: ['LIBERACIÓN', 'Disparo Manual de Fase de Liberación', 'Abre la válvula en este instante para observar la caída de presión, la salida rápida de CO₂ y el rebote en el tórax 3D.'],
+    thorax: ['TÓRAX 3D', 'Visor Biométrico en Vivo', 'El tórax expande al ritmo real. Brillo cian = ventilación segura · Foco naranja-rojo = estrés/P-SILI/sobredistensión · Sombra basal roja = colapso.'],
+    scope: ['OSCILOSCOPIO', 'Presión (Naranja) y Flujo (Cian)', 'Trazo en tiempo real a 60 FPS. En APRV busca que el flujo espiratorio cian corte al 50–75% de su pico antes de volver a subir.'],
+    spo2: ['SpO₂', 'Saturación Arterial de Oxígeno (%)', 'Acompañada de DO₂ (transporte real de O₂) y Shunt efectivo.'],
+    paco2: ['PaCO₂', 'Presión Arterial de CO₂ (mmHg)', 'Normal 35–45 mmHg. Si sube, acorta T-HIGH (más liberaciones/min) o aumenta respiración espontánea suave.'],
+    abg: ['ABG', 'Monitor de Gasometría Arterial', 'Los triángulos ⚠ se iluminan automáticamente cuando pH, PaO₂, HCO₃⁻, SaO₂ o BE salen de rango fisiológico.'],
+    feed: ['EN VIVO', 'Diagnóstico Fisiológico Inmediato', 'Traduce cada movimiento de tacómetro a su impacto clínico real.'],
+    fio2: ['FiO₂', 'Fracción Inspirada de Oxígeno', 'Porcentaje de O₂ administrado (21% a 100%).'],
+    thigh: ['T-HIGH', 'Tiempo en Presión Alta (o FR)', 'En APRV dura 4.0–6.0 s. Acortarlo da más liberaciones/min y baja el CO₂.'],
+    pmus: ['Pmus', 'Esfuerzo Inspiratorio del Paciente', 'Suave (4–6) ayuda al retorno venoso; violento (>14) suma presión oculta y dispara P-SILI.'],
+    mv: ['MV', 'Ventilación Minuto Total (L/min)', 'Volumen movilizado por minuto (liberaciones mecánicas + respiración espontánea).'],
+    vt: ['Vrel / Vt', 'Volumen Corriente / Liberado (mL)', 'Meta protectora habitual: 4–8 mL/kg de peso ideal (~300–540 mL).'],
+    mode_aprv: ['APRV', 'Airway Pressure Release Ventilation', 'CPAP alta prolongada (~90% ciclo) con liberaciones ultracortas (T-LOW) cortadas al 50–75% PEF.'],
+    mode_vcv: ['VCV', 'Ventilación Controlada (Titulación PEEP)', 'Ventilación convencional para probar reclutamiento con PEEP (5 → 16) y sobredistensión (>18) del caso Neumonía 80%.'],
+    c_tcav: ['CASO 1', 'TCAV™ Óptimo', 'APRV bien calibrado: corte ~65% PEF, Ptp segura, rango SSS.'],
+    c_col: ['CASO 2', 'Colapso por T-low Largo', 'T-low en 1.05 s deja escapar el aire (<25% PEF) → atelectrauma basal.'],
+    c_psili: ['CASO 3', 'P-SILI por Drive Violento', 'P-HIGH 28 + Pmus 18 dispara la Ptp real por sobre 42 cmH₂O.'],
+    c_pneu: ['CASO 4', 'Neumonía SpO₂ 80% (Beca)', 'Arranca en VCV con PEEP 5 y SpO₂ ~80%. Gira el tacómetro de PEEP hacia 14–16 para reclutar y pásate de 18 para ver sobredistensión.'],
+    c_copd: ['CASO 5', 'EPOC Obstructivo (Contraindicado)', 'Constante de tiempo larga → atrapamiento masivo y retención de CO₂ en APRV.']
+  };
+
+  const st = { ...CASES.tcav_ok, activeCase: 'tcav_ok', running: true, t: 0, cycleT: 0, history: [], m: null };
+
+  // =========================================================================
+  // REAL PHYSIOLOGY ENGINE (SUPPORTS BOTH APRV/TCAV & VCV/PEEP TITRATION!)
+  // =========================================================================
+  function sao2(pao2, ph, paco2) {
+    if (pao2 <= 0.1) return 0;
+    const ls = 0.48 * (ph - 7.40) + 0.06 * (Math.log10(40) - Math.log10(Math.max(10, paco2)));
+    const ps = pao2 * Math.pow(10, ls);
+    return Math.max(0, Math.min(1, 1 / (23400 / (ps * ps * ps + 150 * ps) + 1)));
+  }
+
+  function evaluate() {
+    const rExp = st.raw + 4.0;
+    const cL = st.cst / 1000.0;
+    const tau = Math.max(0.20, rExp * cL);
+    let tCycle, rr, thFrac, pctPef, peepi, mpaw, pPeak, vrel, overdist, recruitScore;
+
+    if (st.mode === 'APRV') {
+      tCycle = st.thigh + st.tlow;
+      rr = 60 / tCycle;
+      thFrac = st.thigh / tCycle;
+      const decay = Math.exp(-Math.max(0.05, st.tlow - 0.14) / tau);
+      pctPef = Math.round(decay * 100);
+      const dp = Math.max(2, st.phigh - st.peep);
+      peepi = st.peep + dp * decay;
+      mpaw = st.phigh * thFrac + (st.peep + peepi) * 0.5 * (1 - thFrac);
+      pPeak = st.phigh;
+      overdist = Math.max(0, mpaw - (st.thresh - 2)) + (st.copd ? Math.max(0, peepi - 10) * 0.65 : 0);
+      const cEff = Math.max(15, st.cst * (1 - Math.min(0.45, overdist * 0.045)));
+      vrel = Math.max(100, Math.min(950, cEff * Math.max(2, st.phigh - peepi)));
+      const lowPef = Math.max(0, 50 - pctPef) / 50;
+      recruitScore = Math.max(0, Math.min(1, (mpaw - 8) / 14)) * (1 - 0.82 * lowPef);
+    } else {
+      // VCV / PEEP titration mode (Rodrigo's Pneumonia 80% -> recruits up to PEEP 16, overdistends > 18!)
+      rr = Math.max(10, Math.min(34, Math.round(60 / Math.max(1.8, st.thigh))));
+      tCycle = 60 / rr;
+      const ti = Math.min(tCycle * 0.45, Math.max(0.5, st.tlow));
+      thFrac = ti / tCycle;
+      const te = Math.max(0.4, tCycle - ti);
+      const decay = Math.exp(-te / tau);
+      pctPef = Math.round(decay * 100);
+      peepi = st.peep + (st.copd ? decay * 14 : decay * 5);
+      overdist = Math.max(0, st.peep - st.thresh) * 1.35 + Math.max(0, st.phigh - 32) * 0.5;
+      const cEff = Math.max(14, st.cst * (1 - Math.min(0.45, overdist * 0.055)));
+      vrel = Math.max(240, Math.min(720, 440 * (1 - Math.min(0.25, overdist * 0.03))));
+      pPeak = st.peep + (vrel / cEff) + (st.raw * 0.45);
+      mpaw = st.peep + (pPeak - st.peep) * thFrac * 0.65;
+      recruitScore = Math.max(0, Math.min(1, (st.peep - 4) / 12));
+    }
+
+    const ptp = Math.max(6, pPeak - 4 + st.pmus * 1.05);
+    const effShunt = Math.max(5, Math.min(62, st.shunt * (1 - 0.78 * recruitScore) + overdist * 2.1));
+    const spontVt = st.pmus > 0 ? Math.min(480, st.pmus * st.cst * 0.78) : 0;
+    const spontRR = st.pmus > 0 ? Math.min(26, 10 + st.pmus) : 0;
+    const mvTot = Math.max(1.8, (vrel / 1000) * rr + (spontVt / 1000) * spontRR * thFrac);
+
+    const vdZone1 = Math.min(0.28, overdist * 0.038);
+    const vdEff = Math.min(0.72, Math.max(0.26, (145 / Math.max(200, Math.max(vrel, spontVt))) + 0.04 + vdZone1));
+    const va = Math.max(0.8, mvTot * (1 - vdEff));
+    const paco2 = Math.min(115, Math.max(22, (0.863 * 215) / va));
+
+    let lo = 6.8, hi = 7.75;
+    for (let i = 0; i < 24; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (0.0301 * paco2 * Math.pow(10, mid - 6.1) < 24.0 - 14.0 * (mid - 7.40)) lo = mid; else hi = mid;
+    }
+    const ph = 0.5 * (lo + hi);
+    const hco3 = 0.0301 * paco2 * Math.pow(10, ph - 6.1);
+    const be = (hco3 - 24.0) + 14.0 * (ph - 7.40);
+
+    const itpStress = Math.max(0, mpaw - 14) * 0.015 + overdist * 0.052;
+    const co = Math.max(2.2, Math.min(6.0, 5.2 * (1 - Math.min(0.55, itpStress))));
+    const map = Math.round((co / 5.2) * 86);
+
+    const fio2 = st.fio2 / 100;
+    const pAO2 = Math.max(24, fio2 * 713 - paco2 / 0.8);
+    const ccO2 = 1.34 * 14 * sao2(pAO2, ph, paco2) + 0.0031 * pAO2;
+    const qs = effShunt / 100;
+    const avDiff = Math.min(8.2, (215 / 0.8) / (co * 10));
+    const caO2 = Math.max(10.0, ccO2 - (qs / Math.max(0.32, 1 - qs)) * avDiff);
+    let oLo = 15, oHi = 550;
+    for (let i = 0; i < 26; i++) {
+      const mid = 0.5 * (oLo + oHi);
+      if (1.34 * 14 * sao2(mid, ph, paco2) + 0.0031 * mid < caO2) oLo = mid; else oHi = mid;
+    }
+    const pao2 = 0.5 * (oLo + oHi);
+    const spo2 = Math.round(sao2(pao2, ph, paco2) * 100);
+    const do2 = Math.round(co * caO2 * 10);
+
+    // DMC5 Style Clinical Rank (SSS -> D)!
+    let score = 100;
+    if (spo2 < 92) score -= (92 - spo2) * 3.5;
+    if (paco2 > 48) score -= (paco2 - 48) * 1.8;
+    if (ptp > 31) score -= (ptp - 31) * 4.2;
+    if (st.mode === 'APRV' && pctPef < 48) score -= (48 - pctPef) * 1.8;
+    if (overdist > 1.5) score -= overdist * 8;
+    if (st.copd && st.mode === 'APRV') score -= 45;
+    const rank = score >= 92 ? 'SSS' : (score >= 80 ? 'S' : (score >= 66 ? 'A' : (score >= 50 ? 'B' : (score >= 34 ? 'C' : 'D'))));
+
+    const collapseAmt = st.mode === 'APRV'
+      ? Math.max(0, Math.min(1, (52 - pctPef) / 38))
+      : Math.max(0, Math.min(1, (1 - recruitScore) * (st.shunt / 65)));
+    const stressAmt = Math.max(0, Math.min(1, Math.max((ptp - 29) / 16, overdist / 7)));
+
+    return {
+      tCycle, rr, thFrac, tau, pctPef, peepi, mpaw, pPeak, vrel, overdist,
+      ptp, effShunt, mvTot, vdEff, paco2, ph, hco3, be, co, map, pao2, spo2, do2,
+      rank, collapseAmt, stressAmt
+    };
+  }
+
+  // =========================================================================
+  // MECHANICAL TACHOMETER ROTARY DIAL COMPONENT (SVG + DRAG + WHEEL)
+  // =========================================================================
+  function renderTachDial(key) {
+    const wrap = document.getElementById(`dial-${key}`);
+    const cfg = DIAL_CFG[key];
+    const val = st[key];
+    const frac = Math.max(0, Math.min(1, (val - cfg.min) / (cfg.max - cfg.min)));
+    const startDeg = -135, endDeg = 135;
+    const angle = startDeg + frac * (endDeg - startDeg);
+    const isRed = val >= cfg.redAt;
+
+    const rOuter = 68, rArc = 52, cx = 73, cy = 73;
+    const polar = (r, deg) => {
+      const rad = (deg - 90) * Math.PI / 180;
+      return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+    };
+
+    // Cogwheel notches around dark titanium housing
+    let cogs = '';
+    for (let i = 0; i < 12; i++) {
+      const a = i * 30;
+      const [x1, y1] = polar(67, a - 6), [x2, y2] = polar(71, a - 3), [x3, y3] = polar(71, a + 3), [x4, y4] = polar(67, a + 6);
+      cogs += `<polygon points="${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${x3.toFixed(1)},${y3.toFixed(1)} ${x4.toFixed(1)},${y4.toFixed(1)}" fill="#323b47" stroke="#535f70" stroke-width="0.7"/>`;
+    }
+
+    // 22 radial segmented LED rev ticks
+    let segs = '';
+    const N = 22;
+    for (let i = 0; i < N; i++) {
+      const f = i / (N - 1);
+      const deg = startDeg + f * (endDeg - startDeg);
+      const lit = f <= frac + 0.01;
+      const segVal = cfg.min + f * (cfg.max - cfg.min);
+      const col = !lit ? '#222a34' : (segVal >= cfg.redAt ? '#ff2d38' : '#ff6b24');
+      const [x1, y1] = polar(44, deg), [x2, y2] = polar(54, deg);
+      segs += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${lit ? 3.2 : 2.2}" stroke-linecap="round"${lit ? ' filter="url(#glow-m)"' : ''}/>`;
+    }
+
+    // Mechanical glowing orange/red needle
+    const [nx, ny] = polar(56, angle);
+    const [bx, by] = polar(28, angle);
+
+    wrap.innerHTML = `
+      <svg viewBox="0 0 146 146">
+        <defs>
+          <radialGradient id="dial-bg-${key}" cx="50%" cy="42%" r="60%">
+            <stop offset="0%" stop-color="#222a35"/>
+            <stop offset="72%" stop-color="#0f1318"/>
+            <stop offset="100%" stop-color="#07090c"/>
+          </radialGradient>
+          <filter id="glow-m" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="1.8" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        ${cogs}
+        <circle cx="${cx}" cy="${cy}" r="65" fill="url(#dial-bg-${key})" stroke="#4c5768" stroke-width="2.2"/>
+        <circle cx="${cx}" cy="${cy}" r="59" fill="none" stroke="#222a34" stroke-width="1.2"/>
+        ${segs}
+        <circle cx="${cx}" cy="${cy}" r="36" fill="#0d1116" stroke="${isRed ? '#ff3a3a' : '#3d4756'}" stroke-width="1.6"/>
+        <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${isRed ? '#ff3b3b' : '#ff6e26'}" stroke-width="3.2" stroke-linecap="round" filter="url(#glow-m)"/>
+      </svg>
+      <div class="tach-readout">
+        <div class="tach-val" style="color:${isRed ? '#ff6454' : '#ffffff'}">${cfg.fmt(val)}</div>
+        <div class="tach-unit">${cfg.unit}</div>
+      </div>
+    `;
+  }
+
+  function renderCurvedArc(svgId, frac, color, warn) {
+    const svg = document.getElementById(svgId);
+    const N = 14, cx = 12, cy = 48, r = 52;
+    let out = '';
+    for (let i = 0; i < N; i++) {
+      const f = i / (N - 1);
+      const deg = 54 - f * 108; // bottom to top curved right arc
+      const rad = deg * Math.PI / 180;
+      const lit = f <= frac;
+      const c = !lit ? '#222b36' : (warn && f > 0.72 ? '#ff333b' : color);
+      const x1 = cx + (r - 10) * Math.cos(rad), y1 = cy + (r - 10) * Math.sin(rad);
+      const x2 = cx + r * Math.cos(rad), y2 = cy + r * Math.sin(rad);
+      out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${lit ? 4.2 : 3}" stroke-linecap="butt"/>`;
+    }
+    svg.innerHTML = out;
+  }
+
+  function adjustParam(key, delta) {
+    if (key === 'fio2') {
+      st.fio2 = Math.max(21, Math.min(100, st.fio2 + delta));
+      setFeed(`FiO₂ → ${st.fio2}%`, `Ajustaste el oxígeno inspirado a <strong>${st.fio2}%</strong>. Mira la respuesta de <strong>SpO₂</strong> y <strong>PaO₂</strong> en la telemetría derecha.`);
+    } else if (key === 'thigh') {
+      st.thigh = Math.max(2.0, Math.min(9.0, Number((st.thigh + delta).toFixed(1))));
+      setFeed(`T-HIGH → ${st.thigh.toFixed(1)}s`, st.mode === 'APRV'
+        ? `Cambiaste <strong>T-HIGH a ${st.thigh.toFixed(1)} s</strong> (${st.m ? st.m.rr.toFixed(1) : '12'} lib/min). Acortarlo barre más CO₂; alargarlo sube P media y O₂.`
+        : `Ajustaste frecuencia respiratoria a <strong>${Math.round(60 / st.thigh)}/min</strong>.`);
+    } else if (key === 'pmus') {
+      st.pmus = Math.max(0, Math.min(20, st.pmus + delta));
+      setFeed(`Pmus → ${st.pmus}`, st.pmus >= 14
+        ? `⛔ <strong>Esfuerzo violento (Pmus ${st.pmus}):</strong> mira el núcleo alveolar arder en rojo-naranja y la <strong>Ptp real</strong> dispararse (riesgo P-SILI).`
+        : `Esfuerzo diafragmático en <strong>${st.pmus} cmH₂O</strong> (respiración espontánea controlada).`);
+    } else {
+      const cfg = DIAL_CFG[key];
+      const dec = (String(cfg.step).split('.')[1] || '').length;
+      const prev = st[key];
+      st[key] = Math.max(cfg.min, Math.min(cfg.max, Number((st[key] + delta).toFixed(dec))));
+      if (st[key] === prev) return;
+      renderTachDial(key);
+      if (key === 'phigh') {
+        setFeed(`P-HIGH ${prev}→${st.phigh}`, `Giraste <strong>P-HIGH a ${st.phigh} cmH₂O</strong>: sube la presión media y el reclutamiento. ${st.phigh >= 31 ? '⚠ En zona roja: vigila sobredistensión y caída de MAP/DO₂.' : 'Observa el trazo naranja subir en el osciloscopio.'}`);
+      } else if (key === 'tlow') {
+        const mNow = evaluate();
+        setFeed(`T-LOW ${st.tlow.toFixed(2)}s`, `Corte espiratorio en <strong>${mNow.pctPef}% PEF</strong>. ${mNow.pctPef < 48 ? '⛔ Demasiado largo: mira colapsar las bases del tórax 3D y caer la SpO₂.' : (mNow.pctPef > 78 ? '⚠ Muy corto: retiene CO₂.' : '✓ Zona óptima TCAV™ (50–75% PEF).')}`);
+      } else if (key === 'peep') {
+        setFeed(`PEEP ${st.peep}`, st.mode === 'VCV'
+          ? (st.peep > st.thresh ? `⛔ <strong>Sobredistensión (PEEP ${st.peep} > ${st.thresh}):</strong> colapsa capilares, sube PaCO₂ y cae DO₂/SpO₂ automáticamente.` : `✓ <strong>Reclutamiento con PEEP ${st.peep}:</strong> el shunt baja solo y sube SpO₂ en la telemetría.`)
+          : (st.peep > 2 ? `⚠ En TCAV™ subir P-LOW a ${st.peep} frena la salida de CO₂; déjalo en 0 y controla el colapso con T-LOW.` : `✓ P-LOW en ${st.peep} cmH₂O (máximo gradiente de lavado de CO₂).`));
+      }
+    }
+    st.m = evaluate();
+    syncReadouts();
+  }
+
+  function setFeed(tag, html) {
+    document.getElementById('feed-tag').textContent = tag;
+    document.getElementById('feed-text').innerHTML = html;
+  }
+
+  function syncReadouts() {
+    const m = st.m;
+    renderTachDial('phigh'); renderTachDial('tlow'); renderTachDial('peep');
+
+    const rb = document.getElementById('rank-val');
+    rb.textContent = m.rank;
+    rb.className = 'rank-badge ' + ((m.rank === 'SSS' || m.rank === 'S') ? 'ok' : (m.rank === 'D' || m.rank === 'C' ? 'err' : ''));
+
+    const ieTxt = st.mode === 'APRV'
+      ? `${(st.thigh / Math.max(0.15, st.tlow)).toFixed(1)} : 1`
+      : `1 : ${((m.tCycle - st.tlow) / Math.max(0.3, st.tlow)).toFixed(1)}`;
+    document.getElementById('hdr-ie').textContent = ieTxt;
+    document.getElementById('hdr-ptp').textContent = `${m.ptp.toFixed(1)} cmH₂O`;
+    document.getElementById('hdr-ptp').style.color = m.ptp > 31 ? 'var(--crimson)' : 'var(--cyan)';
+
+    document.getElementById('m-spo2').textContent = String(m.spo2);
+    document.getElementById('m-do2-sub').textContent = `DO₂ ${m.do2} mL/m · Shunt ${Math.round(m.effShunt)}%`;
+    renderCurvedArc('arc-spo2', Math.max(0, (m.spo2 - 70) / 30), '#3ee4ff', false);
+
+    document.getElementById('m-paco2').textContent = String(Math.round(m.paco2));
+    document.getElementById('m-vd-sub').textContent = `VD/VT ${Math.round(m.vdEff * 100)}% · MAP ${m.map}`;
+    renderCurvedArc('arc-paco2', Math.min(1, (m.paco2 - 20) / 65), '#ff6b24', true);
+
+    // ABG + warning triangles
+    const setAbg = (id, wid, txt, state) => {
+      document.getElementById(id).textContent = txt;
+      const w = document.getElementById(wid);
+      w.className = 'abg-warn' + (state === 'crit' ? ' crit' : (state === 'warn' ? ' lit' : ''));
+    };
+    setAbg('g-ph', 'w-ph', m.ph.toFixed(2), (m.ph < 7.25 || m.ph > 7.52) ? 'crit' : ((m.ph < 7.35 || m.ph > 7.45) ? 'warn' : ''));
+    setAbg('g-po2', 'w-po2', `${Math.round(m.pao2)}`, m.pao2 < 60 ? 'crit' : (m.pao2 < 75 ? 'warn' : ''));
+    setAbg('g-hco3', 'w-hco3', m.hco3.toFixed(1), (m.hco3 < 19 || m.hco3 > 30) ? 'warn' : '');
+    setAbg('g-sao2', 'w-sao2', `${m.spo2}%`, m.spo2 < 89 ? 'crit' : (m.spo2 < 93 ? 'warn' : ''));
+    setAbg('g-be', 'w-be', `${m.be >= 0 ? '+' : ''}${m.be.toFixed(1)}`, Math.abs(m.be) > 4 ? 'warn' : '');
+    const abgSt = document.getElementById('abg-status');
+    abgSt.textContent = (m.ph < 7.30 || m.spo2 < 90) ? 'CRÍTICO ⛔' : ((m.ph < 7.35 || m.spo2 < 94) ? 'ALERTA ⚠' : 'ESTABLE ✓');
+    abgSt.style.color = (m.ph < 7.30 || m.spo2 < 90) ? 'var(--crimson)' : ((m.ph < 7.35 || m.spo2 < 94) ? 'var(--molten-bright)' : 'var(--ok)');
+
+    document.getElementById('sc-peak').textContent = `P-PEAK: ${Math.round(m.pPeak)}`;
+    document.getElementById('sc-mean').textContent = `Pm: ${m.mpaw.toFixed(1)}`;
+    document.getElementById('sc-flow').textContent = st.mode === 'APRV' ? `EXP-CUT: ${m.pctPef}% PEF` : `AUTO-PEEP: ${m.peepi.toFixed(1)}`;
+
+    document.getElementById('f-fio2').textContent = `${st.fio2}%`;
+    document.getElementById('fk-thigh').textContent = st.mode === 'APRV' ? 'T-HIGH' : 'T-CICLO';
+    document.getElementById('f-thigh').textContent = `${st.thigh.toFixed(1)}s`;
+    document.getElementById('f-pmus').textContent = String(st.pmus);
+    document.getElementById('f-mv').textContent = `${m.mvTot.toFixed(1)} L/m`;
+    document.getElementById('f-vt').textContent = `${Math.round(m.vrel)} mL`;
+
+    document.getElementById('lbl-d1').textContent = st.mode === 'APRV' ? 'P-HIGH' : 'P-LIM / INSP';
+    document.getElementById('lbl-d2').textContent = st.mode === 'APRV' ? 'T-LOW' : 'T-INSP';
+    document.getElementById('lbl-d3').textContent = st.mode === 'APRV' ? 'P-LOW (TCAV=0)' : 'PEEP (RECLUT.)';
+    document.getElementById('hint-d3').textContent = st.mode === 'APRV' ? 'TCAV = 0' : `UMBRAL: ${st.thresh}`;
+    document.getElementById('btn-mode-aprv').dataset.active = st.mode === 'APRV' ? 'true' : 'false';
+    document.getElementById('btn-mode-vcv').dataset.active = st.mode === 'VCV' ? 'true' : 'false';
+  }
+
+  function loadCase(k) {
+    Object.assign(st, CASES[k], { activeCase: k });
+    document.querySelectorAll('[data-case]').forEach(b => b.dataset.active = b.dataset.case === k ? 'true' : 'false');
+    st.m = evaluate();
+    syncReadouts();
+    setFeed(CASES[k].label, k === 'pneu80'
+      ? '<strong>Caso Neumonía 80%:</strong> gira el tacómetro <strong>PEEP</strong> de 5 hacia 14–16 para reclutar y luego pásate de 18 para ver sobredistensión automática.'
+      : `Cargado escenario <strong>${CASES[k].label}</strong>. Gira cualquier tacómetro para corregir o explorar la respuesta en tiempo real.`);
+  }
+
+  // Bind Drag & Mouse Wheel directly on the 3 Tachometer Dials!
+  document.querySelectorAll('[data-dial]').forEach(el => {
+    const key = el.dataset.dial;
+    const cfg = DIAL_CFG[key];
+    let dragging = false, startY = 0, acc = 0;
+    el.addEventListener('pointerdown', e => {
+      dragging = true; startY = e.clientY; acc = 0;
+      el.setPointerCapture && el.setPointerCapture(e.pointerId);
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dy = startY - e.clientY; startY = e.clientY; acc += dy;
+      const pxPerStep = 10;
+      while (Math.abs(acc) >= pxPerStep) {
+        adjustParam(key, acc > 0 ? cfg.step : -cfg.step);
+        acc += acc > 0 ? -pxPerStep : pxPerStep;
+      }
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    el.addEventListener('wheel', e => {
+      e.preventDefault();
+      adjustParam(key, e.deltaY < 0 ? cfg.step : -cfg.step);
+    }, { passive: false });
+  });
+
+  document.querySelectorAll('[data-adj]').forEach(b => b.addEventListener('click', () => adjustParam(b.dataset.adj, Number(b.dataset.delta))));
+  document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => loadCase(b.dataset.case)));
+  document.getElementById('btn-mode-aprv').addEventListener('click', () => { st.mode = 'APRV'; st.peep = 0; st.tlow = 0.40; st.m = evaluate(); syncReadouts(); setFeed('MODE APRV', 'Cambiado a modo <strong>APRV / TCAV™</strong> (P-HIGH sostenida + liberación corta T-LOW).'); });
+  document.getElementById('btn-mode-vcv').addEventListener('click', () => { st.mode = 'VCV'; st.peep = Math.max(5, st.peep); st.tlow = 0.90; st.m = evaluate(); syncReadouts(); setFeed('MODE VCV', 'Cambiado a modo <strong>VCV / Titulación PEEP</strong>. Gira PEEP para reclutar o probar sobredistensión.'); });
+  document.getElementById('btn-release').addEventListener('click', () => {
+    st.cycleT = st.mode === 'APRV' ? st.thigh + 0.02 : st.tlow + 0.02;
+    setFeed('⚡ LIBERACIÓN', '<strong>Válvula abierta en este instante:</strong> observa la caída en la curva naranja, el pico de flujo cian y el movimiento del tórax 3D.');
+  });
+  document.getElementById('btn-pause').addEventListener('click', e => {
+    st.running = !st.running;
+    e.target.dataset.active = st.running ? 'false' : 'true';
+    e.target.textContent = st.running ? '⏸ PAUSA' : '▶ REANUDAR';
+  });
+
+  // =========================================================================
+  // 60 FPS LIVE RENDERING: THORAX BREATHING + TACTICAL VISOR RETICLE + SCOPE
+  // =========================================================================
+  function sizeCanvas(c) {
+    const dpr = window.devicePixelRatio || 1;
+    const r = c.getBoundingClientRect();
+    const w = Math.max(240, Math.round(r.width || 620)), h = Math.max(120, Math.round(r.height || 360));
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    }
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawReticleAndCore(inRel, breathLevel) {
+    const m = st.m;
+    const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-reticle'));
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5, cy = h * 0.49;
+    const R = Math.min(w, h) * 0.41;
+
+    // 1. Dynamic Alveolar Heat / Collapse Overlay right over the 3D Thorax Lungs!
+    if (m.stressAmt > 0.15) {
+      // Molten orange/crimson heat core when Ptp / overdistension rises!
+      const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, R * 0.72);
+      glow.addColorStop(0, `rgba(255, 82, 26, ${(0.22 + m.stressAmt * 0.44).toFixed(2)})`);
+      glow.addColorStop(0.55, `rgba(255, 38, 48, ${(m.stressAmt * 0.22).toFixed(2)})`);
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+    }
+    if (m.collapseAmt > 0.25) {
+      // Basal crimson collapse warning pulse at both lung bases
+      [-1, 1].forEach(side => {
+        const bx = cx + side * R * 0.34, by = cy + R * 0.38;
+        const cg = ctx.createRadialGradient(bx, by, 4, bx, by, R * 0.38);
+        cg.addColorStop(0, `rgba(255, 34, 54, ${(m.collapseAmt * 0.52).toFixed(2)})`);
+        cg.addColorStop(1, 'transparent');
+        ctx.fillStyle = cg; ctx.fillRect(0, 0, w, h);
+      });
+    }
+
+    // 2. DOOM / DMC5 Tactical Helmet Visor Reticle (Concentric Molten-Orange Arcs!)
+    ctx.save(); ctx.translate(cx, cy);
+    // Outer thin cyan scan ring
+    ctx.beginPath(); ctx.arc(0, 0, R * 1.07, -0.75, 0.75);
+    ctx.strokeStyle = 'rgba(62, 228, 255, 0.38)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, R * 1.07, Math.PI - 0.75, Math.PI + 0.75); ctx.stroke();
+
+    // Inner blazing molten-orange visor arcs (pulse on release / alert!)
+    const arcCol = (m.stressAmt > 0.45 || m.collapseAmt > 0.45) ? '#ff2d38' : (inRel ? '#ffb038' : '#ff5a1f');
+    ctx.strokeStyle = arcCol; ctx.lineWidth = 2.4;
+    ctx.shadowColor = arcCol; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.88, -0.62, 0.62); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.88, Math.PI - 0.62, Math.PI + 0.62); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Crosshair target ticks (Left / Right / Vertical spine reticle)
+    ctx.strokeStyle = 'rgba(255, 110, 42, 0.65)'; ctx.lineWidth = 1.5;
+    [-1, 1].forEach(s => {
+      ctx.beginPath(); ctx.moveTo(s * (R * 1.18), 0); ctx.lineTo(s * (R * 0.92), 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s * (R * 0.68), 0); ctx.lineTo(s * (R * 0.84), 0); ctx.stroke();
+    });
+    for (let y = -R * 0.6; y <= R * 0.6; y += 18) {
+      ctx.beginPath(); ctx.moveTo(-6, y); ctx.lineTo(6, y);
+      ctx.strokeStyle = 'rgba(255, 126, 56, 0.32)'; ctx.lineWidth = 1.1; ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Crisp Tactical Callout Lines & Telemetry
+    ctx.font = '600 11px "Share Tech Mono", monospace';
+    ctx.fillStyle = '#d5e4f5'; ctx.textAlign = 'left';
+    ctx.fillText(`THORACIC COMPLIANCE: ${st.cst} mL/cmH₂O`, 14, 24);
+    ctx.fillStyle = inRel ? '#ffb038' : '#3ee4ff';
+    ctx.fillText(inRel ? '⚡ RELEASE PHASE // CO₂ PURGE' : '● ALVEOLAR EXPANSION ACTIVE', 14, 40);
+
+    ctx.textAlign = 'right'; ctx.fillStyle = '#d5e4f5';
+    ctx.fillText(`VOL: ${Math.round(m.vrel)} mL`, w - 14, h - 28);
+    ctx.fillStyle = '#ff7e38';
+    ctx.fillText(`PRESS: ${Math.round(m.pPeak)} cmH₂O`, w - 14, h - 12);
+
+    // Subtle breathing transform on the 3D Thorax Image itself!
+    const sc = 0.96 + breathLevel * 0.065;
+    const img = document.getElementById('thorax-img');
+    img.style.transform = `scale(${sc.toFixed(4)})`;
+    img.style.filter = m.stressAmt > 0.45
+      ? 'hue-rotate(-14deg) saturate(1.35) brightness(1.08)'
+      : (m.collapseAmt > 0.45 ? 'saturate(0.72) brightness(0.86)' : 'saturate(1.12) brightness(1.02)');
+  }
+
+  function drawScope() {
+    const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-scope'));
+    ctx.fillStyle = '#070a0d'; ctx.fillRect(0, 0, w, h);
+
+    const midY = h * 0.52;
+    // Fine tactical oscilloscope grid
+    ctx.strokeStyle = 'rgba(62, 228, 255, 0.09)'; ctx.lineWidth = 1;
+    for (let x = 24; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 16; y < h; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+    const hist = st.history;
+    if (hist.length < 2) return;
+    const maxPts = 360;
+
+    // TOP HALF: Blazing Molten-Orange Pressure Trace (Paw)
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < hist.length; i++) {
+      const x = (i / maxPts) * w;
+      const y = (midY - 6) - (Math.max(0, Math.min(40, hist[i].paw)) / 40) * (midY - 14);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#ff6222'; ctx.lineWidth = 2.3;
+    ctx.shadowColor = '#ff571a'; ctx.shadowBlur = 7; ctx.stroke();
+    ctx.restore();
+
+    // BOTTOM HALF: Electric Surgical-Cyan Flow Trace (L/min)
+    const flowMid = midY + (h - midY) * 0.46;
+    ctx.strokeStyle = 'rgba(62, 228, 255, 0.22)'; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(0, flowMid); ctx.lineTo(w, flowMid); ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < hist.length; i++) {
+      const x = (i / maxPts) * w;
+      const y = flowMid - (Math.max(-65, Math.min(65, hist[i].flow)) / 68) * ((h - midY) * 0.42);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#3ee4ff'; ctx.lineWidth = 2.1;
+    ctx.shadowColor = '#3ee4ff'; ctx.shadowBlur = 7; ctx.stroke();
+    ctx.restore();
+  }
+
+  // Hover Popover Controller (starts with SIGLA!)
+  const hp = document.getElementById('hover-popover');
+  const hpS = document.getElementById('hp-sigla'), hpN = document.getElementById('hp-name'), hpB = document.getElementById('hp-body');
+  let activeTip = null;
+  document.addEventListener('mousemove', e => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (t && TIP_DICT[t.dataset.tip]) {
+      if (activeTip !== t) {
+        activeTip = t;
+        const [s, n, b] = TIP_DICT[t.dataset.tip];
+        hpS.textContent = s; hpN.textContent = n; hpB.textContent = b;
+        hp.classList.add('show');
+      }
+      const pw = hp.offsetWidth || 290, ph = hp.offsetHeight || 85;
+      hp.style.left = `${Math.min(window.innerWidth - pw - 10, Math.max(10, e.clientX + 14))}px`;
+      hp.style.top  = `${Math.min(window.innerHeight - ph - 10, Math.max(10, e.clientY + 14))}px`;
+      return;
+    }
+    if (activeTip) { activeTip = null; hp.classList.remove('show'); }
+  });
+  document.addEventListener('mouseleave', () => { activeTip = null; hp.classList.remove('show'); });
+
+  // Main 60 FPS Simulation Loop
+  let last = performance.now(), acc = 0;
+  function stepSample(dt) {
+    const m = st.m;
+    st.t += dt;
+    st.cycleT = (st.cycleT + dt) % m.tCycle;
+    let paw, flow, inRel, breath;
+
+    if (st.mode === 'APRV') {
+      inRel = st.cycleT >= st.thigh;
+      if (!inRel) {
+        const ramp = Math.min(1, st.cycleT / 0.14);
+        const sp = st.pmus > 0 ? Math.sin(st.cycleT * 2.8) * (st.pmus * 0.12) : 0;
+        paw = st.peep + (st.phigh - st.peep) * ramp - sp;
+        flow = st.cycleT < 0.25 ? 48 * Math.exp(-st.cycleT / 0.12) : Math.cos(st.cycleT * 2.8) * (st.pmus * 1.1);
+        breath = 0.72 + ramp * 0.28 + Math.sin(st.cycleT * 2.8) * 0.04;
+      } else {
+        const tr = st.cycleT - st.thigh;
+        paw = st.peep;
+        flow = -58 * Math.exp(-Math.max(0, tr - 0.06) / m.tau);
+        breath = 0.35 + 0.65 * Math.exp(-tr / m.tau);
+      }
+    } else {
+      const ti = Math.min(m.tCycle * 0.45, Math.max(0.5, st.tlow));
+      inRel = st.cycleT >= ti;
+      if (!inRel) {
+        const u = st.cycleT / ti;
+        paw = st.peep + (m.pPeak - st.peep) * Math.sin(u * Math.PI * 0.5);
+        flow = 42 * (1 - u * 0.35);
+        breath = 0.25 + u * 0.75;
+      } else {
+        const te = st.cycleT - ti;
+        paw = st.peep;
+        flow = -48 * Math.exp(-te / m.tau);
+        breath = 0.25 + 0.75 * Math.exp(-te / m.tau);
+      }
+    }
+    st.history.push({ paw, flow });
+    if (st.history.length > 360) st.history.shift();
+    return { inRel, breath };
+  }
+
+  loadCase('tcav_ok');
+  // Pre-fill scope so waveforms appear full immediately on load!
+  let lastState = { inRel: false, breath: 0.9 };
+  for (let i = 0; i < 360; i++) lastState = stepSample(0.028);
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (st.running) {
+      acc += dt;
+      while (acc >= 0.028) { lastState = stepSample(0.028); acc -= 0.028; }
+      drawReticleAndCore(lastState.inRel, lastState.breath);
+      drawScope();
+    }
+    requestAnimationFrame(frame);
+  }
+  drawReticleAndCore(lastState.inRel, lastState.breath);
+  drawScope();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
