@@ -49,11 +49,15 @@
     input[type="range"] { accent-color: var(--primary); }
     .tab-btn[data-active="true"],
     .mode-btn[data-active="true"],
-    .pill-toggle[data-active="true"] {
+    .pill-toggle[data-active="true"],
+    .fs-btn[data-active="true"] {
       background-color: var(--primary);
       color: var(--primary-foreground);
       border-color: var(--primary);
     }
+    html { font-size: 16px; }
+    html.fs-lg { font-size: 18.5px; }
+    html.fs-xl { font-size: 21px; }
     canvas { display: block; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
@@ -75,11 +79,11 @@
     .mon-card.card-flash-ok { border-color: var(--success) !important; box-shadow: 0 0 0 2px rgba(34,197,94,0.38); animation: cardPulse 0.45s ease; }
     .mon-card.card-flash-warn { border-color: var(--warning) !important; box-shadow: 0 0 0 2px rgba(245,158,11,0.4); animation: cardPulse 0.45s ease; }
     .mon-card.card-flash-err { border-color: var(--error) !important; box-shadow: 0 0 0 2px rgba(239,68,68,0.45); animation: cardPulse 0.45s ease; }
-    .delta-chip { display: inline-block; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 800; padding: 0 4px; border-radius: 4px; line-height: 1.35; }
+    .delta-chip { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 800; padding: 0 4px; border-radius: 4px; line-height: 1.35; }
     #hover-popover {
-      position: fixed; z-index: 95; max-width: 300px; pointer-events: none;
+      position: fixed; z-index: 95; max-width: 21rem; pointer-events: none;
       background: var(--card); color: var(--foreground); border: 1.5px solid var(--primary);
-      border-radius: 0.65rem; padding: 0.55rem 0.7rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      border-radius: 0.65rem; padding: 0.6rem 0.75rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
     }
   </style>
 </head>
@@ -111,6 +115,11 @@
 
         <!-- Maneuver & Transport Controls -->
         <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex items-center gap-0.5 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)]" data-tip="font_size" role="group" aria-label="Tamaño de letra">
+            <button class="fs-btn px-2 py-1 text-xs font-bold rounded cursor-pointer" data-fs="md" data-active="true">A</button>
+            <button class="fs-btn px-2 py-1 text-xs font-bold rounded cursor-pointer" data-fs="lg" data-active="false">A+</button>
+            <button class="fs-btn px-2 py-1 text-xs font-bold rounded cursor-pointer" data-fs="xl" data-active="false">A++</button>
+          </div>
           <button id="btn-pause" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_pause">⏸ Pausar</button>
           <button id="btn-insp-hold" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_insp_hold">Hold Insp.</button>
           <button id="btn-exp-hold" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_exp_hold">Hold Esp.</button>
@@ -292,7 +301,7 @@
             <div id="abg-hero-card" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="space-y-0.5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Diagnóstico Gasométrico:</span>
+                  <span class="text-[0.78rem] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Diagnóstico Gasométrico:</span>
                   <span id="abg-diagnosis-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold border border-[var(--success)] bg-[var(--card)] text-[var(--success)]">✓ Equilibrio Normal</span>
                   <span id="abg-berlin-note" class="px-2 py-0.5 rounded-full text-xs font-bold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">Oxigenación normal (P/F &gt; 300)</span>
                 </div>
@@ -300,7 +309,7 @@
                   Gasometría en rango objetivo. Mueve FR, VT, PEEP o FiO₂ a la derecha para ver cómo se desplazan los marcadores en tiempo real.
                 </p>
               </div>
-              <div class="text-[11px] text-[var(--muted-foreground)] shrink-0">
+              <div class="text-[0.78rem] text-[var(--muted-foreground)] shrink-0">
                 Pasa el mouse sobre cualquier tarjeta para ver la sigla y qué significa.
               </div>
             </div>
@@ -312,127 +321,127 @@
                   <!-- 1. pH -->
                   <div id="abg-card-ph" class="abg-card space-y-1.5" data-tip="abg_ph">
                     <div class="flex items-center justify-between">
-                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">pH</span> <span class="text-[11px] text-[var(--muted-foreground)]">Acidez sangre</span></div>
-                      <span id="abg-st-ph" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">pH</span> <span class="text-[0.78rem] text-[var(--muted-foreground)]">Acidez sangre</span></div>
+                      <span id="abg-st-ph" class="px-1.5 py-0.5 rounded text-[0.72rem] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
                     </div>
                     <div class="flex items-baseline justify-between font-mono tabular-nums">
                       <span id="abg-ph" class="text-xl font-extrabold">7.40</span>
-                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta: 7.35–7.45</span>
+                      <span class="text-[0.75rem] text-[var(--muted-foreground)]">Meta: 7.35–7.45</span>
                     </div>
                     <div class="abg-track">
                       <div class="abg-normal-band" style="left:50%;width:14.3%"></div>
                       <div id="abg-dot-ph" class="abg-marker" style="left:57%;background:var(--success);color:var(--success)"></div>
                     </div>
-                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>7.00 Ácido</span><span>7.35–7.45</span><span>7.70 Alcalino</span></div>
+                    <div class="flex justify-between text-[0.68rem] font-mono text-[var(--muted-foreground)]"><span>7.00 Ácido</span><span>7.35–7.45</span><span>7.70 Alcalino</span></div>
                   </div>
 
                   <!-- 2. PaCO2 -->
                   <div id="abg-card-paco2" class="abg-card space-y-1.5" data-tip="abg_paco2">
                     <div class="flex items-center justify-between">
-                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">PaCO₂</span> <span class="text-[11px] text-[var(--muted-foreground)]">Ventilación</span></div>
-                      <span id="abg-st-paco2" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">PaCO₂</span> <span class="text-[0.78rem] text-[var(--muted-foreground)]">Ventilación</span></div>
+                      <span id="abg-st-paco2" class="px-1.5 py-0.5 rounded text-[0.72rem] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
                     </div>
                     <div class="flex items-baseline justify-between font-mono tabular-nums">
-                      <span><strong id="abg-paco2" class="text-xl font-extrabold">38.0</strong> <span class="text-[10.5px] text-[var(--muted-foreground)]">mmHg</span></span>
-                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta: 35–45</span>
+                      <span><strong id="abg-paco2" class="text-xl font-extrabold">38.0</strong> <span class="text-[0.75rem] text-[var(--muted-foreground)]">mmHg</span></span>
+                      <span class="text-[0.75rem] text-[var(--muted-foreground)]">Meta: 35–45</span>
                     </div>
                     <div class="abg-track">
                       <div class="abg-normal-band" style="left:25%;width:12.5%"></div>
                       <div id="abg-dot-paco2" class="abg-marker" style="left:29%;background:var(--success);color:var(--success)"></div>
                     </div>
-                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>15 Bajo</span><span>35–45</span><span>95 Retiene CO₂</span></div>
+                    <div class="flex justify-between text-[0.68rem] font-mono text-[var(--muted-foreground)]"><span>15 Bajo</span><span>35–45</span><span>95 Retiene CO₂</span></div>
                   </div>
 
                   <!-- 3. HCO3 -->
                   <div id="abg-card-hco3" class="abg-card space-y-1.5" data-tip="abg_hco3">
                     <div class="flex items-center justify-between">
-                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">HCO₃⁻</span> <span class="text-[11px] text-[var(--muted-foreground)]">Bicarbonato</span></div>
-                      <span id="abg-st-hco3" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">HCO₃⁻</span> <span class="text-[0.78rem] text-[var(--muted-foreground)]">Bicarbonato</span></div>
+                      <span id="abg-st-hco3" class="px-1.5 py-0.5 rounded text-[0.72rem] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
                     </div>
                     <div class="flex items-baseline justify-between font-mono tabular-nums">
-                      <span><strong id="abg-hco3" class="text-xl font-extrabold">23.5</strong> <span class="text-[10.5px] text-[var(--muted-foreground)]">mEq/L</span></span>
-                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta: 22–26</span>
+                      <span><strong id="abg-hco3" class="text-xl font-extrabold">23.5</strong> <span class="text-[0.75rem] text-[var(--muted-foreground)]">mEq/L</span></span>
+                      <span class="text-[0.75rem] text-[var(--muted-foreground)]">Meta: 22–26</span>
                     </div>
                     <div class="abg-track">
                       <div class="abg-normal-band" style="left:43.7%;width:12.5%"></div>
                       <div id="abg-dot-hco3" class="abg-marker" style="left:48%;background:var(--success);color:var(--success)"></div>
                     </div>
-                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>8 Acid. met.</span><span>22–26</span><span>40 Alc. met.</span></div>
+                    <div class="flex justify-between text-[0.68rem] font-mono text-[var(--muted-foreground)]"><span>8 Acid. met.</span><span>22–26</span><span>40 Alc. met.</span></div>
                   </div>
 
                   <!-- 4. PaO2 -->
                   <div id="abg-card-pao2" class="abg-card space-y-1.5" data-tip="abg_pao2">
                     <div class="flex items-center justify-between">
-                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">PaO₂</span> <span class="text-[11px] text-[var(--muted-foreground)]">Oxígeno arterial</span></div>
-                      <span id="abg-st-pao2" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">PaO₂</span> <span class="text-[0.78rem] text-[var(--muted-foreground)]">Oxígeno arterial</span></div>
+                      <span id="abg-st-pao2" class="px-1.5 py-0.5 rounded text-[0.72rem] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
                     </div>
                     <div class="flex items-baseline justify-between font-mono tabular-nums">
-                      <span><strong id="abg-pao2" class="text-xl font-extrabold">85.4</strong> <span class="text-[10.5px] text-[var(--muted-foreground)]">mmHg</span></span>
-                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta: 75–110</span>
+                      <span><strong id="abg-pao2" class="text-xl font-extrabold">85.4</strong> <span class="text-[0.75rem] text-[var(--muted-foreground)]">mmHg</span></span>
+                      <span class="text-[0.75rem] text-[var(--muted-foreground)]">Meta: 75–110</span>
                     </div>
                     <div class="abg-track">
                       <div class="abg-normal-band" style="left:20.4%;width:16%"></div>
                       <div id="abg-dot-pao2" class="abg-marker" style="left:25%;background:var(--success);color:var(--success)"></div>
                     </div>
-                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>30 Hipoxemia</span><span>80–100</span><span>250 Hiperoxia</span></div>
+                    <div class="flex justify-between text-[0.68rem] font-mono text-[var(--muted-foreground)]"><span>30 Hipoxemia</span><span>80–100</span><span>250 Hiperoxia</span></div>
                   </div>
 
                   <!-- 5. SaO2 -->
                   <div id="abg-card-sao2" class="abg-card space-y-1.5" data-tip="abg_sao2">
                     <div class="flex items-center justify-between">
-                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">SaO₂</span> <span class="text-[11px] text-[var(--muted-foreground)]">Saturación O₂</span></div>
-                      <span id="abg-st-sao2" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">ÓPTIMA ✓</span>
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">SaO₂</span> <span class="text-[0.78rem] text-[var(--muted-foreground)]">Saturación O₂</span></div>
+                      <span id="abg-st-sao2" class="px-1.5 py-0.5 rounded text-[0.72rem] font-mono font-bold bg-[var(--card)] text-[var(--success)]">ÓPTIMA ✓</span>
                     </div>
                     <div class="flex items-baseline justify-between font-mono tabular-nums">
                       <span id="abg-sao2" class="text-xl font-extrabold">96.8%</span>
-                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Meta UCI: 92–98%</span>
+                      <span class="text-[0.75rem] text-[var(--muted-foreground)]">Meta UCI: 92–98%</span>
                     </div>
                     <div class="abg-track">
                       <div class="abg-normal-band" style="left:77%;width:20%"></div>
                       <div id="abg-dot-sao2" class="abg-marker" style="left:91%;background:var(--success);color:var(--success)"></div>
                     </div>
-                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>65% Crítica</span><span>92–98%</span><span>100%</span></div>
+                    <div class="flex justify-between text-[0.68rem] font-mono text-[var(--muted-foreground)]"><span>65% Crítica</span><span>92–98%</span><span>100%</span></div>
                   </div>
 
                   <!-- 6. PaO2 / FiO2 (Kirby / Berlin) -->
                   <div id="abg-card-pf" class="abg-card space-y-1.5" data-tip="abg_pf">
                     <div class="flex items-center justify-between">
-                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">PaO₂/FiO₂</span> <span class="text-[11px] text-[var(--muted-foreground)]">Índice Kirby</span></div>
-                      <span id="abg-st-pf" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
+                      <div><span class="font-mono font-extrabold text-xs text-[var(--primary)]">PaO₂/FiO₂</span> <span class="text-[0.78rem] text-[var(--muted-foreground)]">Índice Kirby</span></div>
+                      <span id="abg-st-pf" class="px-1.5 py-0.5 rounded text-[0.72rem] font-mono font-bold bg-[var(--card)] text-[var(--success)]">NORMAL ✓</span>
                     </div>
                     <div class="flex items-baseline justify-between font-mono tabular-nums">
                       <span id="abg-pf" class="text-xl font-extrabold">407</span>
-                      <span class="text-[10.5px] text-[var(--muted-foreground)]">Normal &gt; 300</span>
+                      <span class="text-[0.75rem] text-[var(--muted-foreground)]">Normal &gt; 300</span>
                     </div>
                     <div class="abg-track">
                       <div class="abg-normal-band" style="left:60%;width:40%"></div>
                       <div id="abg-dot-pf" class="abg-marker" style="left:81%;background:var(--success);color:var(--success)"></div>
                     </div>
-                    <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)]"><span>&lt;100 Severo</span><span>200 Mod</span><span>&gt;300 Normal</span></div>
+                    <div class="flex justify-between text-[0.68rem] font-mono text-[var(--muted-foreground)]"><span>&lt;100 Severo</span><span>200 Mod</span><span>&gt;300 Normal</span></div>
                   </div>
                 </div>
 
                 <!-- 4 SECONDARY GASES STRIP (COLOR-CODED + HOVER ACRONYM POPOVERS) -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono tabular-nums">
                   <div class="abg-card" data-tip="abg_be">
-                    <div class="text-[10.5px] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">BE</strong><span>(-2 a +2)</span></div>
+                    <div class="text-[0.75rem] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">BE</strong><span>(-2 a +2)</span></div>
                     <div id="abg-be" class="text-base font-extrabold mt-0.5">0.0</div>
-                    <div class="text-[10px] text-[var(--muted-foreground)] font-sans">Exceso de base</div>
+                    <div class="text-[0.72rem] text-[var(--muted-foreground)] font-sans">Exceso de base</div>
                   </div>
                   <div class="abg-card" data-tip="abg_paet">
-                    <div class="text-[10.5px] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">ΔCO₂</strong><span>(≤5)</span></div>
+                    <div class="text-[0.75rem] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">ΔCO₂</strong><span>(≤5)</span></div>
                     <div id="abg-paet" class="text-base font-extrabold mt-0.5">2.0</div>
-                    <div class="text-[10px] text-[var(--muted-foreground)] font-sans">Brecha P(a-et)CO₂</div>
+                    <div class="text-[0.72rem] text-[var(--muted-foreground)] font-sans">Brecha P(a-et)CO₂</div>
                   </div>
                   <div class="abg-card" data-tip="abg_pao2_alv">
-                    <div class="text-[10.5px] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">PAO₂</strong><span>mmHg</span></div>
+                    <div class="text-[0.75rem] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">PAO₂</strong><span>mmHg</span></div>
                     <div id="abg-pao2-alv" class="text-base font-extrabold mt-0.5">102.0</div>
-                    <div class="text-[10px] text-[var(--muted-foreground)] font-sans">O₂ en alvéolo</div>
+                    <div class="text-[0.72rem] text-[var(--muted-foreground)] font-sans">O₂ en alvéolo</div>
                   </div>
                   <div class="abg-card" data-tip="abg_aa">
-                    <div class="text-[10.5px] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">A-a</strong><span>(&lt;20)</span></div>
+                    <div class="text-[0.75rem] text-[var(--muted-foreground)] font-sans flex justify-between"><strong class="font-mono text-[var(--foreground)]">A-a</strong><span>(&lt;20)</span></div>
                     <div id="abg-aa" class="text-base font-extrabold mt-0.5">16.6</div>
-                    <div class="text-[10px] text-[var(--muted-foreground)] font-sans">Gradiente alveolar</div>
+                    <div class="text-[0.72rem] text-[var(--muted-foreground)] font-sans">Gradiente alveolar</div>
                   </div>
                 </div>
               </div>
@@ -442,13 +451,13 @@
                 <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-1.5" data-tip="abg_davenport">
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-bold">Mapa Ácido-Base (4 Cuadrantes)</span>
-                    <span class="text-[10.5px] font-mono text-[var(--muted-foreground)]">pH vs HCO₃⁻</span>
+                    <span class="text-[0.75rem] font-mono text-[var(--muted-foreground)]">pH vs HCO₃⁻</span>
                   </div>
                   <canvas id="canvas-davenport" class="w-full rounded-lg border border-[var(--card-border)]" height="270"></canvas>
                 </div>
 
                 <!-- 3-STEP BEDSIDE READING GUIDE -->
-                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-1 text-[11.5px]">
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-1 text-[0.81rem]">
                   <div class="font-bold text-xs text-[var(--primary)]">Lectura rápida en 3 pasos:</div>
                   <div id="abg-step-1" class="leading-snug"><strong>1. pH:</strong> Normal (7.40).</div>
                   <div id="abg-step-2" class="leading-snug"><strong>2. Causa (CO₂ vs HCO₃⁻):</strong> Ventilación y componente metabólico equilibrados.</div>
@@ -512,10 +521,10 @@
         <!-- LIVE REAL-TIME CHANGE IMPACT FEED (ALWAYS VISIBLE IN PARALLEL!) -->
         <div id="live-change-feed" class="rounded-xl border border-[var(--primary)] bg-[var(--content)] p-2.5 space-y-1.5" data-tip="live_feed">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wide text-[var(--primary)]">⚡ Efecto de tu cambio (en vivo)</span>
-            <span id="feed-action-pill" class="px-2 py-0.5 rounded-full text-[10.5px] font-mono font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">Listo · mueve un control</span>
+            <span class="text-[0.78rem] font-extrabold uppercase tracking-wide text-[var(--primary)]">⚡ Efecto de tu cambio (en vivo)</span>
+            <span id="feed-action-pill" class="px-2 py-0.5 rounded-full text-[0.75rem] font-mono font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">Listo · mueve un control</span>
           </div>
-          <div id="feed-list" class="space-y-1 text-[11.5px] leading-snug text-[var(--foreground)]">
+          <div id="feed-list" class="space-y-1 text-[0.81rem] leading-snug text-[var(--foreground)]">
             <div>Mueve cualquier perilla (<strong>PEEP</strong>, <strong>VT</strong>, <strong>FR</strong>, <strong>FiO₂</strong>, <strong>Modo</strong>, <strong>Prono</strong> o <strong>Bolo 500 mL</strong>) y aquí verás al instante en orden qué sube, qué baja y qué tarjetas del monitor superior se iluminan.</div>
           </div>
         </div>
@@ -788,10 +797,10 @@
   <!-- FLOATING HOVER POPOVER (STARTS WITH SIGLA!) -->
   <div id="hover-popover" class="hidden">
     <div class="flex items-center gap-1.5 mb-1">
-      <span id="hp-sigla" class="px-1.5 py-0.5 rounded font-mono text-[10.5px] font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
-      <span id="hp-title" class="text-[11.5px] font-bold text-[var(--primary)] leading-tight"></span>
+      <span id="hp-sigla" class="px-1.5 py-0.5 rounded font-mono text-[0.75rem] font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
+      <span id="hp-title" class="text-[0.81rem] font-bold text-[var(--primary)] leading-tight"></span>
     </div>
-    <div id="hp-body" class="text-[11px] leading-snug text-[var(--foreground)]"></div>
+    <div id="hp-body" class="text-[0.78rem] leading-snug text-[var(--foreground)]"></div>
   </div>
 
 <script>
@@ -1959,7 +1968,7 @@
     const addRow = (label, before, after, unit, diff, tone) => {
       const arrow = diff > 0 ? '↑ SUBE' : '↓ BAJA';
       const col = tone === 'err' ? 'var(--error)' : (tone === 'warn' ? 'var(--warning)' : (tone === 'ok' ? 'var(--success)' : 'var(--primary)'));
-      rows.push(`<div class="flex items-start gap-1.5"><span class="font-mono font-extrabold shrink-0" style="color:${col}">${rows.length + 1}.</span><div><strong>${label}</strong> <span class="font-mono font-bold" style="color:${col}">${arrow}</span> <span class="font-mono text-[11px] text-[var(--muted-foreground)]">(${before} → ${after}${unit})</span></div></div>`);
+      rows.push(`<div class="flex items-start gap-1.5"><span class="font-mono font-extrabold shrink-0" style="color:${col}">${rows.length + 1}.</span><div><strong>${label}</strong> <span class="font-mono font-bold" style="color:${col}">${arrow}</span> <span class="font-mono text-[0.78rem] text-[var(--muted-foreground)]">(${before} → ${after}${unit})</span></div></div>`);
     };
 
     if (prevM && newM) {
@@ -2001,7 +2010,7 @@
     }
 
     const outRows = rows.length ? rows.slice(0, 4) : [`<div class="text-[var(--muted-foreground)]">Cambio sutil en estado estable (observa la forma de las curvas en vivo).</div>`];
-    outRows.push(`<div class="pt-1 mt-1 border-t border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Por qué / Qué vigilar:</strong> ${whyHint}</div>`);
+    outRows.push(`<div class="pt-1 mt-1 border-t border-[var(--card-border)] text-[0.78rem] text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Por qué / Qué vigilar:</strong> ${whyHint}</div>`);
     list.innerHTML = outRows.join('');
   }
 
@@ -2308,7 +2317,8 @@
     abg_paet: ['P(a-et)CO₂', 'Gradiente PaCO₂ − EtCO₂ (ΔCO₂)', 'Normal ≤ 5 mmHg. Si supera 12–15 mmHg alerta de Espacio Muerto alveolar aumentado (sobredistensión / Zona 1) o bajo gasto cardíaco.'],
     abg_pao2_alv: ['PAO₂', 'Presión Alveolar de Oxígeno (mmHg)', 'Oxígeno disponible dentro del alvéolo según la ecuación del gas alveolar: FiO₂ × (PB − 47) − PaCO₂ / 0.8.'],
     abg_aa: ['Grad. A-a', 'Gradiente Alvéolo-Arterial (PAO₂ − PaO₂)', 'Normal < 15–20 mmHg. Cuando es alto indica trastorno real del intercambio gaseoso (Shunt o alteración V/Q), no solo hipoventilación.'],
-    abg_davenport: ['MAPA AB', 'Mapa Ácido-Base de 4 Cuadrantes', 'Ubica el punto del paciente según pH (horizontal) y HCO₃⁻ (vertical): el recuadro verde es lo normal; cada esquina muestra el trastorno exacto.']
+    abg_davenport: ['MAPA AB', 'Mapa Ácido-Base de 4 Cuadrantes', 'Ubica el punto del paciente según pH (horizontal) y HCO₃⁻ (vertical): el recuadro verde es lo normal; cada esquina muestra el trastorno exacto.'],
+    font_size: ['TEXTO', 'Tamaño de Letra (A / A+ / A++)', 'Aumenta o reduce el tamaño de todos los textos, tarjetas y controles del simulador para lectura cómoda o proyección en clase.']
   };
   const pop = document.getElementById('hover-popover'), hpS = document.getElementById('hp-sigla'), hpT = document.getElementById('hp-title'), hpB = document.getElementById('hp-body');
   let activeTip = null;
@@ -2326,6 +2336,18 @@
   });
   document.addEventListener('mousemove', e => { if (activeTip) posPop(e.clientX || 200, e.clientY || 200); });
   document.addEventListener('mouseout', e => { if (activeTip && !e.relatedTarget?.closest?.('[data-tip]') && pop) { activeTip = null; pop.classList.add('hidden'); } });
+
+  function applyFontSize(sz) {
+    const mode = (sz === 'lg' || sz === 'xl') ? sz : 'md';
+    document.documentElement.classList.remove('fs-lg', 'fs-xl');
+    if (mode === 'lg') document.documentElement.classList.add('fs-lg');
+    else if (mode === 'xl') document.documentElement.classList.add('fs-xl');
+    document.querySelectorAll('.fs-btn').forEach(b => { b.dataset.active = b.dataset.fs === mode ? 'true' : 'false'; });
+    try { localStorage.setItem('vm_font_size', mode); } catch (_) {}
+    renderCurrentView();
+  }
+  document.querySelectorAll('.fs-btn').forEach(b => b.addEventListener('click', () => applyFontSize(b.dataset.fs)));
+  try { const savedFs = localStorage.getItem('vm_font_size'); if (savedFs) applyFontSize(savedFs); } catch (_) {}
 
   bindEvents(); syncControlsFromState(); prewarmSimulation(14); updateUI(); renderCurrentView(); requestAnimationFrame(loop);
 })();

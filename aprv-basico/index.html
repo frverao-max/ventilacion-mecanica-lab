@@ -35,56 +35,64 @@
     .seg-btn[data-active="true"] {
       background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
     }
+    html { font-size: 16px; }
+    html.fs-lg { font-size: 18.5px; }
+    html.fs-xl { font-size: 21px; }
     canvas { display: block; width: 100%; height: 100%; }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[13px]">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col text-sm">
 
-  <!-- SLIM TOP BAR (48px) -->
+  <!-- TOP BAR -->
   <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-3 min-w-0">
-      <div class="w-7 h-7 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-[11px] shrink-0">APRV</div>
+      <div class="w-8 h-8 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs shrink-0">APRV</div>
       <div class="min-w-0">
         <div class="font-semibold text-sm leading-none truncate">APRV Paso a Paso</div>
-        <div class="text-[11px] text-[var(--muted-foreground)] leading-tight truncate">Izquierda: controla · Centro: observa · Derecha: efectos en tiempo real</div>
+        <div class="text-xs text-[var(--muted-foreground)] leading-tight truncate">Izquierda: controla · Centro: observa · Derecha: efectos en tiempo real</div>
       </div>
     </div>
 
     <!-- Segmented 4-Level Switcher -->
-    <nav class="flex items-center gap-1 bg-[var(--content)] p-1 rounded-lg border border-[var(--border)]">
+    <nav class="flex flex-wrap items-center gap-1 bg-[var(--content)] p-1 rounded-lg border border-[var(--border)]">
       <button class="seg-btn lvl-tab px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer" data-lvl="1" data-active="true">1 · Básico</button>
       <button class="seg-btn lvl-tab px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer" data-lvl="2" data-active="false">2 · 4 Perillas</button>
       <button class="seg-btn lvl-tab px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer" data-lvl="3" data-active="false">3 · Corte TCAV</button>
       <button class="seg-btn lvl-tab px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer" data-lvl="4" data-active="false">4 · Rayos X</button>
     </nav>
 
-    <div class="flex items-center gap-1.5">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <div class="flex items-center gap-0.5 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)]" role="group" aria-label="Tamaño de letra">
+        <button class="seg-btn fs-btn px-2 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="md" data-active="true">A</button>
+        <button class="seg-btn fs-btn px-2 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="lg" data-active="false">A+</button>
+        <button class="seg-btn fs-btn px-2 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="xl" data-active="false">A++</button>
+      </div>
       <button id="btn-pause" class="px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer">⏸ Pausar</button>
       <button id="btn-theme" class="px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer">☀ / ☾</button>
       <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv/" target="_blank" rel="noopener" class="px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--primary)] no-underline hover:opacity-90">Lab Pro ↗</a>
     </div>
   </header>
 
-  <!-- ZERO-SCROLL 3-COLUMN PARALLEL COCKPIT -->
-  <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 p-2.5 overflow-y-auto lg:overflow-hidden">
+  <!-- SPACIOUS 3-COLUMN PARALLEL COCKPIT -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 items-start">
 
     <!-- =================================================================== -->
     <!-- LEFT COLUMN (3/12): CONTROLS — ALWAYS VISIBLE IN PARALLEL           -->
     <!-- =================================================================== -->
-    <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-3 lg:overflow-y-auto min-h-0">
+    <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-3 min-w-0">
       <div class="space-y-3">
         <div class="pb-2 border-b border-[var(--card-border)]">
-          <div id="ctrl-kicker" class="text-[10px] font-bold uppercase tracking-wider text-[var(--primary)]">Nivel 1 · Idea Esencial</div>
+          <div id="ctrl-kicker" class="text-[0.72rem] font-bold uppercase tracking-wider text-[var(--primary)]">Nivel 1 · Idea Esencial</div>
           <h2 id="ctrl-title" class="text-sm font-semibold mt-0.5">Ventilación Normal vs. APRV</h2>
-          <p id="ctrl-sub" class="text-[11px] text-[var(--muted-foreground)] leading-snug mt-0.5">Mueve estos 2 controles y mira el pulmón del centro cambiar en el acto.</p>
+          <p id="ctrl-sub" class="text-[0.78rem] text-[var(--muted-foreground)] leading-snug mt-0.5">Mueve estos 2 controles y mira el pulmón del centro cambiar en el acto.</p>
         </div>
 
         <!-- LEVEL 1 CONTROLS -->
         <div id="ctrl-l1" class="space-y-3">
           <div class="space-y-1.5">
-            <div class="text-[11px] font-semibold text-[var(--muted-foreground)]">Tipo de pulmón</div>
+            <div class="text-[0.78rem] font-semibold text-[var(--muted-foreground)]">Tipo de pulmón</div>
             <div class="grid grid-cols-2 gap-1.5">
               <button id="l1-sick" class="seg-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer" data-active="true">Enfermo (SDRA)</button>
               <button id="l1-healthy" class="seg-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer" data-active="false">Pulmón Sano</button>
@@ -94,13 +102,13 @@
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1.5">
             <div class="flex justify-between text-xs"><span class="font-medium">Altura del globo (P-high)</span><span class="font-mono font-bold text-[var(--primary)]"><span id="l1-v-high">24</span> cmH₂O</span></div>
             <input id="l1-in-high" type="range" min="14" max="32" step="1" value="24" class="w-full" />
-            <div class="text-[11px] text-[var(--muted-foreground)]">Qué tan inflado mantienes el pulmón el 90% del tiempo.</div>
+            <div class="text-[0.78rem] text-[var(--muted-foreground)]">Qué tan inflado mantienes el pulmón el 90% del tiempo.</div>
           </div>
 
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1.5">
             <div class="flex justify-between text-xs"><span class="font-medium">Compuerta salida (T-low)</span><span class="font-mono font-bold text-[var(--warning)]"><span id="l1-v-gate">0.40</span> s</span></div>
             <input id="l1-in-gate" type="range" min="0.25" max="1.20" step="0.05" value="0.40" class="w-full" />
-            <div class="text-[11px] text-[var(--muted-foreground)]">Llévalo a <strong>1.0 s</strong> y mira cómo la base del pulmón colapsa.</div>
+            <div class="text-[0.78rem] text-[var(--muted-foreground)]">Llévalo a <strong>1.0 s</strong> y mira cómo la base del pulmón colapsa.</div>
           </div>
         </div>
 
@@ -131,7 +139,7 @@
         <!-- LEVEL 3 CONTROLS -->
         <div id="ctrl-l3" class="hidden space-y-3">
           <div class="space-y-1.5">
-            <div class="text-[11px] font-semibold text-[var(--muted-foreground)]">Elige la mecánica pulmonar</div>
+            <div class="text-[0.78rem] font-semibold text-[var(--muted-foreground)]">Elige la mecánica pulmonar</div>
             <div class="grid grid-cols-1 gap-1.5">
               <button class="seg-btn l3-lung text-left px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer" data-tau="0.38" data-active="true">SDRA rígido · vacía rápido (τ = 0.38 s)</button>
               <button class="seg-btn l3-lung text-left px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer" data-tau="0.70" data-active="false">Pulmón normal · estándar (τ = 0.70 s)</button>
@@ -142,13 +150,13 @@
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1.5">
             <div class="flex justify-between text-xs"><span class="font-medium">Ajusta T-low (Meta: 50–75%)</span><span class="font-mono font-bold text-[var(--primary)]"><span id="l3-v-tl">0.20</span> s</span></div>
             <input id="l3-tl" type="range" min="0.15" max="1.20" step="0.05" value="0.20" class="w-full" />
-            <div class="text-[11px] text-[var(--muted-foreground)]">Busca que el punto luminoso caiga dentro de la banda verde central.</div>
+            <div class="text-[0.78rem] text-[var(--muted-foreground)]">Busca que el punto luminoso caiga dentro de la banda verde central.</div>
           </div>
         </div>
 
         <!-- LEVEL 4 CONTROLS -->
         <div id="ctrl-l4" class="hidden space-y-2.5">
-          <div class="text-[11px] font-semibold text-[var(--muted-foreground)]">Selecciona el peligro oculto</div>
+          <div class="text-[0.78rem] font-semibold text-[var(--muted-foreground)]">Selecciona el peligro oculto</div>
           <div class="space-y-1.5">
             <button class="seg-btn l4-danger w-full text-left px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer" data-d="psili" data-active="true">1. Presión oculta (P-SILI + Pendelluft)</button>
             <button class="seg-btn l4-danger w-full text-left px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer" data-d="copd" data-active="false">2. Atrapamiento en EPOC / Asma</button>
@@ -157,7 +165,7 @@
           <div id="l4-ctrl-wrap" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1.5">
             <div class="flex justify-between text-xs"><span class="font-medium">Esfuerzo paciente (Pmus)</span><span class="font-mono font-bold text-[var(--error)]"><span id="l4-v-pmus">18</span> cmH₂O</span></div>
             <input id="l4-pmus" type="range" min="0" max="24" step="1" value="18" class="w-full" />
-            <div class="text-[11px] text-[var(--muted-foreground)]">Sube Pmus y mira cómo Paw casi no cambia, pero la línea roja (PL real) se dispara.</div>
+            <div class="text-[0.78rem] text-[var(--muted-foreground)]">Sube Pmus y mira cómo Paw casi no cambia, pero la línea roja (PL real) se dispara.</div>
           </div>
         </div>
       </div>
@@ -165,7 +173,7 @@
       <!-- Prev / Next Step Footer inside Left Panel -->
       <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-between gap-2">
         <button id="btn-prev" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer disabled:opacity-40" disabled>← Anterior</button>
-        <span id="step-counter" class="text-[11px] font-mono text-[var(--muted-foreground)]">1 / 4</span>
+        <span id="step-counter" class="text-[0.78rem] font-mono text-[var(--muted-foreground)]">1 / 4</span>
         <button id="btn-next" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Siguiente →</button>
       </div>
     </aside>
@@ -176,7 +184,7 @@
     <section class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2.5 min-h-[380px] lg:min-h-0">
       <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] shrink-0">
         <span id="stage-title" class="text-xs font-semibold">Comparación en Vivo: Ventilación Clásica vs. APRV</span>
-        <span id="stage-pill" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">En tiempo real</span>
+        <span id="stage-pill" class="text-[0.78rem] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">En tiempo real</span>
       </div>
 
       <!-- STAGE LEVEL 1: Side-by-side clean animated lungs + mini waveform -->
@@ -184,7 +192,7 @@
         <div class="grid grid-cols-2 gap-2.5 flex-1 min-h-0">
           <!-- Classic -->
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 flex flex-col items-center justify-between">
-            <div class="w-full flex items-center justify-between text-[11px]">
+            <div class="w-full flex items-center justify-between text-[0.78rem]">
               <span class="font-semibold">Clásica (1:3)</span>
               <span id="l1-norm-phase" class="font-mono text-[var(--muted-foreground)]">DESINFLADO</span>
             </div>
@@ -198,12 +206,12 @@
                 <circle id="l1-norm-alv2" cx="34" cy="24" r="9" fill="var(--error)" opacity="0.85"/>
               </g>
             </svg>
-            <div id="l1-norm-txt" class="text-[11px] text-center text-[var(--muted-foreground)]">75% del tiempo desinflado</div>
+            <div id="l1-norm-txt" class="text-[0.78rem] text-center text-[var(--muted-foreground)]">75% del tiempo desinflado</div>
           </div>
 
           <!-- APRV -->
           <div class="bg-[var(--content)] border border-[var(--primary)]/50 rounded-xl p-2.5 flex flex-col items-center justify-between">
-            <div class="w-full flex items-center justify-between text-[11px]">
+            <div class="w-full flex items-center justify-between text-[0.78rem]">
               <span class="font-semibold text-[var(--primary)]">APRV (Inflado 90%)</span>
               <span id="l1-aprv-phase" class="font-mono font-semibold text-[var(--success)]">ABIERTO</span>
             </div>
@@ -219,7 +227,7 @@
                 <circle id="l1-aprv-alv2" cx="34" cy="22" r="10" fill="var(--success)" opacity="0.85"/>
               </g>
             </svg>
-            <div id="l1-aprv-txt" class="text-[11px] text-center font-medium">Base estable · sin colapso</div>
+            <div id="l1-aprv-txt" class="text-[0.78rem] text-center font-medium">Base estable · sin colapso</div>
           </div>
         </div>
         <!-- Compact comparative pressure ribbon below the 2 lungs -->
@@ -229,7 +237,7 @@
       </div>
 
       <!-- STAGE LEVELS 2, 3, 4: High-DPI Full-Height Interactive Canvas -->
-      <div id="stage-canvas-wrap" class="hidden flex-1 min-h-0 rounded-lg border border-[var(--card-border)] overflow-hidden">
+      <div id="stage-canvas-wrap" class="hidden h-[480px] rounded-lg border border-[var(--card-border)] overflow-hidden">
         <canvas id="canvas-main"></canvas>
       </div>
     </section>
@@ -237,32 +245,32 @@
     <!-- =================================================================== -->
     <!-- RIGHT COLUMN (3/12): LIVE PHYSIOLOGICAL EFFECTS & EXPLAINER         -->
     <!-- =================================================================== -->
-    <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-2.5 lg:overflow-y-auto min-h-0">
+    <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-2.5 min-w-0">
       <div class="space-y-2.5">
         <div class="pb-1.5 border-b border-[var(--card-border)] flex items-center justify-between">
           <span class="text-xs font-semibold">Efectos en Tiempo Real</span>
-          <span id="fx-status-dot" class="text-[11px] font-mono font-bold text-[var(--success)]">● Estable</span>
+          <span id="fx-status-dot" class="text-[0.78rem] font-mono font-bold text-[var(--success)]">● Estable</span>
         </div>
 
         <!-- 4 Clean Physiological Bars (ALWAYS visible across all 4 levels!) -->
         <div class="space-y-2">
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 space-y-1">
-            <div class="flex justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">Oxigenación / Reclutamiento</span><span id="fx-o2-val" class="font-mono font-bold">95%</span></div>
+            <div class="flex justify-between text-[0.78rem]"><span class="text-[var(--muted-foreground)]">Oxigenación / Reclutamiento</span><span id="fx-o2-val" class="font-mono font-bold">95%</span></div>
             <div class="h-1.5 rounded-full bg-[var(--card)] overflow-hidden"><div id="fx-o2-bar" class="h-full transition-all duration-150" style="width:82%;background:var(--chart-1)"></div></div>
           </div>
 
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 space-y-1">
-            <div class="flex justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">Eliminación CO₂ (PaCO₂)</span><span id="fx-co2-val" class="font-mono font-bold">43 mmHg</span></div>
+            <div class="flex justify-between text-[0.78rem]"><span class="text-[var(--muted-foreground)]">Eliminación CO₂ (PaCO₂)</span><span id="fx-co2-val" class="font-mono font-bold">43 mmHg</span></div>
             <div class="h-1.5 rounded-full bg-[var(--card)] overflow-hidden"><div id="fx-co2-bar" class="h-full transition-all duration-150" style="width:72%;background:var(--chart-2)"></div></div>
           </div>
 
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 space-y-1">
-            <div class="flex justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">Corte Compuerta (% PEF)</span><span id="fx-pef-val" class="font-mono font-bold">62%</span></div>
+            <div class="flex justify-between text-[0.78rem]"><span class="text-[var(--muted-foreground)]">Corte Compuerta (% PEF)</span><span id="fx-pef-val" class="font-mono font-bold">62%</span></div>
             <div class="h-1.5 rounded-full bg-[var(--card)] overflow-hidden"><div id="fx-pef-bar" class="h-full transition-all duration-150" style="width:62%;background:var(--success)"></div></div>
           </div>
 
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 space-y-1">
-            <div class="flex justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">Seguridad Pulmonar / Corazón</span><span id="fx-safe-val" class="font-mono font-bold">PL 20 · MAP 78</span></div>
+            <div class="flex justify-between text-[0.78rem]"><span class="text-[var(--muted-foreground)]">Seguridad Pulmonar / Corazón</span><span id="fx-safe-val" class="font-mono font-bold">PL 20 · MAP 78</span></div>
             <div class="h-1.5 rounded-full bg-[var(--card)] overflow-hidden"><div id="fx-safe-bar" class="h-full transition-all duration-150" style="width:85%;background:var(--success)"></div></div>
           </div>
         </div>
@@ -270,14 +278,14 @@
         <!-- Live Dynamic Cause -> Effect Card -->
         <div id="fx-card" class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-2.5 space-y-1.5">
           <div id="fx-title" class="text-xs font-bold text-[var(--primary)]">Qué está pasando ahora</div>
-          <p id="fx-body" class="text-[11.5px] leading-relaxed text-[var(--foreground)]">
+          <p id="fx-body" class="text-[0.81rem] leading-relaxed text-[var(--foreground)]">
             El pulmón en APRV permanece suavemente abierto casi todo el ciclo, evitando el colapso repetitivo de las bases que ves en el pulmón clásico.
           </p>
         </div>
       </div>
 
       <!-- Compact Glossary Pill Strip at bottom right -->
-      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 text-[11px] text-[var(--muted-foreground)] leading-snug">
+      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 text-[0.78rem] text-[var(--muted-foreground)] leading-snug">
         <strong class="text-[var(--foreground)]">Clave rápida:</strong> <span id="fx-tip">P-high infla · T-high sostiene · T-low bota CO₂ sin desinflar · P-low = 0.</span>
       </div>
     </aside>
@@ -707,6 +715,18 @@
     renderActive();
   }));
   document.getElementById('l4-pmus').addEventListener('input', e => { st.l4Pmus = Number(e.target.value); document.getElementById('l4-v-pmus').textContent = st.l4Pmus; renderActive(); });
+
+  function applyFontSize(sz) {
+    const mode = (sz === 'lg' || sz === 'xl') ? sz : 'md';
+    document.documentElement.classList.remove('fs-lg', 'fs-xl');
+    if (mode === 'lg') document.documentElement.classList.add('fs-lg');
+    else if (mode === 'xl') document.documentElement.classList.add('fs-xl');
+    document.querySelectorAll('.fs-btn').forEach(b => { b.dataset.active = b.dataset.fs === mode ? 'true' : 'false'; });
+    try { localStorage.setItem('vm_font_size', mode); } catch (_) {}
+    renderActive();
+  }
+  document.querySelectorAll('.fs-btn').forEach(b => b.addEventListener('click', () => applyFontSize(b.dataset.fs)));
+  try { const savedFs = localStorage.getItem('vm_font_size'); if (savedFs) applyFontSize(savedFs); } catch (_) {}
 
   window.addEventListener('resize', renderActive);
   window.addEventListener('themechange', renderActive);

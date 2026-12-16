@@ -58,8 +58,11 @@
     }
     .quick-pill:hover { border-color: var(--primary); color: var(--foreground); }
     .quick-pill[data-active="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-    .vital-card { background: var(--content); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 0.5rem 0.65rem; transition: border-color 0.25s; position: relative; }
-    .delta-pill { font-size: 10.5px; font-family: ui-monospace, monospace; font-weight: 700; padding: 1px 5px; border-radius: 999px; }
+    .vital-card { background: var(--content); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 0.55rem 0.7rem; transition: border-color 0.25s; position: relative; }
+    .delta-pill { font-size: 0.72rem; font-family: ui-monospace, monospace; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+    html { font-size: 16px; }
+    html.fs-lg { font-size: 18.5px; }
+    html.fs-xl { font-size: 21px; }
     @keyframes spotPulse {
       0%, 100% { box-shadow: 0 0 0 2px var(--spot-col, var(--primary)), 0 0 12px -2px var(--spot-col, var(--primary)); }
       50% { box-shadow: 0 0 0 3.5px var(--spot-col, var(--primary)), 0 0 18px 0px var(--spot-col, var(--primary)); }
@@ -70,13 +73,13 @@
     }
     .spot-badge {
       position: absolute; top: -9px; right: 8px; z-index: 25;
-      padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      padding: 1px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
       font-family: ui-monospace, monospace; letter-spacing: 0.01em;
       background: var(--spot-col, var(--primary)); color: #08131d;
       box-shadow: 0 2px 8px rgba(0,0,0,0.4); pointer-events: none; white-space: nowrap;
     }
     .guide-step-row {
-      display: flex; align-items: flex-start; gap: 5px; padding: 2.5px 4px; border-radius: 6px;
+      display: flex; align-items: flex-start; gap: 5px; padding: 3px 5px; border-radius: 6px;
       cursor: pointer; transition: background-color 0.12s;
     }
     .guide-step-row:hover { background: var(--card); }
@@ -86,20 +89,21 @@
     button[data-tip], select[data-tip] { cursor: pointer; }
     div[data-tip] { cursor: default; }
     #hover-popover {
-      position: fixed; z-index: 95; max-width: 295px; pointer-events: none;
+      position: fixed; z-index: 95; max-width: 21rem; pointer-events: none;
       background: var(--card); color: var(--foreground); border: 1.5px solid var(--primary);
-      border-radius: 0.65rem; padding: 0.55rem 0.7rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      border-radius: 0.65rem; padding: 0.6rem 0.75rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      font-size: 0.8rem; line-height: 1.4;
       transition: opacity 0.1s;
     }
     canvas { display: block; width: 100%; height: 100%; }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[13px]">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col text-sm">
 
-  <!-- TOP BAR: BRAND SKIN + 4 CLINICAL CASES + ACTIONS -->
-  <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+  <!-- TOP BAR: BRAND SKIN + 4 CLINICAL CASES + FONT SIZE + ACTIONS -->
+  <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap items-center gap-2 min-w-0">
       <div class="flex items-center gap-0.5 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)] shrink-0">
         <button id="skin-pb" class="seg-btn px-2.5 py-1 text-xs font-bold rounded-md cursor-pointer" data-active="true" data-tip="skin_pb">PB-980</button>
@@ -116,6 +120,11 @@
 
     <div class="flex flex-wrap items-center gap-1.5">
       <span id="alarm-banner" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--content)]" data-tip="alarm">✓ Estable</span>
+      <div class="flex items-center gap-0.5 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)]" data-tip="font_size" role="group" aria-label="Tamaño de letra">
+        <button class="seg-btn fs-btn px-2 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="md" data-active="true">A</button>
+        <button class="seg-btn fs-btn px-2 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="lg" data-active="false">A+</button>
+        <button class="seg-btn fs-btn px-2 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="xl" data-active="false">A++</button>
+      </div>
       <button id="btn-guide" class="seg-btn px-2 py-1 text-xs font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-active="true" data-tip="guide">💡 Guía: ON</button>
       <button id="btn-insp-hold" class="px-2 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer" data-tip="hold_insp">Pausa Insp.</button>
       <button id="btn-exp-hold" class="px-2 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer" data-tip="hold_exp">Pausa Esp.</button>
@@ -124,11 +133,11 @@
     </div>
   </header>
 
-  <!-- ZERO-SCROLL 3-COLUMN COCKPIT: CONTROLS (LEFT) | LIVING LUNG + WAVEFORMS (CENTER) | BIG ICU MONITOR + TREND (RIGHT) -->
-  <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 p-2.5 overflow-y-auto lg:overflow-hidden">
+  <!-- SPACIOUS 3-COLUMN PARALLEL COCKPIT: CONTROLS (LEFT) | LIVING LUNG + WAVEFORMS (CENTER) | BIG ICU MONITOR + TREND (RIGHT) -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 items-start">
 
     <!-- COLUMN 1 (3/12): TACTILE VENTILATOR CONTROLS -->
-    <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col gap-2 lg:overflow-y-auto min-h-0">
+    <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2.5 min-w-0">
       <div class="grid grid-cols-2 gap-1 bg-[var(--content)] p-1 rounded-lg border border-[var(--border)] shrink-0">
         <button id="tab-vent" class="seg-btn py-1 rounded-md text-xs font-semibold cursor-pointer" data-active="true" data-tip="tab_vent">🎛 Ventilador</button>
         <button id="tab-inst" class="seg-btn py-1 rounded-md text-xs font-semibold cursor-pointer" data-active="false" data-tip="tab_inst">🫁 Paciente</button>
@@ -139,10 +148,10 @@
         <div class="space-y-2">
           <!-- Mode selector (auto-adapts PB-980 <-> Hamilton) -->
           <div class="grid grid-cols-4 gap-1">
-            <button id="mbtn-vc" class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="VC" data-active="true" data-tip="mode_vc">A/C VC</button>
-            <button id="mbtn-pc" class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PC" data-active="false" data-tip="mode_pc">A/C PC</button>
-            <button id="mbtn-prvc" class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PRVC" data-active="false" data-tip="mode_prvc">VC+</button>
-            <button id="mbtn-psv" class="seg-btn mode-btn py-1 text-[11px] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PSV" data-active="false" data-tip="mode_psv">PSV</button>
+            <button id="mbtn-vc" class="seg-btn mode-btn py-1 text-[0.78rem] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="VC" data-active="true" data-tip="mode_vc">A/C VC</button>
+            <button id="mbtn-pc" class="seg-btn mode-btn py-1 text-[0.78rem] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PC" data-active="false" data-tip="mode_pc">A/C PC</button>
+            <button id="mbtn-prvc" class="seg-btn mode-btn py-1 text-[0.78rem] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PRVC" data-active="false" data-tip="mode_prvc">VC+</button>
+            <button id="mbtn-psv" class="seg-btn mode-btn py-1 text-[0.78rem] font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-mode="PSV" data-active="false" data-tip="mode_psv">PSV</button>
           </div>
 
           <!-- HERO KNOB 1: PEEP -->
@@ -150,7 +159,7 @@
             <div class="flex items-center justify-between gap-1">
               <div>
                 <label for="c-peep" class="text-xs font-bold text-[var(--primary)]" data-tip="peep">PEEP</label>
-                <span class="text-[10.5px] text-[var(--muted-foreground)] ml-1">Presión basal</span>
+                <span class="text-[0.75rem] text-[var(--muted-foreground)] ml-1">Presión basal</span>
               </div>
               <div class="flex items-center gap-1">
                 <button class="step-btn" data-step="peep" data-delta="-2">−</button>
@@ -173,7 +182,7 @@
             <div class="flex items-center justify-between gap-1">
               <div>
                 <label for="c-rr" id="lbl-rr" class="text-xs font-bold text-[var(--primary)]" data-tip="rr">Frecuencia (FR)</label>
-                <span class="text-[10.5px] text-[var(--muted-foreground)] ml-1">/min</span>
+                <span class="text-[0.75rem] text-[var(--muted-foreground)] ml-1">/min</span>
               </div>
               <div class="flex items-center gap-1">
                 <button class="step-btn" data-step="rr" data-delta="-2">−</button>
@@ -229,27 +238,27 @@
           </div>
 
           <!-- Collapsible Advanced Knobs -->
-          <button id="btn-adv-toggle" class="w-full py-1 px-2 text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg flex items-center justify-between cursor-pointer" data-tip="adv_btn">
+          <button id="btn-adv-toggle" class="w-full py-1 px-2 text-[0.78rem] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg flex items-center justify-between cursor-pointer" data-tip="adv_btn">
             <span>Ajustes finos (Flujo · T<sub>I</sub> · P<sub>max</sub> · P<sub>mus</sub>)</span>
             <span id="adv-chevron">▸</span>
           </button>
 
           <div id="pane-adv" class="hidden space-y-1.5">
             <div class="knob-card" id="tile-flow" data-tip="flow">
-              <div class="flex justify-between text-[11.5px]"><label for="c-flow" data-tip="flow">Flujo Insp. (V̇)</label><span class="font-mono font-bold"><span id="vc-flow">50</span> L/min</span></div>
+              <div class="flex justify-between text-[0.81rem]"><label for="c-flow" data-tip="flow">Flujo Insp. (V̇)</label><span class="font-mono font-bold"><span id="vc-flow">50</span> L/min</span></div>
               <input id="c-flow" type="range" min="20" max="90" step="5" value="50" class="w-full mt-1" />
             </div>
             <div class="knob-card hidden" id="tile-ti" data-tip="ti">
-              <div class="flex justify-between text-[11.5px]"><label for="c-ti" data-tip="ti">Tiempo Insp. (T<sub>I</sub>)</label><span class="font-mono font-bold"><span id="vc-ti">1.0</span> s</span></div>
+              <div class="flex justify-between text-[0.81rem]"><label for="c-ti" data-tip="ti">Tiempo Insp. (T<sub>I</sub>)</label><span class="font-mono font-bold"><span id="vc-ti">1.0</span> s</span></div>
               <input id="c-ti" type="range" min="0.5" max="2.2" step="0.1" value="1.0" class="w-full mt-1" />
             </div>
             <div class="grid grid-cols-2 gap-1.5">
               <div class="knob-card" id="tile-pmax" data-tip="pmax">
-                <div class="flex justify-between text-[11px]"><label for="c-pmax" data-tip="pmax">P<sub>max</sub></label><span class="font-mono font-bold"><span id="vc-pmax">42</span></span></div>
+                <div class="flex justify-between text-[0.78rem]"><label for="c-pmax" data-tip="pmax">P<sub>max</sub></label><span class="font-mono font-bold"><span id="vc-pmax">42</span></span></div>
                 <input id="c-pmax" type="range" min="28" max="55" step="1" value="42" class="w-full mt-1" />
               </div>
               <div class="knob-card" id="tile-pmus" data-tip="pmus">
-                <div class="flex justify-between text-[11px]"><label for="c-pmus" data-tip="pmus">P<sub>mus</sub></label><span class="font-mono font-bold"><span id="vc-pmus">0</span></span></div>
+                <div class="flex justify-between text-[0.78rem]"><label for="c-pmus" data-tip="pmus">P<sub>mus</sub></label><span class="font-mono font-bold"><span id="vc-pmus">0</span></span></div>
                 <input id="c-pmus" type="range" min="0" max="16" step="1" value="0" class="w-full mt-1" />
               </div>
             </div>
@@ -258,17 +267,17 @@
           <!-- LIVE ORDERED IMPACT FEED (IN THE SPACE BELOW CONTROLS!) -->
           <div id="live-change-feed" class="bg-[var(--content)] border border-[var(--primary)]/50 rounded-lg p-2 space-y-1.5" data-tip="live_feed">
             <div class="flex items-center justify-between gap-1 border-b border-[var(--card-border)] pb-1">
-              <span class="text-[11px] font-bold text-[var(--primary)]">⚡ Efecto de tu cambio (en vivo)</span>
-              <span id="feed-action-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)]">Listo</span>
+              <span class="text-[0.78rem] font-bold text-[var(--primary)]">⚡ Efecto de tu cambio (en vivo)</span>
+              <span id="feed-action-pill" class="text-[0.72rem] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)]">Listo</span>
             </div>
-            <div id="feed-list" class="space-y-1 text-[11px] leading-snug text-[var(--foreground)]">
+            <div id="feed-list" class="space-y-1 text-[0.78rem] leading-snug text-[var(--foreground)]">
               <div class="text-[var(--muted-foreground)]">Mueve <strong>PEEP</strong>, <strong>FR</strong> o <strong>VT</strong> arriba y aquí te listaré en orden qué sube, qué baja y por qué.</div>
             </div>
           </div>
         </div>
 
         <div class="pt-1.5 border-t border-[var(--card-border)] space-y-1.5" data-tip="pb_confirm">
-          <label class="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] cursor-pointer select-none">
+          <label class="flex items-center gap-1.5 text-[0.78rem] text-[var(--muted-foreground)] cursor-pointer select-none">
             <input id="chk-pb-confirm" type="checkbox" />
             <span id="lbl-confirm">Confirmar cambios ("Aceptar")</span>
           </label>
@@ -278,7 +287,7 @@
 
       <!-- INSTRUCTOR / PATIENT CONFIGURATION PANE -->
       <div id="pane-inst" class="hidden space-y-2 text-xs">
-        <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">
+        <div class="text-[0.78rem] text-[var(--muted-foreground)] leading-snug">
           Define el pulmón del paciente y vuelve a <strong>🎛 Ventilador</strong>. Todo responde automáticamente durante la clase.
         </div>
 
@@ -309,8 +318,8 @@
 
         <div class="grid grid-cols-2 gap-1.5">
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 space-y-1" data-tip="metab">
-            <label for="p-metab" class="block text-[11px] font-semibold" data-tip="metab">Trastorno Metab.</label>
-            <select id="p-metab" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-1 text-[11px] text-[var(--foreground)]">
+            <label for="p-metab" class="block text-[0.78rem] font-semibold" data-tip="metab">Trastorno Metab.</label>
+            <select id="p-metab" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-1 text-[0.78rem] text-[var(--foreground)]">
               <option value="0" selected>Sin trastorno</option>
               <option value="-4">Acidosis leve</option>
               <option value="-8">Acidosis mod.</option>
@@ -320,8 +329,8 @@
             </select>
           </div>
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 space-y-1" data-tip="alt">
-            <label for="p-alt" class="block text-[11px] font-semibold" data-tip="alt">Altitud</label>
-            <select id="p-alt" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-1 text-[11px] text-[var(--foreground)]">
+            <label for="p-alt" class="block text-[0.78rem] font-semibold" data-tip="alt">Altitud</label>
+            <select id="p-alt" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-1 text-[0.78rem] text-[var(--foreground)]">
               <option value="0" selected>Nivel del mar (0m)</option>
               <option value="570">Santiago (570m)</option>
               <option value="1600">Altura (1.600m)</option>
@@ -334,31 +343,30 @@
     </aside>
 
     <!-- COLUMN 2 (6/12): BIG LIVING LUNG + CAPILLARY ANIMATION (TOP) & CRISP WAVEFORMS (BOTTOM) -->
-    <section class="lg:col-span-6 flex flex-col gap-2.5 min-h-[520px] lg:min-h-0">
+    <section class="lg:col-span-6 flex flex-col gap-3 min-w-0">
 
-      <!-- TOP 56%: INTERACTIVE 60FPS LIVING LUNG + FLOWING BLOOD CELLS -->
-      <div id="panel-lung" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col flex-[1.22] min-h-[250px] lg:min-h-0 relative">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-1.5 shrink-0">
+      <!-- TOP: INTERACTIVE 60FPS LIVING LUNG + FLOWING BLOOD CELLS -->
+      <div id="panel-lung" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col relative">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 shrink-0">
           <div class="flex items-center gap-2">
             <span id="lung-stage-title" class="text-xs font-bold" data-tip="lung_stage">Pulmón Vivo y Microcirculación</span>
-            <span id="alv-state-pill" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold border border-[var(--border)] bg-[var(--content)]" data-tip="lung_stage">Colapso basal</span>
+            <span id="alv-state-pill" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold border border-[var(--border)] bg-[var(--content)]" data-tip="lung_stage">Colapso basal</span>
           </div>
-          <div class="flex items-center gap-2.5 text-[11px] text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
             <span data-tip="shunt"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--venous)"></span>Venosa (sin O₂)</span>
             <span data-tip="spo2"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--arterial)"></span>Oxigenada</span>
             <span data-tip="vdvt"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--warning)"></span>Zona 1 / CO₂</span>
           </div>
         </div>
 
-        <div class="relative flex-1 min-h-0 rounded-lg border border-[var(--card-border)] overflow-hidden">
+        <div class="relative h-[355px] rounded-lg border border-[var(--card-border)] overflow-hidden">
           <canvas id="canvas-lung" class="cursor-help"></canvas>
-          <div id="lung-tooltip" class="hidden pointer-events-none absolute bottom-2 left-2 right-2 px-2.5 py-1.5 rounded-lg bg-[var(--card)]/95 border border-[var(--primary)] text-xs leading-snug shadow-lg"></div>
         </div>
       </div>
 
-      <!-- BOTTOM 44%: HIGH-CLARITY VENTILATOR WAVEFORMS + CAPNOGRAPHY + ALL CURVES MENU -->
-      <div id="panel-wave" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col flex-[0.98] min-h-[210px] lg:min-h-0 relative">
-        <div class="flex flex-wrap items-center justify-between gap-1.5 px-1 pb-1 shrink-0 text-[11px]">
+      <!-- BOTTOM: HIGH-CLARITY VENTILATOR WAVEFORMS + CAPNOGRAPHY + ALL CURVES MENU -->
+      <div id="panel-wave" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col relative">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 shrink-0 text-xs">
           <div class="flex flex-wrap items-center gap-2.5 font-mono tabular-nums">
             <span data-tip="ppeak">P<sub>pico</sub> <strong id="m-ppeak">26</strong></span>
             <span data-tip="pplat">P<sub>plat</sub> <strong id="m-pplat">19</strong></span>
@@ -368,20 +376,20 @@
             <span data-tip="ie">I:E <strong id="m-ie">1:4.2</strong></span>
           </div>
 
-          <div class="flex items-center gap-1 relative">
-            <button id="btn-capno-quick" class="seg-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[10.5px] font-bold cursor-pointer" data-active="true" data-tip="capno">Capno</button>
-            <button id="btn-curves-menu" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[10.5px] font-semibold cursor-pointer hover:border-[var(--primary)]" data-tip="curves">Curvas ▾</button>
-            <select id="sel-window" class="bg-[var(--content)] border border-[var(--border)] rounded px-1 py-0.5 text-[10.5px] font-mono text-[var(--foreground)] cursor-pointer" data-tip="window_sec">
+          <div class="flex items-center gap-1.5 relative">
+            <button id="btn-capno-quick" class="seg-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-xs font-bold cursor-pointer" data-active="true" data-tip="capno">Capno</button>
+            <button id="btn-curves-menu" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]" data-tip="curves">Curvas ▾</button>
+            <select id="sel-window" class="bg-[var(--content)] border border-[var(--border)] rounded px-1.5 py-0.5 text-xs font-mono text-[var(--foreground)] cursor-pointer" data-tip="window_sec">
               <option value="10" selected>10s</option>
               <option value="15">15s</option>
               <option value="30">30s</option>
             </select>
 
             <!-- ALL CURVES MULTI-SELECT DROPDOWN (like xLung "Todas las curvas") -->
-            <div id="curves-dropdown" class="hidden absolute right-0 top-7 z-40 w-48 bg-[var(--card)] border border-[var(--primary)] rounded-lg p-2 shadow-2xl space-y-1 text-xs">
+            <div id="curves-dropdown" class="hidden absolute right-0 top-8 z-40 w-52 bg-[var(--card)] border border-[var(--primary)] rounded-lg p-2.5 shadow-2xl space-y-1 text-xs">
               <div class="flex items-center justify-between pb-1 border-b border-[var(--border)]">
-                <span class="font-bold text-[11px]">Todas las curvas</span>
-                <button id="btn-curves-all" class="text-[10.5px] font-bold text-[var(--primary)] cursor-pointer hover:underline">Activar todas</button>
+                <span class="font-bold">Todas las curvas</span>
+                <button id="btn-curves-all" class="text-xs font-bold text-[var(--primary)] cursor-pointer hover:underline">Activar todas</button>
               </div>
               <label class="flex items-center gap-2 cursor-pointer py-0.5" data-tip="ppeak"><input type="checkbox" id="chk-c-paw" checked /><span>Presión (Paw)</span></label>
               <label class="flex items-center gap-2 cursor-pointer py-0.5" data-tip="flow"><input type="checkbox" id="chk-c-flow" checked /><span>Flujo (L/min)</span></label>
@@ -393,7 +401,7 @@
           </div>
         </div>
 
-        <div class="relative flex-1 min-h-0 rounded-lg border border-[var(--card-border)] overflow-hidden" data-tip="waves_box">
+        <div class="relative h-[290px] rounded-lg border border-[var(--card-border)] overflow-hidden" data-tip="waves_box">
           <canvas id="canvas-wave"></canvas>
           <div id="hold-overlay" class="hidden absolute top-2 right-2 px-2.5 py-1 rounded bg-[var(--warning)] text-black text-xs font-bold shadow">PAUSA</div>
         </div>
@@ -401,34 +409,34 @@
     </section>
 
     <!-- COLUMN 3 (3/12): BIG BEDSIDE ICU MONITOR + DELTA BADGES + LIVE TITRATION TREND -->
-    <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col justify-between gap-2 lg:overflow-y-auto min-h-0">
+    <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-2.5 min-w-0">
 
       <!-- 1. BIG HERO VITALS WITH LIVE DELTA VS BASELINE -->
       <div class="grid grid-cols-2 gap-1.5 shrink-0">
         <!-- SpO2 HERO -->
         <div id="card-spo2" class="vital-card" data-tip="spo2">
-          <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
+          <div class="flex items-center justify-between text-[0.78rem] text-[var(--muted-foreground)]">
             <span class="font-semibold" data-tip="spo2">SpO₂</span>
             <span id="delta-spo2" class="delta-pill bg-[var(--card)] text-[var(--muted-foreground)]">basal</span>
           </div>
           <div class="flex items-baseline justify-between mt-0.5">
             <span id="m-spo2" class="font-mono text-2xl font-extrabold tabular-nums leading-none">80%</span>
-            <span id="m-pf" class="font-mono text-[10.5px] text-[var(--muted-foreground)]" data-tip="pf">P/F 78</span>
+            <span id="m-pf" class="font-mono text-[0.75rem] text-[var(--muted-foreground)]" data-tip="pf">P/F 78</span>
           </div>
           <div class="h-4 mt-1"><canvas id="canvas-pleth"></canvas></div>
         </div>
 
         <!-- PaCO2 + EtCO2 HERO -->
         <div id="card-co2" class="vital-card" data-tip="paco2">
-          <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
+          <div class="flex items-center justify-between text-[0.78rem] text-[var(--muted-foreground)]">
             <span class="font-semibold" data-tip="paco2">PaCO₂</span>
             <span id="delta-co2" class="delta-pill bg-[var(--card)] text-[var(--muted-foreground)]">basal</span>
           </div>
           <div class="flex items-baseline justify-between mt-0.5">
             <span id="m-paco2" class="font-mono text-2xl font-extrabold tabular-nums leading-none">47</span>
-            <span id="m-ph" class="font-mono text-[10.5px] text-[var(--muted-foreground)]" data-tip="ph">pH 7.35</span>
+            <span id="m-ph" class="font-mono text-[0.75rem] text-[var(--muted-foreground)]" data-tip="ph">pH 7.35</span>
           </div>
-          <div class="flex items-center justify-between text-[10px] font-mono mt-1 pt-0.5 border-t border-[var(--card-border)]">
+          <div class="flex items-center justify-between text-[0.72rem] font-mono mt-1 pt-0.5 border-t border-[var(--card-border)]">
             <span data-tip="etco2">EtCO₂ <strong id="m-etco2" class="text-[var(--foreground)]">42</strong></span>
             <span id="m-co2-grad" class="text-[var(--muted-foreground)]" data-tip="co2grad">Δ 5</span>
           </div>
@@ -438,10 +446,10 @@
       <!-- 2. SHUNT vs DEAD SPACE (VD/VT) + HEMODYNAMICS -->
       <div id="card-shunt-vd" class="vital-card space-y-1.5 shrink-0">
         <div data-tip="shunt">
-          <div class="flex items-center justify-between text-[11px]">
+          <div class="flex items-center justify-between text-[0.78rem]">
             <span class="font-semibold" data-tip="shunt">Shunt (Colapso)</span>
             <div class="flex items-center gap-1.5 font-mono">
-              <span id="delta-shunt" class="text-[10px] text-[var(--muted-foreground)]"></span>
+              <span id="delta-shunt" class="text-[0.72rem] text-[var(--muted-foreground)]"></span>
               <strong id="m-shunt-eff">46%</strong>
             </div>
           </div>
@@ -451,10 +459,10 @@
         </div>
 
         <div data-tip="vdvt">
-          <div class="flex items-center justify-between text-[11px]">
+          <div class="flex items-center justify-between text-[0.78rem]">
             <span class="font-semibold" data-tip="vdvt">Espacio Muerto (V<sub>D</sub>/V<sub>T</sub>)</span>
             <div class="flex items-center gap-1.5 font-mono">
-              <span id="delta-vd" class="text-[10px] text-[var(--muted-foreground)]"></span>
+              <span id="delta-vd" class="text-[0.72rem] text-[var(--muted-foreground)]"></span>
               <strong id="m-vd">40%</strong>
             </div>
           </div>
@@ -463,7 +471,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-1 pt-1 border-t border-[var(--card-border)] font-mono tabular-nums text-[11px]">
+        <div class="grid grid-cols-3 gap-1 pt-1 border-t border-[var(--card-border)] font-mono tabular-nums text-[0.78rem]">
           <div data-tip="map"><span class="text-[var(--muted-foreground)] font-sans">MAP </span><strong id="m-map">86</strong></div>
           <div data-tip="co"><span class="text-[var(--muted-foreground)] font-sans">CO </span><strong id="m-co">5.2</strong></div>
           <div class="text-right" data-tip="tau3"><span class="text-[var(--muted-foreground)] font-sans">3τ </span><strong id="m-3tau-mini">0.9s</strong></div>
@@ -474,17 +482,17 @@
       <div id="panel-trend" class="relative bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2 flex flex-col gap-1 flex-1 min-h-[120px]" data-tip="trend_box">
         <div class="flex items-center justify-between gap-1 shrink-0">
           <div class="flex items-center gap-0.5 bg-[var(--card)] p-0.5 rounded-md border border-[var(--border)]">
-            <button id="rtab-trend" class="seg-btn px-2 py-0.5 text-[10.5px] font-semibold rounded cursor-pointer" data-active="true" data-tip="rtab_trend">📈 Tendencia</button>
-            <button id="rtab-curve" class="seg-btn px-2 py-0.5 text-[10.5px] font-semibold rounded cursor-pointer" data-active="false" data-tip="rtab_curve">📊 Mapa PEEP</button>
+            <button id="rtab-trend" class="seg-btn px-2 py-0.5 text-[0.75rem] font-semibold rounded cursor-pointer" data-active="true" data-tip="rtab_trend">📈 Tendencia</button>
+            <button id="rtab-curve" class="seg-btn px-2 py-0.5 text-[0.75rem] font-semibold rounded cursor-pointer" data-active="false" data-tip="rtab_curve">📊 Mapa PEEP</button>
           </div>
-          <button id="btn-clear-trend" class="px-1.5 py-0.5 text-[10px] font-medium rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tip="clear_trend">↺ Limpiar</button>
+          <button id="btn-clear-trend" class="px-1.5 py-0.5 text-[0.72rem] font-medium rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-tip="clear_trend">↺ Limpiar</button>
         </div>
 
         <div class="flex-1 min-h-[85px] rounded overflow-hidden">
           <canvas id="canvas-right-chart"></canvas>
         </div>
 
-        <div class="flex justify-between text-[9.5px] font-mono text-[var(--muted-foreground)] shrink-0">
+        <div class="flex justify-between text-[0.68rem] font-mono text-[var(--muted-foreground)] shrink-0">
           <span data-tip="spo2"><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--success)"></span>SpO₂</span>
           <span data-tip="paco2"><span class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--warning)"></span><span id="leg-2">PaCO₂</span></span>
           <span data-tip="peep"><span id="leg-3-swatch" class="inline-block w-2 h-0.5 align-middle mr-0.5" style="background:var(--primary)"></span><span id="leg-3">PEEP</span></span>
@@ -496,12 +504,12 @@
       <div id="verdict-card" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2 space-y-1 shrink-0" data-tip="verdict">
         <div class="flex items-center justify-between gap-1">
           <div id="phys-title" class="text-xs font-bold text-[var(--warning)] truncate">Hipoxemia por Shunt Alto</div>
-          <button id="btn-replay-guide" class="hidden shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] cursor-pointer" data-tip="guide">↺ Señalar</button>
+          <button id="btn-replay-guide" class="hidden shrink-0 px-1.5 py-0.5 text-[0.72rem] font-bold rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] cursor-pointer" data-tip="guide">↺ Señalar</button>
         </div>
-        <p id="phys-desc" class="text-[11px] leading-snug text-[var(--foreground)]">
+        <p id="phys-desc" class="text-[0.78rem] leading-snug text-[var(--foreground)]">
           Pulsa <strong>14</strong> o <strong>18</strong> en PEEP a la izquierda: el simulador señalará con flechas ① ② ③ ④ cada cambio en paralelo. Pasa el mouse sobre cualquier sigla para ver qué significa.
         </p>
-        <div id="guide-steps" class="hidden space-y-0.5 pt-1 border-t border-[var(--card-border)] text-[11px] leading-tight"></div>
+        <div id="guide-steps" class="hidden space-y-0.5 pt-1 border-t border-[var(--card-border)] text-[0.78rem] leading-tight"></div>
       </div>
     </aside>
   </main>
@@ -509,10 +517,10 @@
   <!-- FLOATING HOVER POPOVER TOOLTIP (STARTS WITH SIGLA!) -->
   <div id="hover-popover" class="hidden">
     <div class="flex items-center gap-1.5 mb-1">
-      <span id="hp-sigla" class="px-1.5 py-0.5 rounded font-mono text-[10.5px] font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
-      <span id="hp-title" class="text-[11.5px] font-bold text-[var(--primary)] leading-tight"></span>
+      <span id="hp-sigla" class="px-1.5 py-0.5 rounded font-mono text-[0.75rem] font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
+      <span id="hp-title" class="text-[0.81rem] font-bold text-[var(--primary)] leading-tight"></span>
     </div>
-    <div id="hp-body" class="text-[11px] leading-snug text-[var(--foreground)]"></div>
+    <div id="hp-body" class="text-[0.78rem] leading-snug text-[var(--foreground)]"></div>
   </div>
 
 <script>
@@ -1882,7 +1890,6 @@
 
   // Interactive hover/click inspection directly on the living lung canvas -> floating popover right at mouse cursor!
   const lungCanvas = document.getElementById('canvas-lung');
-  const lungTip = document.getElementById('lung-tooltip');
   function inspectLungAt(clientX, clientY) {
     const r = lungCanvas.getBoundingClientRect();
     const x = clientX - r.left, y = clientY - r.top;
@@ -1898,7 +1905,6 @@
       state.hoverZone = null;
       hideTip();
     }
-    if (lungTip) lungTip.classList.add('hidden');
   }
   lungCanvas.addEventListener('mousemove', e => inspectLungAt(e.clientX, e.clientY));
   lungCanvas.addEventListener('click', e => inspectLungAt(e.clientX, e.clientY));
@@ -2145,7 +2151,8 @@
     rtab_trend: ['TENDENCIA', 'Curva Histórica en Vivo', 'Grafica tus escalones de PEEP (azul) en paralelo con SpO₂ (verde) y PaCO₂ (ámbar).'],
     rtab_curve: ['MAPA PEEP', 'Curva Completa de Respuesta a PEEP', 'Muestra de 0 a 26 cmH₂O dónde recluta, dónde está el umbral óptimo y dónde quiebra por sobredistensión (Zona 1).'],
     clear_trend: ['LIMPIAR', 'Reiniciar Tendencia', 'Borra el historial del gráfico de tendencia para empezar una nueva demostración en clase.'],
-    verdict: ['GUÍA', 'Resumen Clínico y Pasos ① ② ③ ④', 'Explica el diagnóstico actual y lista los pasos clickeables para iluminar cada efecto en pantalla.']
+    verdict: ['GUÍA', 'Resumen Clínico y Pasos ① ② ③ ④', 'Explica el diagnóstico actual y lista los pasos clickeables para iluminar cada efecto en pantalla.'],
+    font_size: ['TEXTO', 'Tamaño de Letra (A / A+ / A++)', 'Aumenta o reduce el tamaño de todos los textos, botones y etiquetas del simulador para lectura cómoda o proyección en clase.']
   };
 
   const popover = document.getElementById('hover-popover');
@@ -2202,6 +2209,18 @@
     if (!rel) hideTip();
   });
   document.addEventListener('scroll', hideTip, true);
+
+  function applyFontSize(sz) {
+    const mode = (sz === 'lg' || sz === 'xl') ? sz : 'md';
+    document.documentElement.classList.remove('fs-lg', 'fs-xl');
+    if (mode === 'lg') document.documentElement.classList.add('fs-lg');
+    else if (mode === 'xl') document.documentElement.classList.add('fs-xl');
+    document.querySelectorAll('.fs-btn').forEach(b => { b.dataset.active = b.dataset.fs === mode ? 'true' : 'false'; });
+    try { localStorage.setItem('vm_font_size', mode); } catch (_) {}
+    drawLivingLung(0); drawWaveforms(); drawRightChart(); drawPleth();
+  }
+  document.querySelectorAll('.fs-btn').forEach(b => b.addEventListener('click', () => applyFontSize(b.dataset.fs)));
+  try { const savedFs = localStorage.getItem('vm_font_size'); if (savedFs) applyFontSize(savedFs); } catch (_) {}
 
   document.getElementById('btn-theme')?.addEventListener('click', () => { document.documentElement.classList.toggle('light'); window.dispatchEvent(new Event('themechange')); });
   window.addEventListener('themechange', () => { drawLivingLung(0); drawWaveforms(); drawRightChart(); drawPleth(); });
