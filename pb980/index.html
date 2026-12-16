@@ -131,6 +131,10 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/vm-design-system.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col text-sm">
 
@@ -856,10 +860,10 @@
     const cs = getComputedStyle(document.documentElement);
     const g = k => cs.getPropertyValue(k).trim();
     return {
-      bg: g('--content'), card: g('--card'), border: g('--border'), fg: g('--foreground'), muted: g('--muted-foreground'),
+      bg: g('--canvas-bg') || g('--content'), card: g('--card'), border: g('--border'), fg: g('--foreground'), muted: g('--muted-foreground'),
       c1: g('--chart-1'), c2: g('--chart-2'), c3: g('--chart-3'), c4: g('--chart-4'),
       primary: g('--primary'), success: g('--success'), warning: g('--warning'), error: g('--error'),
-      venous: g('--venous') || '#5b79c9', arterial: g('--arterial') || '#e05a5a'
+      venous: g('--venous') || '#3b6e8c', arterial: g('--arterial') || '#cf5637'
     };
   }
 
@@ -930,18 +934,22 @@
       const lungCol = m.overdistCm > 0.5 ? tc.warning : (m.autoPeep > 3.5 ? tc.warning : (m.collPct > 42 ? tc.error : tc.primary));
       [-1, 1].forEach(side => {
         const lx = cx + side * (rx * 0.98);
+        ctx.save();
         ctx.beginPath(); ctx.ellipse(lx, cy, rx, ry, side * 0.08, 0, Math.PI * 2);
-        ctx.fillStyle = lungCol; ctx.globalAlpha = 0.16 + breathFrac * 0.12; ctx.fill();
-        ctx.globalAlpha = 1; ctx.strokeStyle = lungCol; ctx.lineWidth = m.overdistCm > 0.5 ? 3.2 : 2.2; ctx.stroke();
-
+        ctx.fillStyle = lungCol; ctx.globalAlpha = 0.16 + breathFrac * 0.10; ctx.fill();
+        ctx.globalAlpha = 1; ctx.clip();
+        if (window.VM_THEME && window.VM_THEME.drawWatercolorClusters) {
+          window.VM_THEME.drawWatercolorClusters(ctx, lx - side * rx * 0.85, cy, side, rx * 1.12, ry * 0.9, m.collPct / 75, overFrac);
+        }
         // Basal atelectasis shadow inside lower lobe!
         if (m.collPct > 12) {
-          ctx.save(); ctx.beginPath(); ctx.ellipse(lx, cy, rx - 2, ry - 2, side * 0.08, 0, Math.PI * 2); ctx.clip();
           const shH = ry * 2 * (m.collPct / 110);
-          ctx.fillStyle = tc.venous; ctx.globalAlpha = 0.48;
+          ctx.fillStyle = tc.venous; ctx.globalAlpha = 0.34;
           ctx.fillRect(lx - rx - 4, cy + ry - shH, rx * 2 + 8, shH + 4);
-          ctx.restore();
         }
+        ctx.restore();
+        ctx.beginPath(); ctx.ellipse(lx, cy, rx, ry, side * 0.08, 0, Math.PI * 2);
+        ctx.strokeStyle = lungCol; ctx.lineWidth = m.overdistCm > 0.5 ? 3.0 : 2.1; ctx.stroke();
         // Overdistension tension ring at apex!
         if (m.overdistCm > 0.5) {
           ctx.beginPath(); ctx.ellipse(lx, cy - ry * 0.45, rx * 0.65, ry * 0.32, 0, 0, Math.PI * 2);
@@ -1029,16 +1037,18 @@
     const r = Math.max(4.6, rBase * (0.42 + openness * 0.52));
     const offsets = [[-r * 0.78, r * 0.22], [r * 0.78, r * 0.22], [0, -r * 0.46]];
 
-    ctx.strokeStyle = tc.muted; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(cx - r * 1.65, cy - r * 0.15); ctx.lineTo(cx - r * 0.6, cy); ctx.stroke();
+    ctx.strokeStyle = tc.muted; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - r * 1.65, cy - r * 0.15); ctx.quadraticCurveTo(cx - r * 1.1, cy - r * 0.12, cx - r * 0.6, cy); ctx.stroke();
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(1, scaleY);
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.54, 0, Math.PI * 2);
+    ctx.fillStyle = fillCol; ctx.globalAlpha = collapsed ? 0.10 : 0.14; ctx.fill();
     offsets.forEach(([ox, oy]) => {
-      ctx.beginPath(); ctx.arc(ox, oy, r * 0.88, 0, Math.PI * 2);
-      ctx.fillStyle = fillCol; ctx.globalAlpha = collapsed ? 0.22 : 0.34; ctx.fill();
-      ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = pinched ? 2.2 : 1.6; ctx.stroke();
+      ctx.beginPath(); ctx.arc(ox, oy, r * 0.90, 0, Math.PI * 2);
+      ctx.fillStyle = fillCol; ctx.globalAlpha = collapsed ? 0.24 : 0.30; ctx.fill();
+      ctx.globalAlpha = 0.88; ctx.strokeStyle = col; ctx.lineWidth = pinched ? 2.1 : 1.45; ctx.stroke();
     });
     if (pinched) {
       ctx.beginPath(); ctx.arc(0, 0, r * 1.68, 0, Math.PI * 2);
@@ -2348,5 +2358,6 @@
   requestAnimationFrame(frame);
 })();
 </script>
+<script src="../assets/vm-controls-engine.js"></script>
 </body>
 </html>

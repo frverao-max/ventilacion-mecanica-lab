@@ -83,6 +83,10 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/vm-design-system.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col text-sm">
 
@@ -745,7 +749,7 @@
     const cs = getComputedStyle(document.documentElement);
     const g = k => cs.getPropertyValue(k).trim();
     return {
-      bg: g('--content'), card: g('--card'), border: g('--border'), fg: g('--foreground'), muted: g('--muted-foreground'),
+      bg: g('--canvas-bg') || g('--content'), card: g('--card'), border: g('--border'), fg: g('--foreground'), muted: g('--muted-foreground'),
       c1: g('--chart-1'), c2: g('--chart-2'), c3: g('--chart-3'), c4: g('--chart-4'), c5: g('--chart-5'),
       primary: g('--primary'), success: g('--success'), warning: g('--warning'), error: g('--error')
     };
@@ -921,7 +925,12 @@
     ctx.fill();
     ctx.clip();
 
-    // True staggered Hexagonal Alveolar Mesh (Mead viscoelastic network)
+    // Acuarela Botánica organic bronchioles & translucent alveolar blossoms
+    if (window.VM_THEME && window.VM_THEME.drawWatercolorClusters) {
+      window.VM_THEME.drawWatercolorClusters(ctx, cx, cy, side, rx, ry, basalCollapse, stress);
+    }
+
+    // Subtle Mead alveolar network veil behind watercolor blossoms
     const dx = hexR * Math.sqrt(3);
     const dy = hexR * 1.5;
     const minX = cx + (side < 0 ? -rx * 1.15 : 0);
@@ -2028,9 +2037,11 @@
     requestAnimationFrame(loop);
   }
   updateProblemCard('hypox');
+  window.addEventListener('themechange', renderActive);
   setLevel(1);
   requestAnimationFrame(loop);
 })();
 </script>
+<script src="../assets/vm-controls-engine.js"></script>
 </body>
 </html>

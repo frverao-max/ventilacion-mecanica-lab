@@ -118,6 +118,10 @@
       border-radius: 0.65rem; padding: 0.6rem 0.75rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/vm-design-system.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen text-sm">
   <div class="max-w-[1480px] mx-auto px-3 py-3 space-y-3">
@@ -1488,7 +1492,7 @@
   function getTC() {
     const cs = getComputedStyle(document.documentElement);
     const g = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
-    return { bg: g('--content', '#18181b'), border: g('--card-border', '#333338'), fg: g('--foreground', '#e4e4e7'), muted: g('--muted-foreground', '#a1a1aa'), primary: g('--primary', '#3b82f6'), success: g('--success', '#22c55e'), warning: g('--warning', '#f59e0b'), error: g('--error', '#ef4444'), c1: g('--chart-1', '#ef4444'), c2: g('--chart-2', '#3b82f6'), c3: g('--chart-3', '#22c55e'), c4: g('--chart-4', '#f59e0b'), c5: g('--chart-5', '#a855f7'), c6: g('--chart-6', '#06b6d4') };
+    return { bg: g('--canvas-bg', g('--content', '#faf4e6')), border: g('--card-border', '#d6c5a5'), fg: g('--foreground', '#2b2419'), muted: g('--muted-foreground', '#6c5e47'), primary: g('--primary', '#2c7a5b'), success: g('--success', '#2c7a5b'), warning: g('--warning', '#c78b28'), error: g('--error', '#cf5637'), c1: g('--chart-1', '#2c7a5b'), c2: g('--chart-2', '#3b8ea5'), c3: g('--chart-3', '#c78b28'), c4: g('--chart-4', '#cf5637'), c5: g('--chart-5', '#6c4668'), c6: g('--chart-6', '#2a7f78') };
   }
   function prepCanvas(canvas, lh) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2474,5 +2478,6 @@
   bindEvents(); syncControlsFromState(); prewarmSimulation(14); updateUI(); renderCurrentView(); requestAnimationFrame(loop);
 })();
 </script>
+<script src="../assets/vm-controls-engine.js"></script>
 </body>
 </html>
