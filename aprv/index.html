@@ -219,6 +219,17 @@
               <input id="c-fio2" type="range" min="21" max="100" step="1" value="55" class="w-full mt-1" />
             </div>
           </div>
+
+          <!-- LIVE ORDERED IMPACT FEED (IN THE SPACE BELOW CONTROLS!) -->
+          <div id="live-change-feed" class="bg-[var(--content)] border border-[var(--primary)]/50 rounded-lg p-2 space-y-1.5">
+            <div class="flex items-center justify-between gap-1 border-b border-[var(--card-border)] pb-1">
+              <span class="text-[11px] font-bold text-[var(--primary)]">⚡ Efecto de tu cambio (en vivo)</span>
+              <span id="feed-action-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)]">Listo</span>
+            </div>
+            <div id="feed-list" class="space-y-1 text-[11px] leading-snug text-[var(--foreground)]">
+              <div class="text-[var(--muted-foreground)]">Mueve <strong>P-high</strong>, <strong>T-low</strong> o <strong>T-high</strong> arriba y aquí te mostraré en orden qué sube, qué baja y por qué.</div>
+            </div>
+          </div>
         </div>
 
         <div class="pt-1 border-t border-[var(--card-border)] flex items-center justify-between text-[11px] font-mono text-[var(--muted-foreground)]">
@@ -259,13 +270,13 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col flex-[1.08] min-h-[240px] lg:min-h-0 relative">
         <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-1.5 shrink-0">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold">Pulmón Vivo APRV</span>
+            <span class="text-xs font-bold">Pulmón Vivo APRV (Tráquea → Alvéolos → Sangre)</span>
             <span id="phase-pill" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold border border-[var(--primary)] bg-[var(--content)] text-[var(--primary)]">INFLADO · T-high</span>
           </div>
           <div class="flex items-center gap-2.5 text-[11px] text-[var(--muted-foreground)]">
-            <span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--venous)"></span>Venosa</span>
-            <span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--arterial)"></span>Oxigenada</span>
-            <span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--warning)"></span>Zona 1 / Pendelluft</span>
+            <span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--venous)"></span>Sangre sin O₂</span>
+            <span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--arterial)"></span>Sangre con O₂</span>
+            <span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--warning)"></span>Aplasta vaso / Pendelluft</span>
           </div>
         </div>
 
@@ -374,11 +385,11 @@
 
         <div class="grid grid-cols-2 gap-2 pt-1 border-t border-[var(--card-border)] text-[11px]">
           <div>
-            <div class="flex justify-between"><span data-tip="shunt">Shunt</span><strong id="m-shunt" class="font-mono">14%</strong></div>
+            <div class="flex justify-between"><span data-tip="shunt">Shunt <span class="text-[9.5px] text-[var(--muted-foreground)]">(sin O₂)</span></span><strong id="m-shunt" class="font-mono">14%</strong></div>
             <div class="h-1.5 mt-0.5 rounded-full bg-[var(--card)] overflow-hidden"><div id="bar-shunt" class="h-full" style="width:20%;background:var(--success)"></div></div>
           </div>
           <div>
-            <div class="flex justify-between"><span data-tip="vdvt">VD/VT</span><strong id="m-vd" class="font-mono">38%</strong></div>
+            <div class="flex justify-between"><span data-tip="vdvt">Esp. muerto <span class="text-[9.5px] text-[var(--muted-foreground)]">(VD/VT)</span></span><strong id="m-vd" class="font-mono">38%</strong></div>
             <div class="h-1.5 mt-0.5 rounded-full bg-[var(--card)] overflow-hidden"><div id="bar-vd" class="h-full" style="width:38%;background:var(--success)"></div></div>
           </div>
         </div>
@@ -739,8 +750,44 @@
   }
 
   /* =====================================================================
-     LIVING 60FPS APRV 3-ZONE LUNG + RBC + PENDELLUFT + DIAPHRAGM
+     INTUITIVE LIVING APRV LUNG: TRACHEA -> BRONCHI -> ALVEOLAR CLUSTERS -> BLOOD VESSEL
      ===================================================================== */
+  function drawAlveolarCluster(ctx, cx, cy, rBase, openness, pinched, col, fillCol, tc) {
+    // 3 connected grapelike air sacs (left, right, top) with a short bronchiole stem!
+    const collapsed = openness < 0.48;
+    const scaleY = collapsed ? 0.42 : 1.0;
+    const r = Math.max(4.8, rBase * (0.42 + openness * 0.52));
+    const offsets = [[-r * 0.78, r * 0.22], [r * 0.78, r * 0.22], [0, -r * 0.46]];
+
+    // Small connecting bronchiole neck from left
+    ctx.strokeStyle = tc.muted; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - r * 1.65, cy - r * 0.15); ctx.lineTo(cx - r * 0.6, cy); ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, scaleY);
+    offsets.forEach(([ox, oy]) => {
+      ctx.beginPath(); ctx.arc(ox, oy, r * 0.88, 0, Math.PI * 2);
+      ctx.fillStyle = fillCol; ctx.globalAlpha = collapsed ? 0.22 : 0.34; ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = pinched ? 2.2 : 1.6; ctx.stroke();
+    });
+    if (pinched) {
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.68, 0, Math.PI * 2);
+      ctx.strokeStyle = tc.error; ctx.globalAlpha = 0.6; ctx.setLineDash([3, 2]); ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    // Direct 1-word status stamp right inside/above collapsed or overdistended clusters!
+    if (collapsed) {
+      ctx.font = '700 8.5px ui-monospace, monospace'; ctx.fillStyle = tc.error; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('✖ CERRADO', cx, cy + 1);
+    } else if (pinched) {
+      ctx.font = '700 8px ui-monospace, monospace'; ctx.fillStyle = tc.warning; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('⚠ APLASTA', cx, cy);
+    }
+  }
+
   function drawLivingLung(dtAnim) {
     const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-lung'), 620, 290);
     const tc = getColors();
@@ -752,7 +799,6 @@
     const overFrac = Math.min(1.0, m.overdistCm / 7);
     const collapseRisk = Math.max(0, Math.min(1, (52 - m.pctPef) / 42));
 
-    // Advance RBCs along the 3 zone capillaries
     const laneSpeeds = [
       Math.max(0.05, 0.36 * (1 - overFrac * 0.85) * (m.co / 5.2)),
       Math.max(0.14, 0.38 * (1 - overFrac * 0.30) * (m.co / 5.2)),
@@ -760,76 +806,98 @@
     ];
     for (const rbc of sim.rbcs) rbc.u = (rbc.u + laneSpeeds[rbc.lane] * dtAnim) % 1;
 
-    const airX = 28, zoneX = 62, zoneW = w - zoneX - 14;
-    const topY = 10, diaphH = 22, totalH = h - topY - diaphH - 8;
-
-    // Main airway on left
-    const airW = Math.max(10, Math.min(22, 24 - p.raw * 0.5));
-    ctx.fillStyle = sim.inRelease ? tc.warning : tc.primary;
-    ctx.globalAlpha = 0.22;
-    drawRoundedRect(ctx, airX - airW / 2, topY + 4, airW, totalH - 8, 6); ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = sim.inRelease ? tc.warning : tc.primary; ctx.lineWidth = 2; ctx.stroke();
-
-    // Animated airflow arrows (down on P-high inflation, FAST UP on T-low release!)
-    const flowNorm = Math.max(-1, Math.min(1, sim.flow / 0.7));
-    if (Math.abs(flowNorm) > 0.06) {
-      const dir = flowNorm > 0 ? 1 : -1;
-      const offset = ((sim.animT * (sim.inRelease ? 95 : 50) * dir) % 22 + 22) % 22;
-      ctx.strokeStyle = dir > 0 ? tc.primary : tc.warning; ctx.lineWidth = 2.1;
-      for (let yy = topY + 14 + offset; yy < topY + totalH - 14; yy += 22) {
-        ctx.beginPath();
-        ctx.moveTo(airX - 4, yy - dir * 4); ctx.lineTo(airX, yy + dir * 3); ctx.lineTo(airX + 4, yy - dir * 4);
-        ctx.stroke();
-      }
-    }
-    ctx.save();
-    ctx.translate(12, topY + totalH / 2); ctx.rotate(-Math.PI / 2);
-    ctx.font = '600 10px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'center';
-    ctx.fillText(sim.inRelease ? 'SOLTANDO (T-low)' : `P-high ${v.phigh}`, 0, 0);
-    ctx.restore();
-    sim.hitZones.push({ x: 0, y: 0, w: zoneX, h: h - diaphH, msg: `Vía aérea (Raw ${p.raw}): en T-high mantiene presión alta (${v.phigh}); en T-low (${v.tlow.toFixed(2)}s) abre la válvula y corta el flujo al ${m.pctPef}% del pico.` });
-
-    // 3 Gravity Zones: Ventral (overdistends first), Media, Dorsal (collapses first when T-low too long!)
+    const airX = 48, zoneX = 96, zoneW = w - zoneX - 10;
+    const topY = 26, diaphH = 22, totalH = h - topY - diaphH - 6;
     const gap = 6, rowH = (totalH - gap * 2) / 3;
+
+    // 1. HORIZONTAL CRYSTAL-CLEAR AIRWAY STATUS PILL AT TOP-LEFT (replaces confusing vertical yellow bar!)
+    const isExp = sim.inRelease;
+    const airCol = isExp ? tc.warning : tc.primary;
+    drawRoundedRect(ctx, 6, 4, zoneX - 12, 18, 5);
+    ctx.fillStyle = airCol; ctx.globalAlpha = 0.18; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = airCol; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.font = '700 9.5px ui-monospace, monospace'; ctx.fillStyle = airCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(isExp ? '↑ AIRE SALE' : '↓ AIRE ENTRA', 6 + (zoneX - 12) / 2, 13);
+
+    // Anatomical Trachea with cartilage rings + 3 Bronchi branching straight into the 3 lung zones!
+    const airW = Math.max(12, Math.min(20, 22 - p.raw * 0.45));
+    const tracheBot = topY + totalH - rowH * 0.48;
+    ctx.fillStyle = airCol; ctx.globalAlpha = 0.14;
+    drawRoundedRect(ctx, airX - airW / 2, topY, airW, tracheBot - topY + 6, 6); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = airCol; ctx.lineWidth = 1.8; ctx.stroke();
+
+    // Subtle tracheal cartilage rings so it instantly reads as a trachea!
+    ctx.strokeStyle = tc.muted; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
+    for (let ry = topY + 10; ry < tracheBot; ry += 10) {
+      ctx.beginPath(); ctx.moveTo(airX - airW / 2 + 2, ry); ctx.lineTo(airX + airW / 2 - 2, ry); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 3 Horizontal Bronchi connecting Trachea -> each lung zone
+    for (let zi = 0; zi < 3; zi++) {
+      const by = topY + zi * (rowH + gap) + rowH * 0.46;
+      ctx.strokeStyle = airCol; ctx.lineWidth = 5; ctx.globalAlpha = 0.25;
+      ctx.beginPath(); ctx.moveTo(airX + airW / 2, by); ctx.lineTo(zoneX + 2, by); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(airX + airW / 2, by - 2.5); ctx.lineTo(zoneX + 2, by - 2.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(airX + airW / 2, by + 2.5); ctx.lineTo(zoneX + 2, by + 2.5); ctx.stroke();
+    }
+
+    // Smooth airflow particles moving down (in) or up (out) inside the Trachea
+    const dir = isExp ? -1 : 1;
+    const speed = isExp ? 80 : 32;
+    const offset = ((sim.animT * speed * dir) % 24 + 24) % 24;
+    ctx.strokeStyle = airCol; ctx.lineWidth = 2;
+    for (let yy = topY + 10 + offset; yy < tracheBot - 4; yy += 24) {
+      ctx.beginPath();
+      ctx.moveTo(airX - 4, yy - dir * 3.5); ctx.lineTo(airX, yy + dir * 3); ctx.lineTo(airX + 4, yy - dir * 3.5);
+      ctx.stroke();
+    }
+    ctx.font = '600 9px sans-serif'; ctx.fillStyle = tc.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('Tráquea', airX, tracheBot + 9);
+    ctx.fillText(`Raw ${p.raw}`, airX, tracheBot + 19);
+    sim.hitZones.push({ x: 0, y: 0, w: zoneX, h: h - diaphH, msg: `Tráquea y Bronquios (Raw ${p.raw}): azul = aire entra y mantiene presión alta (${v.phigh}); ámbar = aire sale rápido en T-low (${v.tlow.toFixed(2)}s) y se frena al ${m.pctPef}% PEF.` });
+
+    // 2. THREE CLEAR ANATOMICAL LUNG ZONES
     const dorsalCyclicClose = collapseRisk * (0.45 + 0.55 * relDropFrac);
     const dorsalOpenness = Math.max(0.12, Math.min(1.0, 1.0 - (m.collPct / 75) - dorsalCyclicClose * 0.45));
     const midOpenness = Math.max(0.35, Math.min(1.0, 1.0 - Math.max(0, m.collPct - 30) / 80 - dorsalCyclicClose * 0.15));
 
     const zones = [
       {
-        idx: 0, name: 'Ventral (No-dependiente)',
-        tag: overFrac > 0.15 ? '⛔ SOBREDIST. (Zona 1)' : (m.pendelluft > 55 ? '↙ Cede aire (Pendelluft)' : '✓ Abierta'),
+        idx: 0, name: '1. Zona Superior (Ventral)',
+        tag: overFrac > 0.15 ? '⛔ SOBREDISTENDIDA (aplasta vaso)' : (m.pendelluft > 55 ? '↙ Cede aire a bases (Pendelluft)' : '✓ Abierta · Oxigena bien'),
         col: overFrac > 0.15 ? tc.warning : (m.pendelluft > 55 ? tc.warning : tc.success),
         openness: 1.0 + overFrac * 0.40 - relDropFrac * 0.18 + sim.spontWave * 0.08,
         capPinch: overFrac,
         oxygenates: overFrac < 0.42,
-        co2Backlog: overFrac > 0.15 || m.paco2 > 55,
+        vesselTxt: overFrac > 0.2 ? '⚠ Vaso aplastado → retiene CO₂ (Esp. muerto)' : 'Sangre entra azul → sale ROJA (con O₂) ✓',
         msg: overFrac > 0.15
-          ? `Zona Ventral SOBREDISTENDIDA: P-high/PEEPi aplastan el capilar (Zona 1) → sube espacio muerto VD/VT (${Math.round(m.vdEff * 100)}%), sube PaCO₂ y cae MAP (${Math.round(m.map)}).`
-          : `Zona Ventral bien aireada. ${m.pendelluft > 55 ? '⚠ Por esfuerzo Pmus alto está cediendo gas hacia el pulmón dorsal (Pendelluft ' + m.pendelluft + ' mL).' : 'Estable durante T-high.'}`
+          ? `Zona Superior SOBREDISTENDIDA: la presión infla de más el alvéolo y aplasta el vaso sanguíneo → sube Espacio Muerto (${Math.round(m.vdEff * 100)}%), sube PaCO₂, cae EtCO₂ y baja MAP (${Math.round(m.map)}).`
+          : `Zona Superior abierta y oxigenando. ${m.pendelluft > 55 ? '⚠ Por esfuerzo Pmus alto está cediendo aire internamente hacia las bases (Pendelluft ' + m.pendelluft + ' mL).' : ''}`
       },
       {
-        idx: 1, name: 'Zona Media',
-        tag: m.paco2 > 54 ? '⚠ Retención CO₂' : '✓ Hematosis estable',
+        idx: 1, name: '2. Zona Media',
+        tag: m.paco2 > 54 ? '⚠ Acumula CO₂ (pocas salidas)' : '✓ Intercambio O₂ / CO₂ normal',
         col: m.paco2 > 54 ? tc.warning : tc.success,
         openness: midOpenness - relDropFrac * 0.22 + sim.spontWave * 0.14,
         capPinch: Math.max(0, overFrac - 0.5) * 0.6,
         oxygenates: midOpenness >= 0.52,
-        co2Backlog: m.paco2 > 54,
-        msg: `Zona Media: mantiene intercambio gaseoso constante durante T-high (${v.thigh.toFixed(1)}s). Si T-high es muy largo o T-low demasiado corto, retiene CO₂ (${Math.round(m.paco2)} mmHg).`
+        vesselTxt: m.paco2 > 54 ? `⚠ Retiene CO₂ (${Math.round(m.paco2)} mmHg)` : 'Sangre entra azul → sale ROJA (con O₂) ✓',
+        msg: `Zona Media: oxigena bien, pero necesita liberaciones T-low suficientes para botar el CO₂ (PaCO₂ actual: ${Math.round(m.paco2)} mmHg).`
       },
       {
-        idx: 2, name: 'Dorsal (Dependiente)',
-        tag: collapseRisk > 0.25 ? `⚠ COLAPSO EN T-low (${m.pctPef}% PEF)` : (dorsalOpenness < 0.55 ? `Colapso (Shunt ${Math.round(m.effShunt)}%)` : `✓ Protegida (PEEPi ${m.peepi.toFixed(1)})`),
+        idx: 2, name: '3. Bases del Pulmón (Dorsal)',
+        tag: collapseRisk > 0.25 ? `✖ COLAPSA al soltar (${m.pctPef}% PEF)` : (dorsalOpenness < 0.55 ? `✖ CERRADAS · Shunt ${Math.round(m.effShunt)}%` : `✓ Abiertas · PEEPi ${m.peepi.toFixed(1)} las sostiene`),
         col: collapseRisk > 0.25 || dorsalOpenness < 0.55 ? tc.error : tc.success,
         openness: dorsalOpenness + sim.spontWave * 0.18,
         capPinch: 0,
         oxygenates: dorsalOpenness >= 0.54 && collapseRisk < 0.35,
-        co2Backlog: false,
-        msg: collapseRisk > 0.25
-          ? `Zona Dorsal COLAPSANDO en cada T-low (${v.tlow.toFixed(2)}s → ${m.pctPef}% PEF): se pierde PEEPi (${m.peepi.toFixed(1)}), los alvéolos se cierran y se abren de golpe (atelectrauma) y aumenta el shunt (${Math.round(m.effShunt)}%). Acorta T-low a 0.35s.`
-          : `Zona Dorsal RECLUTADA Y ESTABLE: el corte rápido TCAV™ (${m.pctPef}% PEF) retiene PEEPi (${m.peepi.toFixed(1)} cmH₂O) e impide que colapse al soltar.`
+        vesselTxt: (dorsalOpenness < 0.54 || collapseRisk >= 0.35) ? '✖ Alvéolo cerrado → sangre sigue AZUL sin O₂ (Shunt)' : 'Sangre entra azul → sale ROJA (con O₂) ✓',
+        msg: (collapseRisk > 0.25 || dorsalOpenness < 0.55)
+          ? `Bases CERRADAS: aquí la sangre venosa pasa de largo SIN oxigenarse (Shunt ${Math.round(m.effShunt)}%) y baja la SpO₂ (${m.spo2}%). Sube P-high o acorta T-low para abrirlas.`
+          : `Bases ABIERTAS: el colchón PEEPi (${m.peepi.toFixed(1)}) mantiene estos alvéolos abiertos y oxigenando la sangre.`
       }
     ];
 
@@ -838,46 +906,44 @@
       const isHover = state.hoverZone === zi;
       drawRoundedRect(ctx, zoneX, ry, zoneW, rowH, 8);
       ctx.fillStyle = tc.card; ctx.fill();
-      ctx.strokeStyle = isHover ? tc.primary : (z.capPinch > 0.2 ? tc.warning : ((zi === 2 && (collapseRisk > 0.25 || dorsalOpenness < 0.55)) ? tc.error : tc.border));
+      ctx.strokeStyle = isHover ? tc.primary : (z.capPinch > 0.2 ? tc.warning : ((zi === 2 && !z.oxygenates) ? tc.error : tc.border));
       ctx.lineWidth = isHover ? 2 : 1;
       ctx.stroke();
-
       sim.hitZones.push({ x: zoneX, y: ry, w: zoneW, h: rowH, zoneIdx: zi, msg: z.msg });
 
-      ctx.font = '600 10.5px sans-serif'; ctx.fillStyle = tc.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      // Zone header
+      ctx.font = '700 10.5px sans-serif'; ctx.fillStyle = tc.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText(z.name, zoneX + 8, ry + 4);
-      ctx.font = '700 10.5px ui-monospace, monospace'; ctx.fillStyle = z.col; ctx.textAlign = 'right';
+      ctx.font = '700 10px ui-monospace, monospace'; ctx.fillStyle = z.col; ctx.textAlign = 'right';
       ctx.fillText(z.tag, zoneX + zoneW - 8, ry + 4);
 
-      const sacCount = 4;
-      const sacL = zoneX + 20, sacR = zoneX + zoneW - 20;
-      const alvY = ry + rowH * 0.48;
-      const maxR = Math.min(rowH * 0.27, (sacR - sacL) / (sacCount * 2.5));
+      // 3 Grapelike Alveolar Clusters connected by internal airway line!
+      const clCount = 3;
+      const clL = zoneX + 26, clR = zoneX + zoneW - 22;
+      const alvY = ry + rowH * 0.46;
+      const rBase = Math.min(rowH * 0.19, (clR - clL) / 14);
+      const fillCol = z.openness < 0.48 ? tc.venous : (z.capPinch > 0.15 ? tc.warning : tc.primary);
 
-      for (let s = 0; s < sacCount; s++) {
-        const sx = sacL + ((s + 0.5) / sacCount) * (sacR - sacL);
-        const rNow = Math.max(5.5, Math.min(rowH * 0.34, maxR * (0.34 + z.openness * 0.56)));
-        ctx.save();
-        ctx.translate(sx, alvY);
-        ctx.scale(1, z.openness < 0.48 ? 0.54 : 1.0);
-        ctx.beginPath(); ctx.arc(0, 0, rNow, 0, Math.PI * 2);
-        ctx.fillStyle = z.openness < 0.48 ? tc.venous : (z.capPinch > 0.15 ? tc.warning : tc.primary);
-        ctx.globalAlpha = z.openness < 0.48 ? 0.24 : 0.24;
-        ctx.fill(); ctx.globalAlpha = 1;
-        ctx.strokeStyle = z.col; ctx.lineWidth = z.capPinch > 0.15 ? 2.6 : 1.8; ctx.stroke();
+      // Internal bronchiole trunk
+      ctx.strokeStyle = tc.border; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(zoneX + 2, alvY); ctx.lineTo(clR - 18, alvY); ctx.stroke();
 
-        if (z.capPinch > 0.15 || (zi === 2 && m.pl > 25 && sim.spontWave > 0.2)) {
-          ctx.beginPath(); ctx.arc(0, 0, rNow + 3, 0, Math.PI * 2);
-          ctx.strokeStyle = tc.error; ctx.globalAlpha = 0.55; ctx.setLineDash([3, 2]); ctx.lineWidth = 1.4; ctx.stroke();
-          ctx.setLineDash([]); ctx.globalAlpha = 1;
+      for (let s = 0; s < clCount; s++) {
+        const sx = clL + ((s + 0.5) / clCount) * (clR - clL);
+        drawAlveolarCluster(ctx, sx, alvY, rBase, z.openness, z.capPinch > 0.15, z.col, fillCol, tc);
+        // Tiny O2 transfer arrow dropping into the blood vessel when oxygenating!
+        if (z.oxygenates) {
+          const pulseY = (sim.animT * 14 + s * 5) % 8;
+          ctx.fillStyle = tc.success; ctx.globalAlpha = 0.85;
+          ctx.beginPath(); ctx.arc(sx, alvY + rBase * 1.1 + pulseY * 0.55, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
         }
-        ctx.restore();
       }
 
-      // Capillary vessel underneath alveoli
-      const capY = ry + rowH - 12;
-      const capL = zoneX + 12, capR = zoneX + zoneW - 12, capMid = (capL + capR) / 2;
-      const normalHalf = 5.0, pinchHalf = Math.max(1.1, normalHalf * (1 - z.capPinch * 0.85));
+      // CLEAR BLOOD VESSEL (CAPILAR) DIRECTLY UNDERNEATH WITH TEXT LABEL
+      const capY = ry + rowH - 13;
+      const capL = zoneX + 10, capR = zoneX + zoneW - 10, capMid = (capL + capR) / 2;
+      const normalHalf = 5.2, pinchHalf = Math.max(1.2, normalHalf * (1 - z.capPinch * 0.85));
       ctx.beginPath();
       ctx.moveTo(capL, capY - normalHalf); ctx.quadraticCurveTo(capMid, capY - pinchHalf, capR, capY - normalHalf);
       ctx.lineTo(capR, capY + normalHalf); ctx.quadraticCurveTo(capMid, capY + pinchHalf, capL, capY + normalHalf);
@@ -885,28 +951,25 @@
       const grad = ctx.createLinearGradient(capL, capY, capR, capY);
       grad.addColorStop(0, tc.venous); grad.addColorStop(0.45, tc.venous);
       grad.addColorStop(1, z.oxygenates ? tc.arterial : tc.venous);
-      ctx.fillStyle = grad; ctx.globalAlpha = 0.30; ctx.fill();
-      ctx.globalAlpha = 0.8; ctx.strokeStyle = z.capPinch > 0.2 ? tc.warning : tc.border; ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.fillStyle = grad; ctx.globalAlpha = 0.34; ctx.fill();
+      ctx.globalAlpha = 0.85; ctx.strokeStyle = z.capPinch > 0.2 ? tc.warning : tc.border; ctx.lineWidth = 1.1; ctx.stroke();
       ctx.globalAlpha = 1;
 
       const laneRbcs = sim.rbcs.filter(r => r.lane === zi);
       for (const rbc of laneRbcs) {
         const rx = capL + rbc.u * (capR - capL);
         const oxy = z.oxygenates && rbc.u > 0.45;
-        ctx.beginPath(); ctx.arc(rx, capY, Math.max(2.1, 3.5 - z.capPinch * 1.4), 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(rx, capY, Math.max(2.1, 3.4 - z.capPinch * 1.4), 0, Math.PI * 2);
         ctx.fillStyle = oxy ? tc.arterial : tc.venous; ctx.fill();
       }
 
-      if (z.co2Backlog) {
-        for (let c = 0; c < 3; c++) {
-          const cx = capL + 28 + ((sim.animT * 18 + c * 52) % Math.max(40, capR - capL - 56));
-          ctx.beginPath(); ctx.arc(cx, capY - 9 - Math.sin(sim.animT * 4 + c) * 2.5, 2.2, 0, Math.PI * 2);
-          ctx.fillStyle = tc.warning; ctx.fill();
-        }
-      }
+      // Crisp micro-caption explaining what the blood vessel is doing!
+      ctx.font = '600 9px sans-serif'; ctx.fillStyle = z.oxygenates && z.capPinch < 0.2 ? tc.muted : z.col;
+      ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.fillText(z.vesselTxt, capR - 2, capY - normalHalf - 1);
     });
 
-    // HIDDEN PENDELLUFT INTERNAL SLOSHING ARROWS (Ventral -> Dorsal) when Pmus is high!!
+    // HIDDEN PENDELLUFT INTERNAL SLOSHING ARROWS (Ventral -> Dorsal) when Pmus is high
     if (m.pendelluft > 55) {
       const px = zoneX + zoneW - 36;
       const yStart = topY + rowH * 0.65, yEnd = topY + totalH - rowH * 0.45;
@@ -921,7 +984,7 @@
       ctx.restore();
     }
 
-    // LIVING DIAPHRAGM AT THE BOTTOM (contracts downward during spontaneous breaths!)
+    // LIVING DIAPHRAGM AT THE BOTTOM
     const dyBase = h - 10;
     const pull = v.pmus > 0 ? sim.spontWave * Math.min(10, v.pmus * 0.65) : 0;
     ctx.beginPath();
@@ -930,9 +993,9 @@
     ctx.strokeStyle = v.pmus > 11 ? tc.error : (v.pmus > 0 ? tc.success : tc.muted);
     ctx.lineWidth = v.pmus > 0 ? 3.0 : 1.6;
     ctx.stroke();
-    ctx.font = '600 10px ui-monospace, monospace'; ctx.fillStyle = v.pmus > 11 ? tc.error : tc.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText(v.pmus === 0 ? 'Diafragma pasivo (Pmus 0)' : (v.pmus > 11 ? `⚠ Diafragma con esfuerzo excesivo (Pmus ${v.pmus} → riesgo P-SILI)` : `Diafragma activo sobre P-high (Pmus ${v.pmus} ✓)`), zoneX + zoneW / 2, h - 1);
-    sim.hitZones.push({ x: zoneX, y: h - diaphH - 4, w: zoneW, h: diaphH + 4, msg: `Diafragma (Pmus ${v.pmus}): un esfuerzo suave (4–7) mejora el retorno venoso y airea las bases; si es excesivo (>10) genera Pendelluft y lesión autoinfligida (P-SILI, PL ${m.pl.toFixed(1)} cmH₂O).` });
+    ctx.font = '600 9.5px ui-monospace, monospace'; ctx.fillStyle = v.pmus > 11 ? tc.error : tc.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText(v.pmus === 0 ? 'Diafragma pasivo (sin esfuerzo propio)' : (v.pmus > 11 ? `⚠ Diafragma muy fuerte (Pmus ${v.pmus} → Pendelluft)` : `Diafragma activo respirando sobre P-high (Pmus ${v.pmus} ✓)`), zoneX + zoneW / 2, h - 1);
+    sim.hitZones.push({ x: zoneX, y: h - diaphH - 4, w: zoneW, h: diaphH + 4, msg: `Diafragma (Pmus ${v.pmus}): esfuerzo suave (4–7) ayuda al retorno venoso y airea bases; excesivo (>10) causa Pendelluft y lesión P-SILI.` });
   }
 
   function drawPleth() {
@@ -1340,12 +1403,104 @@
     document.querySelectorAll('[data-case]').forEach(b => b.dataset.active = (b.dataset.case === state.activeCase) ? 'true' : 'false');
   }
 
+  function renderLiveFeed(key, prevVal, newVal, prevM, newM) {
+    const pill = document.getElementById('feed-action-pill');
+    const list = document.getElementById('feed-list');
+    const box = document.getElementById('live-change-feed');
+    if (!pill || !list || !box) return;
+
+    const names = { phigh: 'P-high', tlow: 'T-low', thigh: 'T-high', plow: 'P-low', pmus: 'Esfuerzo Pmus', fio2: 'FiO₂' };
+    const fmt = (k, x) => k === 'tlow' ? `${Number(x).toFixed(2)}s` : (k === 'thigh' ? `${Number(x).toFixed(1)}s` : (k === 'fio2' ? `${x}%` : `${x}`));
+    const up = newVal > prevVal;
+    pill.textContent = `${up ? '↑' : '↓'} ${names[key] || key}: ${fmt(key, prevVal)} → ${fmt(key, newVal)}`;
+    pill.style.color = 'var(--primary)';
+
+    const rows = [];
+    const addRow = (num, icon, col, head, why) => {
+      rows.push(`<div class="flex items-start gap-1.5"><span class="font-mono font-bold shrink-0" style="color:${col}">${num}</span><span><strong style="color:${col}">${icon} ${head}</strong> — ${why}</span></div>`);
+    };
+
+    const dSpo2 = Math.round(newM.spo2) - Math.round(prevM.spo2);
+    const dCo2 = Math.round(newM.paco2) - Math.round(prevM.paco2);
+    const dEt = Math.round(newM.etco2) - Math.round(prevM.etco2);
+    const dMap = Math.round(newM.map) - Math.round(prevM.map);
+    const dPef = Math.round(newM.pctPef) - Math.round(prevM.pctPef);
+    const dVd = Math.round(newM.vdEff * 100) - Math.round(prevM.vdEff * 100);
+    const dShunt = Math.round(newM.effShunt) - Math.round(prevM.effShunt);
+    const dVrel = Math.round(newM.vrel) - Math.round(prevM.vrel);
+
+    let step = 1;
+    // 1. Primary physiological mechanism for the parameter changed
+    if (key === 'phigh') {
+      if (newM.overdistCm > 1.2) {
+        addRow(`${step++}.`, '⛔', 'var(--error)', `Sobredistensión (${newVal} > umbral ${state.pat.overdistThresh})`, `aplasta los vasos superiores → sube Espacio Muerto (${Math.round(newM.vdEff * 100)}%).`);
+      } else if (up) {
+        addRow(`${step++}.`, '↑', 'var(--success)', `Presión media (${prevM.mpaw.toFixed(1)} → ${newM.mpaw.toFixed(1)})`, `abre alvéolos cerrados en las bases (Shunt ${Math.round(newM.effShunt)}%).`);
+      } else {
+        addRow(`${step++}.`, '↓', 'var(--warning)', `Presión media (${prevM.mpaw.toFixed(1)} → ${newM.mpaw.toFixed(1)})`, `menos fuerza de apertura alveolar (Shunt ${Math.round(newM.effShunt)}%).`);
+      }
+    } else if (key === 'tlow') {
+      if (newM.pctPef < 50) {
+        addRow(`${step++}.`, '⛔', 'var(--error)', `Corte ${newM.pctPef}% PEF (T-low muy largo)`, `se pierde PEEPi (${newM.peepi.toFixed(1)}) y colapsan las bases al soltar.`);
+      } else if (newM.pctPef > 78) {
+        addRow(`${step++}.`, '⚠', 'var(--warning)', `Corte ${newM.pctPef}% PEF (T-low muy corto)`, `sale muy poco volumen (Vrel ${Math.round(newM.vrel)} mL) y retiene CO₂.`);
+      } else {
+        addRow(`${step++}.`, '✓', 'var(--success)', `Corte ${newM.pctPef}% PEF (Meta TCAV 50–75%)`, `frena el colapso (PEEPi ${newM.peepi.toFixed(1)}) y libera ${Math.round(newM.vrel)} mL.`);
+      }
+    } else if (key === 'thigh') {
+      addRow(`${step++}.`, up ? '↓' : '↑', up ? 'var(--warning)' : 'var(--primary)', `Liberaciones/min (${prevM.rrRel.toFixed(1)} → ${newM.rrRel.toFixed(1)})`, up ? `menos salidas de CO₂ por minuto.` : `más salidas de CO₂ por minuto (lava CO₂).`);
+    } else if (key === 'plow') {
+      addRow(`${step++}.`, up ? '↓' : '↑', up ? 'var(--warning)' : 'var(--success)', `Gradiente de salida (${Math.round(state.vent.phigh - newVal)} cmH₂O)`, up ? `P-low > 0 frena la salida de aire (Vrel ${Math.round(newM.vrel)} mL).` : `en 0 cmH₂O el flujo sale libre (protocolo TCAV™).`);
+    } else if (key === 'pmus') {
+      if (newM.pendelluft > 55) {
+        addRow(`${step++}.`, '⛔', 'var(--error)', `Pendelluft ${newM.pendelluft} mL · PL ${newM.pl.toFixed(1)}`, `esfuerzo excesivo roba aire de zona superior hacia bases (riesgo P-SILI).`);
+      } else if (newVal > 0) {
+        addRow(`${step++}.`, '✓', 'var(--success)', `Respiración espontánea activa`, `mejora retorno venoso y ayuda a ventilar CO₂ (MV ${newM.mvTot.toFixed(1)}).`);
+      } else {
+        addRow(`${step++}.`, '↓', 'var(--muted-foreground)', `Diafragma pasivo (0)`, `toda la ventilación depende solo de las liberaciones T-low.`);
+      }
+    } else if (key === 'fio2') {
+      addRow(`${step++}.`, up ? '↑' : '↓', up ? 'var(--primary)' : 'var(--warning)', `Oxígeno inspirado (${newVal}%)`, Math.round(newM.effShunt) > 28 ? `ojo: si hay mucho Shunt (${Math.round(newM.effShunt)}%), FiO₂ sola no abre alvéolos.` : `entra más O₂ a los alvéolos abiertos.`);
+    }
+
+    // 2. SpO2 effect
+    if (Math.abs(dSpo2) >= 1) {
+      const good = dSpo2 > 0;
+      addRow(`${step++}.`, dSpo2 > 0 ? '↑' : '↓', good ? 'var(--success)' : 'var(--error)', `Saturación SpO₂: ${prevM.spo2}% → ${newM.spo2}%`, dShunt < -1 ? `bajó el Shunt (${Math.round(newM.effShunt)}%).` : (dShunt > 1 ? `subió el Shunt (${Math.round(newM.effShunt)}%).` : `cambio directo en PaO₂.`));
+    }
+
+    // 3. PaCO2 & Capnography EtCO2 effect
+    if (Math.abs(dCo2) >= 1) {
+      const good = dCo2 < 0;
+      const capnoNote = (dCo2 > 0 && dEt < 0) ? `EtCO₂ cae a ${Math.round(newM.etco2)} (brecha Δ ${Math.round(newM.co2Grad)}).` : (dVrel > 15 ? `sale más volumen (Vrel ${Math.round(newM.vrel)} mL).` : (dVrel < -15 ? `sale menos volumen (Vrel ${Math.round(newM.vrel)} mL).` : `cambia ventilación alveolar.`));
+      addRow(`${step++}.`, dCo2 > 0 ? '↑' : '↓', good ? 'var(--success)' : 'var(--warning)', `PaCO₂: ${Math.round(prevM.paco2)} → ${Math.round(newM.paco2)} mmHg`, capnoNote);
+    } else if (dVd >= 3) {
+      addRow(`${step++}.`, '↑', 'var(--warning)', `Espacio muerto: ${Math.round(newM.vdEff * 100)}%`, `más alvéolos sin perfusión capilar.`);
+    }
+
+    // 4. Hemodynamics (MAP) if changed noticeably
+    if (Math.abs(dMap) >= 2 && step <= 4) {
+      addRow(`${step++}.`, dMap > 0 ? '↑' : '↓', dMap > 0 ? 'var(--success)' : 'var(--warning)', `Presión arterial MAP: ${Math.round(prevM.map)} → ${Math.round(newM.map)}`, dMap < 0 ? `mayor presión intratorácica frena retorno venoso.` : `mejor retorno venoso al corazón.`);
+    }
+
+    if (rows.length < 2) {
+      addRow(`${step++}.`, '•', 'var(--muted-foreground)', `Estado actual`, `SpO₂ ${newM.spo2}% · PaCO₂ ${Math.round(newM.paco2)} · %PEF ${newM.pctPef}% · MAP ${Math.round(newM.map)}.`);
+    }
+
+    const danger = newM.overdistCm > 1.2 || newM.pctPef < 48 || newM.pendelluft > 55;
+    box.style.borderColor = danger ? 'var(--error)' : 'var(--primary)';
+    list.innerHTML = rows.join('');
+  }
+
   function applyVentChange(key, val) {
+    const prevVal = state.vent[key];
+    const prevM = { ...sim.m };
     state.vent[key] = val;
     if (key === 'phigh' && state.vent.plow >= state.vent.phigh - 4) state.vent.plow = Math.max(0, state.vent.phigh - 4);
     syncControls();
     updatePhysiology(0.96);
     pushTrendPoint();
+    if (prevVal !== val) renderLiveFeed(key, prevVal, val, prevM, sim.m);
     updateUI();
     drawLivingLung(0);
     drawWaveforms();
@@ -1356,7 +1511,14 @@
     const cs = CASES[key]; if (!cs) return;
     state.activeCase = key; state.vent = { ...cs.vent }; state.pat = { ...cs.pat };
     if (key === 'pendelluft' && state.level < 3) applyLevel(3);
-    syncControls(); prewarm(10); updateUI(); drawLivingLung(0); drawWaveforms(); drawRightChart();
+    syncControls(); prewarm(14); updateUI();
+    const pill = document.getElementById('feed-action-pill');
+    const list = document.getElementById('feed-list');
+    if (pill && list) {
+      pill.textContent = 'Caso cargado';
+      list.innerHTML = `<div class="text-[var(--muted-foreground)]">Mueve <strong>P-high</strong>, <strong>T-low</strong> o <strong>T-high</strong> arriba para ver aquí en tiempo real y ordenado cada cambio de SpO₂, PaCO₂, %PEF y MAP.</div>`;
+    }
+    drawLivingLung(0); drawWaveforms(); drawRightChart();
   }
 
   // Hover/click inspection on living lung
