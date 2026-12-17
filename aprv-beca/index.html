@@ -501,8 +501,9 @@
       background: var(--card-2);
       border: 1px solid var(--border-soft);
       border-radius: 8px;
-      overflow: hidden;
+      overflow: visible;
     }
+    #cv-bio { border-radius: 7px; }
 
     .vitals-2col {
       display: grid;
@@ -2345,6 +2346,9 @@
 
     // B) MOSTRAR VENTANA EMERGENTE DINÁMICA (si Avisos ON)
     if (popupEnabled) {
+      activeTipEl = null;
+      pop.classList.remove('show');
+      pop.setAttribute('aria-hidden', 'true');
       const colMap = { ok: 'var(--ok)', err: 'var(--err)', warn: 'var(--warn)', over: 'var(--over)', info: 'var(--high)' };
       const col = colMap[mainTone] || 'var(--high)';
       changePopup.style.borderColor = col;
