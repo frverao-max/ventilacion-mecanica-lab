@@ -642,21 +642,89 @@
     }
 
     /* =========================================================================
-       EFECTO SPOTLIGHT LLAMATIVO Y LENTO (4,5 s PARA QUE EL CEREBRO PROCESE)
+       BARRA FIJA DEDICADA DE CAMBIOS EN TIEMPO REAL (SIEMPRE VISIBLE ARRIBA)
+       ========================================================================= */
+    .live-change-bar {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--high);
+      border-radius: 10px;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    .live-change-bar.bar-pulse {
+      animation: barFlashSlow 3.5s ease;
+    }
+    @keyframes barFlashSlow {
+      0%   { box-shadow: 0 0 0 2.5px var(--bar-col, var(--high)), 0 0 26px 2px var(--bar-glow, rgba(45,212,191,0.35)); }
+      55%  { box-shadow: 0 0 0 1.5px var(--bar-col, var(--high)), 0 0 16px 0px var(--bar-glow, rgba(45,212,191,0.2)); }
+      100% { box-shadow: none; }
+    }
+    .lcb-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .lcb-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--high-bg);
+      border: 1px solid var(--high);
+      color: var(--high);
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .lcb-action {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    .lcb-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+    }
+    .lcb-chips .c-chip {
+      font-size: 0.73rem;
+      padding: 2.5px 8px;
+    }
+    .lcb-where {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .lcb-where strong { color: var(--fg-2); }
+
+    /* =========================================================================
+       EFECTO SPOTLIGHT SÚPER LLAMATIVO Y LENTO (5,0 s PARA PROCESAR CON CALMA)
        ========================================================================= */
     .spot-target {
       position: relative;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
     .spot-active {
-      z-index: 30;
-      animation: spotlightSlow 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 35;
+      animation: spotlightSlow 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .spot-ok   { --spot-col: var(--ok);   --spot-glow: rgba(52, 211, 153, 0.52);  --spot-tint: rgba(52, 211, 153, 0.14); }
-    .spot-err  { --spot-col: var(--err);  --spot-glow: rgba(248, 113, 113, 0.56); --spot-tint: rgba(248, 113, 113, 0.15); }
-    .spot-warn { --spot-col: var(--warn); --spot-glow: rgba(245, 158, 11, 0.52);  --spot-tint: rgba(245, 158, 11, 0.15); }
-    .spot-over { --spot-col: var(--over); --spot-glow: rgba(192, 132, 252, 0.60); --spot-tint: rgba(192, 132, 252, 0.17); }
-    .spot-info { --spot-col: var(--high); --spot-glow: rgba(45, 212, 191, 0.50);  --spot-tint: rgba(45, 212, 191, 0.14); }
+    .spot-ok   { --spot-col: #34D399; --spot-glow: rgba(52, 211, 153, 0.68);  --spot-tint: rgba(52, 211, 153, 0.22); }
+    .spot-err  { --spot-col: #F87171; --spot-glow: rgba(248, 113, 113, 0.72); --spot-tint: rgba(248, 113, 113, 0.23); }
+    .spot-warn { --spot-col: #F59E0B; --spot-glow: rgba(245, 158, 11, 0.68);  --spot-tint: rgba(245, 158, 11, 0.22); }
+    .spot-over { --spot-col: #C084FC; --spot-glow: rgba(192, 132, 252, 0.78); --spot-tint: rgba(192, 132, 252, 0.26); }
+    .spot-info { --spot-col: #2DD4BF; --spot-glow: rgba(45, 212, 191, 0.65);  --spot-tint: rgba(45, 212, 191, 0.20); }
 
     @keyframes spotlightSlow {
       0% {
@@ -664,28 +732,29 @@
         border-color: var(--spot-col);
         box-shadow: 0 0 0 0px var(--spot-col), 0 0 0px 0px var(--spot-glow);
       }
-      7% {
-        transform: scale(1.062);
+      6% {
+        transform: scale(1.078);
         border-color: var(--spot-col);
         background-color: var(--spot-tint);
-        box-shadow: 0 0 0 3.5px var(--spot-col), 0 0 32px 6px var(--spot-glow);
+        box-shadow: 0 0 0 4px var(--spot-col), 0 0 38px 8px var(--spot-glow);
       }
       24% {
-        transform: scale(1.042);
-        border-color: var(--spot-col);
-        background-color: var(--spot-tint);
-        box-shadow: 0 0 0 3px var(--spot-col), 0 0 22px 4px var(--spot-glow);
-      }
-      44% {
-        transform: scale(1.054);
+        transform: scale(1.055);
         border-color: var(--spot-col);
         background-color: var(--spot-tint);
         box-shadow: 0 0 0 3.5px var(--spot-col), 0 0 28px 5px var(--spot-glow);
       }
-      72% {
-        transform: scale(1.024);
+      48% {
+        transform: scale(1.068);
         border-color: var(--spot-col);
-        box-shadow: 0 0 0 2px var(--spot-col), 0 0 14px 2px var(--spot-glow);
+        background-color: var(--spot-tint);
+        box-shadow: 0 0 0 4px var(--spot-col), 0 0 34px 7px var(--spot-glow);
+      }
+      74% {
+        transform: scale(1.035);
+        border-color: var(--spot-col);
+        background-color: var(--spot-tint);
+        box-shadow: 0 0 0 2.5px var(--spot-col), 0 0 18px 3px var(--spot-glow);
       }
       100% {
         transform: scale(1.0);
@@ -693,40 +762,40 @@
       }
     }
 
-    /* Curvas grandes escalan más suave (1.018) para no salirse de los bordes */
+    /* Curvas y Alvéolo escalan de forma llamativa sin salirse de los bordes */
     .chart-block.spot-active, .bio-wrap.spot-active {
-      animation: spotlightSlowSoft 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: spotlightSlowSoft 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       border-radius: 9px;
     }
     @keyframes spotlightSlowSoft {
       0%   { transform: scale(1.0);   box-shadow: 0 0 0 0px var(--spot-col); }
-      8%   { transform: scale(1.018); box-shadow: 0 0 0 3px var(--spot-col), 0 0 28px 4px var(--spot-glow); }
-      45%  { transform: scale(1.015); box-shadow: 0 0 0 3px var(--spot-col), 0 0 24px 3px var(--spot-glow); }
-      74%  { transform: scale(1.008); box-shadow: 0 0 0 1.8px var(--spot-col), 0 0 12px 1px var(--spot-glow); }
+      7%   { transform: scale(1.022); box-shadow: 0 0 0 3.5px var(--spot-col), 0 0 34px 6px var(--spot-glow); }
+      48%  { transform: scale(1.018); box-shadow: 0 0 0 3.5px var(--spot-col), 0 0 28px 5px var(--spot-glow); }
+      76%  { transform: scale(1.010); box-shadow: 0 0 0 2px var(--spot-col), 0 0 16px 2px var(--spot-glow); }
       100% { transform: scale(1.0);   box-shadow: none; }
     }
 
     .spot-delta {
       position: absolute;
-      top: -9px;
+      top: -10px;
       right: 6px;
-      z-index: 40;
+      z-index: 45;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 1px 6px;
+      padding: 1.5px 7px;
       border-radius: 999px;
       background: var(--spot-col);
       color: #060709;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55), 0 0 12px var(--spot-glow);
       pointer-events: none;
-      animation: deltaFadeSlow 4.5s ease forwards;
+      animation: deltaFadeSlow 5.0s ease forwards;
       white-space: nowrap;
     }
     @keyframes deltaFadeSlow {
       0%   { opacity: 0; transform: translateY(4px) scale(0.85); }
-      8%   { opacity: 1; transform: translateY(0) scale(1.08); }
-      75%  { opacity: 1; transform: translateY(0) scale(1.0); }
+      7%   { opacity: 1; transform: translateY(0) scale(1.12); }
+      78%  { opacity: 1; transform: translateY(0) scale(1.02); }
       100% { opacity: 0; transform: translateY(-4px) scale(0.95); }
     }
 
@@ -873,8 +942,8 @@
       <div class="brand" data-tip="aprv_beca">
         <div class="brand-mark">APRV</div>
         <div class="brand-txt">
-          <div class="brand-title">APRV Beca · Cabina Fisiológica en Tiempo Real</div>
-          <div class="brand-sub">Pasa el mouse sobre cualquier sigla, perilla o curva para ver su definición · Todo visible en paralelo sin scroll</div>
+          <div class="brand-title">APRV Beca · Cabina Fisiológica en Tiempo Real <span class="sec-pill mono" style="margin-left:4px;vertical-align:middle;">v2.2</span></div>
+          <div class="brand-sub">Pasa el mouse sobre cualquier sigla para su definición · Mueve cualquier perilla para ver el realce lento (5 s) y las salidas en cascada</div>
         </div>
       </div>
 
@@ -894,9 +963,21 @@
           <button type="button" class="seg-btn fs-btn" data-fs="lg" data-active="false">A+</button>
         </div>
 
-        <button id="btn-popup-toggle" type="button" class="seg-btn" data-active="true" data-tip="popup_toggle" style="border:1px solid var(--high);background:var(--high-bg);color:var(--high);padding:4px 9px;">🔔 Avisos: ON</button>
+        <button id="btn-popup-toggle" type="button" class="seg-btn" data-active="true" data-tip="popup_toggle" style="border:1px solid var(--high);background:var(--high-bg);color:var(--high);padding:4px 9px;">🔔 Ventana: ON</button>
       </div>
     </header>
+
+    <!-- BARRA FIJA SIEMPRE VISIBLE: QUÉ MOVISTE Y QUÉ SALIDAS PRODUCE EN TIEMPO REAL -->
+    <section id="live-change-bar" class="live-change-bar" aria-live="polite" data-tip="live_bar">
+      <div class="lcb-left">
+        <span class="lcb-tag" id="lcb-tag">⚡ CAMBIOS EN VIVO</span>
+        <span class="lcb-action" id="lcb-action">Mueve cualquier perilla o pulsa una Prueba Rápida</span>
+      </div>
+      <div class="lcb-chips" id="lcb-chips">
+        <span class="c-chip info">Aquí verás en tiempo real cada salida que sube o baja (SpO₂ · Shunt · Vd/Vt · PaCO₂ · PAM)</span>
+      </div>
+      <div class="lcb-where" id="lcb-where"><strong>Realce dinámico:</strong> 5,0 s</div>
+    </section>
 
     <!-- CABINA 3 COLUMNAS EN PARALELO -->
     <main class="cockpit">
@@ -1221,7 +1302,8 @@
     skin_vent: ['PB-980 / HAM', 'Nomenclatura del Ventilador', 'Alterna las etiquetas exactas entre Puritan Bennett 980 (BiLevel: P_H, T_H, P_L, T_L) y Hamilton (APRV / DuoPAP: P alta, T alta, P baja, T baja) para practicar con el equipo de tu UCI.'],
     theme_pick: ['ESTÉTICA', 'Grafito UCI ↔ Pergamino Jade', 'Cambia entre modo oscuro de monitor clínico (Grafito UCI) y tu paleta editorial clara de descanso visual (Pergamino con Jade y Ocre).'],
     font_size: ['A / A+', 'Tamaño de Letra', 'Aumenta la legibilidad de textos y números sin desarmar ni mover la disposición en 3 columnas paralelas.'],
-    popup_toggle: ['AVISOS', 'Ventana Emergente de Salidas en Cascada', 'Activa o desactiva la ventana emergente que aparece al mover una perilla mostrando qué salidas cambiaron y dónde mirarlas (el cuadro fijo y los brillos lentos de 4,5 s siguen siempre activos).'],
+    popup_toggle: ['VENTANA', 'Ventana Emergente de Salidas en Cascada', 'Activa o desactiva la ventana emergente inferior al mover una perilla (la barra fija superior y el realce luminoso lento de 5,0 s siguen siempre activos).'],
+    live_bar: ['BARRA FIJA', 'Monitor Fijo de Cambios en Tiempo Real', 'Permanece siempre visible arriba mostrando en vivo qué perilla moviste, todas las salidas que subieron o bajaron en paralelo y qué recuadros se iluminaron con realce lento (5,0 s).'],
     presets: ['CASOS', 'Escenarios Clínicos de la Beca', 'Carga pacientes listos: desde neumonía multifocal con shunt 75% saturando ~83% hasta pulmón sano (sobredistiende rápido) o EPOC con resistencia alta y atrapamiento aéreo.'],
     phigh: ['P_H / P alta', 'Presión Alta (cmH₂O)', 'Presión superior sostenida que recluta alvéolos y gobierna la oxigenación. Al subirla baja el shunt automáticamente hasta el umbral de sobredistensión; pasada esa línea aplasta capilares y empeora Vd/Vt, CO₂ y SpO₂.'],
     thigh: ['T_H / T alta', 'Tiempo en Presión Alta (s)', 'Duración de la fase de CPAP alta (habitual 4,0–6,0 s). Alargarlo sube la Pmva pero reduce liberaciones/min (puede retener CO₂). Acortarlo mucho eleva la FR y reduce el tiempo de reclutamiento.'],
@@ -2154,13 +2236,19 @@
   });
 
   // =========================================================================
-  // 8. MOTOR DE SPOTLIGHT LENTO (4,5 s) + DOBLE AVISO DE SALIDAS (FIJO + EMERGENTE)
+  // 8. MOTOR DE SPOTLIGHT LENTO (5,0 s) + BARRA FIJA SUPERIOR + VENTANA EMERGENTE
   // =========================================================================
   let popupEnabled = true;
   let popupTimer = null;
   let popupHovering = false;
   let popupRemainingMs = 6800;
   let popupStartTs = 0;
+
+  const liveBar = document.getElementById('live-change-bar');
+  const lcbTag = document.getElementById('lcb-tag');
+  const lcbAction = document.getElementById('lcb-action');
+  const lcbChips = document.getElementById('lcb-chips');
+  const lcbWhere = document.getElementById('lcb-where');
 
   const changePopup = document.getElementById('change-popup');
   const cpBadge = document.getElementById('cp-badge');
@@ -2177,7 +2265,7 @@
     if (spotTimers.has(elId)) clearTimeout(spotTimers.get(elId));
     el.classList.remove('spot-active', 'spot-ok', 'spot-err', 'spot-warn', 'spot-over', 'spot-info');
     el.querySelectorAll('.spot-delta').forEach(n => n.remove());
-    void el.offsetWidth; // reflow para reiniciar animación de 4,5 s limpiamente
+    void el.offsetWidth; // reflow para reiniciar animación lenta de 5,0 s limpiamente
     el.classList.add('spot-active', `spot-${tone}`);
     if (deltaTxt) {
       const b = document.createElement('span');
@@ -2188,7 +2276,7 @@
     spotTimers.set(elId, setTimeout(() => {
       el.classList.remove('spot-active', 'spot-ok', 'spot-err', 'spot-warn', 'spot-over', 'spot-info');
       el.querySelectorAll('.spot-delta').forEach(n => n.remove());
-    }, 4550));
+    }, 5050));
   }
 
   function hideChangePopup() {
@@ -2221,7 +2309,7 @@
   btnPopupToggle.addEventListener('click', () => {
     popupEnabled = !popupEnabled;
     btnPopupToggle.dataset.active = popupEnabled ? 'true' : 'false';
-    btnPopupToggle.textContent = popupEnabled ? '🔔 Avisos: ON' : '🔕 Avisos: OFF';
+    btnPopupToggle.textContent = popupEnabled ? '🔔 Ventana: ON' : '🔕 Ventana: OFF';
     btnPopupToggle.style.borderColor = popupEnabled ? 'var(--high)' : 'var(--border)';
     btnPopupToggle.style.background = popupEnabled ? 'var(--high-bg)' : 'var(--card-2)';
     btnPopupToggle.style.color = popupEnabled ? 'var(--high)' : 'var(--muted)';
@@ -2235,10 +2323,16 @@
     return `${sign}${num}${unit}`;
   }
 
-  function announceCascade(actionTitle, badgeTxt, prevM, nextM, changedKey = '') {
-    if (!prevM || !nextM) return;
+  let lastSpotFireTs = 0;
 
-    const chips = []; // { txt, tone }
+  function announceCascade(actionTitle, badgeTxt, prevM, nextM, changedKey = '', opts = {}) {
+    if (!prevM || !nextM) return;
+    const isLiveDrag = Boolean(opts.liveDrag);
+    const nowTs = performance.now();
+    const fireSpot = !isLiveDrag || (nowTs - lastSpotFireTs >= 180);
+    if (fireSpot) lastSpotFireTs = nowTs;
+
+    const chips = [];
     const where = [];
     let mainTone = 'info';
 
@@ -2256,114 +2350,137 @@
     // 1) SpO2
     if (Math.abs(dSpo2) >= 1) {
       const tone = dSpo2 > 0 ? 'ok' : 'err';
-      triggerSpotlight('vc-spo2', tone, fmtDelta(dSpo2, '%'));
+      if (fireSpot) triggerSpotlight('vc-spo2', tone, fmtDelta(dSpo2, '%'));
       chips.push({ txt: `${dSpo2 > 0 ? '↑' : '↓'} SpO₂ ${prevM.spo2}%→${nextM.spo2}%`, tone });
       where.push('SpO₂');
     }
 
     // 2) Shunt
-    if (Math.abs(dShunt) >= 2) {
+    if (Math.abs(dShunt) >= 1) {
       const tone = dShunt < 0 ? 'ok' : 'err';
-      triggerSpotlight('vc-shunt', tone, fmtDelta(dShunt, '%'));
+      if (fireSpot) triggerSpotlight('vc-shunt', tone, fmtDelta(dShunt, '%'));
       chips.push({ txt: `${dShunt < 0 ? '↓' : '↑'} Shunt ${Math.round(prevM.shuntEff*100)}%→${Math.round(nextM.shuntEff*100)}%`, tone });
       where.push('Shunt');
     }
 
-    // 3) Espacio muerto Vd/Vt (morado si sobredistensión!)
-    if (Math.abs(dVd) >= 2) {
+    // 3) Espacio muerto Vd/Vt
+    if (Math.abs(dVd) >= 1) {
       const tone = dVd > 0 ? (nextM.overdistIdx >= 0.18 ? 'over' : 'warn') : 'ok';
-      triggerSpotlight('vc-vd', tone, fmtDelta(dVd, '%'));
+      if (fireSpot) triggerSpotlight('vc-vd', tone, fmtDelta(dVd, '%'));
       chips.push({ txt: `${dVd > 0 ? '↑' : '↓'} Vd/Vt ${Math.round(prevM.vdVt*100)}%→${Math.round(nextM.vdVt*100)}%`, tone });
       where.push('Vd/Vt');
     }
 
     // 4) PaCO2
-    if (Math.abs(dCo2) >= 2) {
+    if (Math.abs(dCo2) >= 1) {
       const tone = dCo2 > 0 ? 'err' : 'ok';
-      triggerSpotlight('vc-paco2', tone, fmtDelta(dCo2, ''));
+      if (fireSpot) triggerSpotlight('vc-paco2', tone, fmtDelta(dCo2, ''));
       chips.push({ txt: `${dCo2 > 0 ? '↑' : '↓'} PaCO₂ ${Math.round(prevM.paco2)}→${Math.round(nextM.paco2)}`, tone });
       where.push('PaCO₂');
     }
 
     // 5) PAM / Hemodinamia
-    if (Math.abs(dPam) >= 3) {
+    if (Math.abs(dPam) >= 2) {
       const tone = dPam < 0 ? 'err' : 'ok';
-      triggerSpotlight('vc-pam', tone, fmtDelta(dPam, ''));
+      if (fireSpot) triggerSpotlight('vc-pam', tone, fmtDelta(dPam, ''));
       chips.push({ txt: `${dPam < 0 ? '↓' : '↑'} PAM ${prevM.pam}→${nextM.pam}`, tone });
       where.push('PAM/VD');
     }
 
-    // 6) Curvas y Unidad Alvéolo-Capilar
-    if (nextM.overdistIdx >= 0.18 && (prevM.overdistIdx < 0.18 || nextM.overdistIdx > prevM.overdistIdx + 0.05)) {
+    // 6) Curvas y Alvéolo-Capilar
+    if (nextM.overdistIdx >= 0.18 && (prevM.overdistIdx < 0.18 || nextM.overdistIdx > prevM.overdistIdx + 0.03)) {
       mainTone = 'over';
-      triggerSpotlight('blk-paw', 'over', `> Umbral ${state.thresh}`);
-      triggerSpotlight('bio-box', 'over', 'Capilar aplastado');
-      where.unshift('Curva Presión (cruzó umbral morado)', 'Alvéolo-Capilar (comprimido)');
-    } else if (changedKey === 'pHigh' || changedKey === 'pLow' || changedKey === 'thresh' || Math.abs(dPmean) >= 0.8) {
-      triggerSpotlight('blk-paw', 'info', fmtDelta(dPmean, ' Pmva', 1));
-      if (Math.abs(dShunt) >= 3 || Math.abs(dVd) >= 3) {
-        triggerSpotlight('bio-box', dShunt < 0 ? 'ok' : 'warn', dShunt < 0 ? 'Alvéolos abiertos' : 'Cambio capilar');
+      if (fireSpot) {
+        triggerSpotlight('blk-paw', 'over', `> Umbral ${state.thresh}`);
+        triggerSpotlight('bio-box', 'over', 'Capilar aplastado');
       }
-      where.unshift('Curva Presión');
+      where.unshift('Presión (cruzó umbral)', 'Alvéolo-Capilar');
+    } else if (changedKey === 'pHigh' || changedKey === 'pLow' || changedKey === 'thresh' || Math.abs(dPmean) >= 0.4) {
+      if (fireSpot) {
+        triggerSpotlight('blk-paw', 'info', Math.abs(dPmean) >= 0.1 ? fmtDelta(dPmean, ' Pmva', 1) : `P alta ${nextM.pHigh}`);
+        if (Math.abs(dShunt) >= 2 || Math.abs(dVd) >= 2) {
+          triggerSpotlight('bio-box', dShunt < 0 ? 'ok' : 'warn', dShunt < 0 ? 'Alvéolos abiertos' : 'Cambio capilar');
+        }
+      }
+      where.unshift('Presión');
     }
 
-    if (changedKey === 'tLow' || changedKey === 'R' || changedKey === 'C' || Math.abs(dCut) >= 5) {
+    if (changedKey === 'tLow' || changedKey === 'R' || changedKey === 'C' || Math.abs(dCut) >= 2) {
       const cutTone = nextM.cutPct <= 10 ? 'err' : (nextM.cutPct >= 50 && nextM.cutPct <= 78 ? 'ok' : 'warn');
-      triggerSpotlight('blk-flow', cutTone, `Corte ${nextM.cutPct}%`);
-      triggerSpotlight('kc-cut', cutTone, fmtDelta(dCut, '%'));
-      if (!where.includes('Curva Flujo')) where.unshift('Curva Flujo (corte espiratorio)');
+      if (fireSpot) {
+        triggerSpotlight('blk-flow', cutTone, `Corte ${nextM.cutPct}%`);
+        triggerSpotlight('kc-cut', cutTone, fmtDelta(dCut, '%'));
+      }
+      if (!where.includes('Flujo')) where.unshift('Flujo');
     }
 
-    if (Math.abs(dVt) >= 25 || Math.abs(dPalv) >= 1.2) {
-      const volTone = nextM.volMin < prevM.volMin - 60 && nextM.cutPct <= 15 ? 'warn' : 'info';
-      triggerSpotlight('blk-vol', volTone, fmtDelta(dVt, ' mL'));
-      triggerSpotlight('kc-vt', 'info', fmtDelta(dVt, ''));
-      if (Math.abs(dPalv) >= 1.2) triggerSpotlight('kc-palv', dPalv > 0 ? 'ok' : 'warn', fmtDelta(dPalv, '', 1));
+    if (Math.abs(dVt) >= 12 || Math.abs(dPalv) >= 0.5) {
+      const volTone = nextM.volMin < prevM.volMin - 50 && nextM.cutPct <= 15 ? 'warn' : 'info';
+      if (fireSpot) {
+        triggerSpotlight('blk-vol', volTone, fmtDelta(dVt, ' mL'));
+        triggerSpotlight('kc-vt', 'info', fmtDelta(dVt, ''));
+        if (Math.abs(dPalv) >= 0.5) triggerSpotlight('kc-palv', dPalv > 0 ? 'ok' : 'warn', fmtDelta(dPalv, '', 1));
+      }
     }
 
-    if (Math.abs(dPmean) >= 0.8) triggerSpotlight('kc-pmean', 'info', fmtDelta(dPmean, '', 1));
-    if (Math.abs(dRr) >= 1.0)    triggerSpotlight('kc-rr', nextM.rr > 35 ? 'err' : 'info', fmtDelta(dRr, '', 1));
+    if (fireSpot && Math.abs(dPmean) >= 0.4) triggerSpotlight('kc-pmean', 'info', fmtDelta(dPmean, '', 1));
+    if (fireSpot && Math.abs(dRr) >= 0.5)    triggerSpotlight('kc-rr', nextM.rr > 35 ? 'err' : 'info', fmtDelta(dRr, '', 1));
 
-    // Si no hubo chips de gases (ej. cambio puramente mecánico), añadir chips mecánicos
     if (chips.length === 0) {
-      if (Math.abs(dPmean) >= 0.3) chips.push({ txt: `${dPmean > 0 ? '↑' : '↓'} Pmva ${fmtEs(prevM.pMean,1)}→${fmtEs(nextM.pMean,1)}`, tone: 'info' });
-      if (Math.abs(dCut) >= 2)     chips.push({ txt: `${dCut > 0 ? '↑' : '↓'} Corte ${prevM.cutPct}%→${nextM.cutPct}%`, tone: 'warn' });
-      if (Math.abs(dVt) >= 10)     chips.push({ txt: `${dVt > 0 ? '↑' : '↓'} Vt ${Math.round(prevM.vtRelease)}→${Math.round(nextM.vtRelease)} mL`, tone: 'info' });
-      if (Math.abs(dRr) >= 0.5)    chips.push({ txt: `${dRr > 0 ? '↑' : '↓'} FR ${fmtEs(prevM.rr,1)}→${fmtEs(nextM.rr,1)} rpm`, tone: 'info' });
+      if (Math.abs(dPmean) >= 0.2) chips.push({ txt: `${dPmean > 0 ? '↑' : '↓'} Pmva ${fmtEs(prevM.pMean,1)}→${fmtEs(nextM.pMean,1)}`, tone: 'info' });
+      if (Math.abs(dCut) >= 1)     chips.push({ txt: `${dCut > 0 ? '↑' : '↓'} Corte ${prevM.cutPct}%→${nextM.cutPct}%`, tone: 'warn' });
+      if (Math.abs(dVt) >= 5)      chips.push({ txt: `${dVt > 0 ? '↑' : '↓'} Vt ${Math.round(prevM.vtRelease)}→${Math.round(nextM.vtRelease)} mL`, tone: 'info' });
+      if (Math.abs(dRr) >= 0.3)    chips.push({ txt: `${dRr > 0 ? '↑' : '↓'} FR ${fmtEs(prevM.rr,1)}→${fmtEs(nextM.rr,1)} rpm`, tone: 'info' });
     }
     if (chips.length === 0) return;
 
-    // Determinar tono dominante del borde del aviso
     if (mainTone === 'info') {
       if (nextM.stateCode === 'over') mainTone = 'over';
-      else if (dSpo2 <= -3 || dCo2 >= 6 || dShunt >= 8) mainTone = 'err';
-      else if (dSpo2 >= 3 || dShunt <= -8 || dCo2 <= -5) mainTone = 'ok';
+      else if (dSpo2 <= -2 || dCo2 >= 5 || dShunt >= 6) mainTone = 'err';
+      else if (dSpo2 >= 2 || dShunt <= -6 || dCo2 <= -4) mainTone = 'ok';
       else if (nextM.stateCode === 'warn') mainTone = 'warn';
     }
 
-    // A) ACTUALIZAR CUADRO FIJO (columna derecha)
+    const colMap = { ok: 'var(--ok)', err: 'var(--err)', warn: 'var(--warn)', over: 'var(--over)', info: 'var(--high)' };
+    const col = colMap[mainTone] || 'var(--high)';
+    const chipsHtml = chips.map(c => `<span class="c-chip ${c.tone}">${c.txt}</span>`).join('');
+    const uniqWhere = [...new Set(where)].slice(0, 5);
+
+    // A) ACTUALIZAR SIEMPRE LA BARRA FIJA SUPERIOR (0 ms, EN VIVO MIENTRAS MUEVES!)
+    liveBar.style.borderLeftColor = col;
+    liveBar.style.setProperty('--bar-col', col);
+    lcbTag.textContent = `⚡ ${badgeTxt}`;
+    lcbTag.style.borderColor = col;
+    lcbTag.style.color = col;
+    lcbAction.textContent = actionTitle;
+    lcbChips.innerHTML = chipsHtml;
+    lcbWhere.innerHTML = uniqWhere.length
+      ? `<strong>Mira el realce (5 s) en:</strong> ${uniqWhere.join(' · ')}`
+      : '<strong>Realce dinámico activo (5 s)</strong>';
+    if (!isLiveDrag) {
+      liveBar.classList.remove('bar-pulse');
+      void liveBar.offsetWidth;
+      liveBar.classList.add('bar-pulse');
+    }
+
+    // B) ACTUALIZAR CUADRO FIJO DERECHO (columna 3)
     fixedChips.innerHTML = chips.slice(0, 5).map(c => `<span class="c-chip ${c.tone}">${c.txt}</span>`).join('');
 
-    // B) MOSTRAR VENTANA EMERGENTE DINÁMICA (si Avisos ON)
-    if (popupEnabled) {
+    // C) MOSTRAR VENTANA EMERGENTE INFERIOR (si Ventana ON y no a medio arrastre)
+    if (popupEnabled && !isLiveDrag) {
       activeTipEl = null;
       pop.classList.remove('show');
       pop.setAttribute('aria-hidden', 'true');
-      const colMap = { ok: 'var(--ok)', err: 'var(--err)', warn: 'var(--warn)', over: 'var(--over)', info: 'var(--high)' };
-      const col = colMap[mainTone] || 'var(--high)';
       changePopup.style.borderColor = col;
       cpBadge.style.borderColor = col;
       cpBadge.style.color = col;
       cpProgress.style.background = col;
       cpBadge.textContent = badgeTxt;
       cpAction.textContent = actionTitle;
-      cpChips.innerHTML = chips.map(c => `<span class="c-chip ${c.tone}">${c.txt}</span>`).join('');
-
-      const uniqWhere = [...new Set(where)].slice(0, 5);
-      const guideTxt = uniqWhere.length
-        ? `<strong>Dónde mirar (brillo lento 4,5 s):</strong> ${uniqWhere.join(' · ')}.`
-        : '<strong>Observa las tarjetas resaltadas con brillo lento (4,5 s).</strong>';
-      cpWhere.innerHTML = `${guideTxt} <span style="opacity:0.75;">(Pasa el mouse aquí para pausar)</span>`;
+      cpChips.innerHTML = chipsHtml;
+      cpWhere.innerHTML = uniqWhere.length
+        ? `<strong>Dónde mirar (realce lento 5,0 s):</strong> ${uniqWhere.join(' · ')}. <span style="opacity:0.75;">(Pasa el mouse aquí para pausar)</span>`
+        : '<strong>Observa los recuadros iluminados (5,0 s).</strong>';
 
       changePopup.classList.remove('running');
       void changePopup.offsetWidth;
@@ -2373,7 +2490,7 @@
   }
 
   // =========================================================================
-  // 9. ENLACES DE CONTROLES + CAPTURA INTELIGENTE ANTES/DESPUÉS + ANIMACIÓN
+  // 9. ENLACES DE CONTROLES + REALCE EN VIVO AL ARRASTRAR + ANIMACIÓN
   // =========================================================================
   const sliderIds = {
     pHigh: 'in-phigh', tHigh: 'in-thigh', pLow: 'in-plow', tLow: 'in-tlow',
@@ -2415,10 +2532,10 @@
     document.querySelectorAll('.shunt-btn').forEach(b => b.dataset.active = (Number(b.dataset.shunt) === state.shuntLvl) ? 'true' : 'false');
     if (resetTrend) trendHistory.length = 0;
     render(true);
-    if (label) announceCascade(label, badge, prevM, lastMetrics, 'preset');
+    if (label) announceCascade(label, badge, prevM, lastMetrics, 'preset', { liveDrag: false });
   }
 
-  // Captura el estado ANTES de empezar a arrastrar un slider y dispara el spotlight al terminar el gesto (200 ms)
+  // Realce INMEDIATO mientras arrastras + cierre limpio de 5,0 s al soltar!
   let dragTimer = null;
   let dragOrigin = null;
 
@@ -2442,18 +2559,29 @@
       }
       render(true);
 
+      const fromV = dragOrigin.val;
+      const toV = state[key];
+      const badge = getParamLabel(key).split(' ')[0].toUpperCase();
+      if (fromV !== toV) {
+        const verb = toV > fromV ? 'Subiste' : 'Bajaste';
+        const title = `${verb} ${getParamLabel(key)}: ${formatParamVal(key, fromV)} → ${formatParamVal(key, toV)}`;
+        // 1) Actualiza la BARRA FIJA y dispara el realce INMEDIATAMENTE durante el arrastre!
+        announceCascade(title, badge, dragOrigin.metrics, lastMetrics, key, { liveDrag: true });
+      }
+
+      // 2) Al detener el movimiento (170 ms), reinicia el brillo completo de 5,0 s + abre la Ventana Emergente
       clearTimeout(dragTimer);
       dragTimer = setTimeout(() => {
         if (!dragOrigin) return;
-        const fromV = dragOrigin.val;
-        const toV = state[key];
-        if (fromV !== toV) {
-          const verb = toV > fromV ? 'Subiste' : 'Bajaste';
-          const title = `${verb} ${getParamLabel(key)}: ${formatParamVal(key, fromV)} → ${formatParamVal(key, toV)}`;
-          announceCascade(title, getParamLabel(key).split(' ')[0].toUpperCase(), dragOrigin.metrics, lastMetrics, key);
+        const fV = dragOrigin.val;
+        const tV = state[key];
+        if (fV !== tV) {
+          const verb = tV > fV ? 'Subiste' : 'Bajaste';
+          const title = `${verb} ${getParamLabel(key)}: ${formatParamVal(key, fV)} → ${formatParamVal(key, tV)}`;
+          announceCascade(title, badge, dragOrigin.metrics, lastMetrics, key, { liveDrag: false });
         }
         dragOrigin = null;
-      }, 210);
+      }, 170);
     });
   });
 
