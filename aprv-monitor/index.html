@@ -300,14 +300,17 @@
 
     .canvas-wrap {
       width: 100%;
-      height: 168px;
+      height: 146px;
       background: #080A0D;
       border: 1px solid #181C24;
       border-radius: 8px;
       overflow: hidden;
     }
     .canvas-wrap.flow-wrap {
-      height: 186px;
+      height: 156px;
+    }
+    .canvas-wrap.vol-wrap {
+      height: 142px;
     }
 
     canvas { display: block; width: 100%; height: 100%; }
@@ -382,6 +385,7 @@
           <div class="mon-legend">
             <span class="leg-item"><span class="leg-sq sq-high"></span>Fase de presión alta</span>
             <span class="leg-item"><span class="leg-sq sq-low"></span>Liberación de presión</span>
+            <span class="leg-item"><span class="leg-sq" style="background:#818CF8;"></span>Volumen sobre referencia</span>
           </div>
         </div>
 
@@ -390,6 +394,7 @@
             <span>Escala tiempo:</span>
             <button type="button" class="scale-btn" data-win="10" data-active="false">10 s</button>
             <button type="button" class="scale-btn" data-win="16" data-active="true">16 s</button>
+            <button type="button" class="scale-btn" data-win="20" data-active="false">20 s</button>
             <button type="button" class="scale-btn" data-win="24" data-active="false">24 s</button>
           </div>
           <button id="btn-anim" class="btn-anim" type="button" data-playing="false">▶ Animar ciclo</button>
@@ -421,7 +426,7 @@
       </div>
 
       <div class="charts-stack">
-        <!-- GRÁFICO SUPERIOR: PRESIÓN -->
+        <!-- GRÁFICO 1: PRESIÓN -->
         <div class="chart-block">
           <div class="chart-label">
             <span>Presión (cmH2O)</span>
@@ -432,7 +437,7 @@
           </div>
         </div>
 
-        <!-- GRÁFICO INFERIOR: FLUJO -->
+        <!-- GRÁFICO 2: FLUJO -->
         <div class="chart-block">
           <div class="chart-label">
             <span>Flujo (L/min)</span>
@@ -440,6 +445,17 @@
           </div>
           <div class="canvas-wrap flow-wrap">
             <canvas id="cv-flow"></canvas>
+          </div>
+        </div>
+
+        <!-- GRÁFICO 3: VOLUMEN SOBRE REFERENCIA (mL) -->
+        <div class="chart-block">
+          <div class="chart-label">
+            <span>Volumen sobre referencia (mL)</span>
+            <span class="chart-meta" id="lbl-vmeta">V máx: 600 mL · V fin T baja: 450 mL · Vt liberado: 150 mL</span>
+          </div>
+          <div class="canvas-wrap vol-wrap">
+            <canvas id="cv-vol"></canvas>
           </div>
         </div>
       </div>
@@ -508,14 +524,22 @@
     const rr = 60.0 / tCycle;
     const pctHigh = (tHigh / tCycle) * 100.0;
     const pMean = (pHigh * tHigh + pLow * tLow) / tCycle;
-    const winSec = s.windowSec; // SIEMPRE FIJA EN SEGUNDOS REALES (10, 16 o 24 s)
+    const winSec = s.windowSec; // SIEMPRE FIJA EN SEGUNDOS REALES (10, 16, 20 o 24 s)
     const cyclesVisible = winSec / tCycle;
 
+    // Volumen sobre referencia atmosférica (P = 0 cmH2O): V(t) = C_mL * Palv(t)
+    const C_mL = s.C;
+    const volMax = C_mL * pAlvHigh;
+    const volMin = C_mL * pAlvLow;
+    const vtRelease = Math.max(0, volMax - volMin);
+    const volMaxScale = Math.max(200, Math.ceil(Math.max(volMax, C_mL * pHigh) / 10) * 10);
+
     return {
-      pHigh, pLow, tHigh, tLow, C_L, R, tau, a, b,
+      pHigh, pLow, tHigh, tLow, C_L, C_mL, R, tau, a, b,
       pAlvHigh, pAlvLow, autoPeep,
       peakInspFlow, peakExpFlow, endExpFlow, cutPct,
-      peakAbs, flowMaxScale, tCycle, rr, pctHigh, pMean, winSec, cyclesVisible
+      peakAbs, flowMaxScale, tCycle, rr, pctHigh, pMean, winSec, cyclesVisible,
+      volMax, volMin, vtRelease, volMaxScale
     };
   }
 
@@ -533,7 +557,7 @@
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(300, Math.round(rect.width || 960));
-    const h = Math.max(150, Math.round(rect.height || 175));
+    const h = Math.max(125, Math.round(rect.height || 146));
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -847,6 +871,106 @@
   }
 
   // =========================================================================
+  // 5B. GRÁFICO 3: VOLUMEN SOBRE REFERENCIA (mL) — CURVA MORADA SINCRONIZADA
+  // =========================================================================
+  function drawVolume(m) {
+    const { ctx, w, h } = prepCanvas(document.getElementById('cv-vol'));
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 50, padR = 16, padT = 14, padB = 22;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+
+    const vMax = m.volMaxScale;
+    const mapX = t => padL + (t / m.winSec) * pw;
+    const mapY = v => padT + ph - (Math.max(0, v) / vMax) * ph;
+
+    // 1) Franjas ámbar de T baja idénticas a Presión y Flujo
+    drawReleaseBands(ctx, m, padL, padT, pw, ph, false);
+
+    // 2) Grilla vertical FIJA (1 s / 2 s) con regla "0 s, 2 s ... 16 s"
+    drawFixedTimeGrid(ctx, m.winSec, padL, padT, pw, ph);
+
+    // 3) Grilla horizontal dinámica (0, mitad, vMax)
+    const yTicks = [0, Math.round(vMax / 2), vMax];
+    ctx.font = '500 11px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    yTicks.forEach(tk => {
+      const y = mapY(tk);
+      ctx.beginPath();
+      ctx.strokeStyle = tk === 0 ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = tk === 0 ? 1.2 : 1;
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + pw, y);
+      ctx.stroke();
+      if (tk === 0 || tk === vMax) {
+        ctx.fillStyle = tk === 0 ? '#CBD5E1' : '#A5B4FC';
+        ctx.fillText(String(tk), padL - 8, y);
+      }
+    });
+
+    // 4) Línea de referencia punteada para Volumen Residual / Reclutado (si hay Auto-PEEP >= 1 cmH2O)
+    if (m.autoPeep >= 1.0 && m.volMin > 15) {
+      const yRes = mapY(m.volMin);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, yRes);
+      ctx.lineTo(padL + pw, yRes);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#A5B4FC';
+      ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`Vol. retenido fin T baja: ${Math.round(m.volMin)} mL`, padL + pw - 6, yRes - 3);
+      ctx.restore();
+    }
+
+    // 5) Curva continua exponencial V(t) = C_mL * Palv(t) en morado vibrante (#818CF8 / #7C6CF6)
+    ctx.save();
+    ctx.beginPath();
+    ctx.strokeStyle = '#818CF8';
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+
+    const ptsPerSec = 28;
+    let firstPt = true;
+    for (let k = 0; k * m.tCycle < m.winSec; k++) {
+      const t0 = k * m.tCycle;
+      const tHighEnd = Math.min(m.winSec, t0 + m.tHigh);
+      const tLowEnd  = Math.min(m.winSec, (k + 1) * m.tCycle);
+
+      const nH = Math.max(10, Math.round((tHighEnd - t0) * ptsPerSec));
+      for (let i = 0; i <= nH; i++) {
+        const dt = (i / nH) * (tHighEnd - t0);
+        const pAlv = m.pHigh - (m.pHigh - m.pAlvLow) * Math.exp(-dt / m.tau);
+        const vol = m.C_mL * pAlv;
+        const x = mapX(t0 + dt), y = mapY(vol);
+        if (firstPt) { ctx.moveTo(x, y); firstPt = false; } else ctx.lineTo(x, y);
+      }
+
+      if (tHighEnd < m.winSec) {
+        const nL = Math.max(12, Math.round((tLowEnd - tHighEnd) * ptsPerSec));
+        for (let i = 0; i <= nL; i++) {
+          const dt = (i / nL) * (tLowEnd - tHighEnd);
+          const pAlv = m.pLow + (m.pAlvHigh - m.pLow) * Math.exp(-dt / m.tau);
+          const vol = m.C_mL * pAlv;
+          ctx.lineTo(mapX(tHighEnd + dt), mapY(vol));
+        }
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 6) Cursor de barrido punteado sincronizado (1 s = 1 s)
+    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
+  }
+
+  // =========================================================================
   // 6. TELEMETRÍA CLÍNICA CLARA + RENDER COMPLETO
   // =========================================================================
   function render() {
@@ -913,11 +1037,14 @@
 
     drawPressure(m);
     drawFlow(m);
+    drawVolume(m);
 
     document.getElementById('lbl-pmeta').textContent =
       `P media: ${fmtEs(m.pMean, 1)} cmH2O · Regla fija: 0 a ${m.winSec} s (1 s = ${fmtEs(lastGeom.pxPerSec, 1)} px)`;
     document.getElementById('lbl-fmeta').textContent =
       `Escala dinámica: ±${m.flowMaxScale} L/min · Franja T baja: ${fmtEs(m.tLow, 2)} s = ${fmtEs(lastGeom.firstReleaseWidthPx, 1)} px fijos`;
+    document.getElementById('lbl-vmeta').textContent =
+      `V máx: ${Math.round(m.volMax)} mL · V fin T baja: ${Math.round(m.volMin)} mL · Vt liberado: ${Math.round(m.vtRelease)} mL`;
   }
 
   // =========================================================================
