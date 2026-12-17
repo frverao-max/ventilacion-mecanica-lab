@@ -567,7 +567,7 @@
             <button type="button" class="scale-btn" data-win="20" data-active="false">20 s</button>
             <button type="button" class="scale-btn" data-win="24" data-active="false">24 s</button>
           </div>
-          <button id="btn-anim" class="btn-anim" type="button" data-playing="false">▶ Animar ciclo</button>
+          <button id="btn-anim" class="btn-anim" type="button" data-playing="true">⏸ Pausar</button>
         </div>
       </div>
 
@@ -743,7 +743,7 @@
     C: 30,          // mL/cmH2O (10..100)
     R: 35,          // cmH2O/L/s (3..50)
     windowSec: 16,  // Escala FIJA en segundos reales (10, 16 o 24 s; defecto 16 s)
-    playing: false,
+    playing: true,
     cursorSec: 0    // Posición real en segundos (1 s reloj = 1 s en regla X!)
   };
 
@@ -1551,6 +1551,10 @@
   window.APRV_RC = { state, solvePeriodicRC, render, lastGeom };
 
   render();
+  if (state.playing) {
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
 })();
 </script>
 <script src="../assets/vm-controls-engine.js"></script>

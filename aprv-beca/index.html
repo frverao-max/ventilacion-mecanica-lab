@@ -1150,7 +1150,7 @@
               <button type="button" class="seg-btn scale-btn" data-win="20" data-active="false">20 s</button>
               <button type="button" class="seg-btn scale-btn" data-win="24" data-active="false">24 s</button>
             </div>
-            <button id="btn-anim" class="btn-anim" type="button" data-playing="false" data-tip="anim_btn">▶ Animar</button>
+            <button id="btn-anim" class="btn-anim" type="button" data-playing="true" data-tip="anim_btn">⏸ Pausar</button>
           </div>
         </div>
 
@@ -1397,7 +1397,7 @@
     R: 12,
     thresh: 30,
     windowSec: 16,
-    playing: false,
+    playing: true,
     cursorSec: 0
   };
 
@@ -1623,17 +1623,92 @@
     ctx.restore();
   }
 
-  function drawSweepCursor(ctx, winSec, padL, padT, pw, ph) {
-    if (!state.playing) return;
+  function getInstantCycleValues(m, tSec) {
+    const tm = ((tSec % m.tCycle) + m.tCycle) % m.tCycle;
+    const inRel = tm >= m.tHigh;
+    let paw, palv, flow, vol;
+    if (!inRel) {
+      const ramp = Math.min(1, tm / 0.10);
+      paw = m.pLow + (m.pHigh - m.pLow) * ramp;
+      palv = m.pHigh - (m.pHigh - m.pAlvLow) * Math.exp(-tm / m.tau);
+      flow = ((m.pHigh - m.pAlvLow) / m.R) * Math.exp(-tm / m.tau) * 60.0;
+    } else {
+      const dt = tm - m.tHigh;
+      paw = m.pLow;
+      palv = m.pLow + (m.pAlvHigh - m.pLow) * Math.exp(-dt / m.tau);
+      flow = -((m.pAlvHigh - m.pLow) / m.R) * Math.exp(-dt / m.tau) * 60.0;
+    }
+    vol = m.C_mL * palv;
+    if (window.VMClinicalSuite && window.VMClinicalSuite.state.asyncType !== 'none') {
+      const s = window.VMClinicalSuite.modifySample({ paw, flow, vol, pmus: 0 }, { breathT: tm, ti: m.tHigh, te: m.tLow, tCycle: m.tCycle, mode: 'APRV', isAprv: true });
+      flow = s.flow;
+    }
+    return { tm, inRel, paw, palv, flow, vol };
+  }
+
+  function drawSweepCursor(ctx, winSec, padL, padT, pw, ph, opts) {
     const x = padL + (state.cursorSec / winSec) * pw;
     ctx.save();
+    // Barra de barrido tipo osciloscopio UCI real (borra ~14 px delante del haz)
+    if (state.playing) {
+      const wipeW = Math.min(14, padL + pw - x);
+      if (wipeW > 1) {
+        ctx.fillStyle = cssVar('--canvas-bg');
+        ctx.globalAlpha = 0.72;
+        ctx.fillRect(x + 1, padT + 1, wipeW, ph - 2);
+        ctx.globalAlpha = 1;
+      }
+    }
+    // Línea vertical del cursor de barrido
     ctx.beginPath();
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = cssVar('--fg');
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = state.playing ? cssVar('--high') : cssVar('--muted');
+    ctx.globalAlpha = state.playing ? 0.78 : 0.40;
+    ctx.lineWidth = state.playing ? 1.6 : 1.1;
+    if (!state.playing) ctx.setLineDash([4, 4]);
     ctx.moveTo(x, padT);
     ctx.lineTo(x, padT + ph);
     ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+
+    // Puntos luminosos siguiendo cada curva en el instante exacto
+    if (opts && opts.dots) {
+      opts.dots.forEach(d => {
+        if (d.y == null || Number.isNaN(d.y)) return;
+        ctx.beginPath();
+        ctx.arc(x, d.y, 5.8, 0, Math.PI * 2);
+        ctx.fillStyle = d.col;
+        ctx.globalAlpha = 0.28;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(x, d.y, 3.3, 0, Math.PI * 2);
+        ctx.fillStyle = d.col;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      });
+    }
+
+    // Etiqueta compacta de fase en vivo (solo si opts.badge)
+    if (opts && opts.badge) {
+      ctx.font = '700 9.5px "IBM Plex Mono", monospace';
+      const tw = ctx.measureText(opts.badge).width + 12;
+      const bx = Math.max(padL + 4, padL + pw - tw - 58);
+      const by = padT + 1;
+      ctx.fillStyle = opts.inRel ? 'rgba(245, 158, 11, 0.22)' : 'rgba(45, 212, 191, 0.18)';
+      ctx.strokeStyle = opts.inRel ? cssVar('--low') : cssVar('--high');
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, tw, 15, 4);
+      else ctx.rect(bx, by, tw, 15);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = opts.inRel ? cssVar('--low') : cssVar('--high');
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(opts.badge, bx + 6, by + 7.8);
+    }
     ctx.restore();
   }
 
@@ -1734,7 +1809,17 @@
     ctx.fillText(`━━ ${phLbl} ${m.pHigh} (${fmtEs(m.tHigh, 1)}s)  ┄┄ Palv ${fmtEs(m.pAlvHigh,0)}→${fmtEs(m.pAlvLow,1)} (ΔP ${fmtEs(dpAlv,1)})`, padL + 4, Math.max(padT + 11, mapY(m.pHigh) - 3));
     ctx.restore();
 
-    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
+    const inst = getInstantCycleValues(m, state.cursorSec);
+    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph, {
+      inRel: inst.inRel,
+      badge: inst.inRel
+        ? `● LIBERACIÓN · Paw ${Math.round(inst.paw)} / Palv ${fmtEs(inst.palv, 1)}`
+        : `● P ALTA · Paw ${Math.round(inst.paw)} / Palv ${fmtEs(inst.palv, 1)}`,
+      dots: [
+        { y: mapY(inst.paw), col: m.overdistIdx >= 0.18 ? colOver : cssVar('--high') },
+        { y: mapY(inst.palv), col: '#F43F5E' }
+      ]
+    });
   }
 
   function drawFlow(m) {
@@ -1814,7 +1899,10 @@
     }
     ctx.restore();
 
-    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
+    const instF = getInstantCycleValues(m, state.cursorSec);
+    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph, {
+      dots: [{ y: mapY(instF.flow), col: cssVar('--low') }]
+    });
     if (window.VMClinicalSuite && window.VMClinicalSuite.drawAsynchronyOverlay) {
       window.VMClinicalSuite.drawAsynchronyOverlay(ctx, w, h);
     }
@@ -1897,7 +1985,10 @@
     ctx.stroke();
     ctx.restore();
 
-    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
+    const instV = getInstantCycleValues(m, state.cursorSec);
+    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph, {
+      dots: [{ y: mapY(instV.vol), col: cssVar('--vol') }]
+    });
   }
 
   function drawTrend() {
@@ -2009,7 +2100,9 @@
       const recr = m.recruitFrac;
       const shuntPct = Math.round(m.shuntEff * 100);
       const vdPct = Math.round(m.vdVt * 100);
-      const breathe = Math.sin(bioPhase * 2.2) * clamp(m.vtRelease / 900, 0.2, 1.0) * 2.4;
+      const instLung = getInstantCycleValues(m, state.cursorSec);
+      const palvRatio = clamp(instLung.palv / Math.max(1, m.pHigh), 0, 1);
+      const breathe = (-2.6 + palvRatio * 5.2) * clamp(m.vtRelease / 500, 0.4, 1.15);
 
       // Encabezado del lado
       ctx.font = '800 9.5px "Outfit", sans-serif';
@@ -2143,7 +2236,9 @@
     // MODO 1: ALVÉOLO ACINAR ENVUELTO POR RED CAPILAR PERIALVEOLAR + BATALLA Pa vs PA vs Pv
     const openFrac = clamp(1.0 - m.shuntEff * 1.35, 0.16, 1.0);
     const over = clamp(m.overdistIdx, 0, 1.25);
-    const breathe = Math.sin(bioPhase * 2.1) * (m.vtRelease / 1100.0) * 3.0;
+    const instAlv = getInstantCycleValues(m, state.cursorSec);
+    const palvRatioA = clamp(instAlv.palv / Math.max(1, m.pHigh), 0, 1);
+    const breathe = (-2.8 + palvRatioA * 5.6) * clamp(m.vtRelease / 550, 0.45, 1.15);
 
     // Presiones vasculares fisiológicas (mmHg) vs Presión alveolar impuesta PA (cmH2O -> mmHg: / 1.36)
     const pA_cm = m.pMean;
