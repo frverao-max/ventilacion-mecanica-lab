@@ -226,7 +226,7 @@
     .btn-anim:hover { background: #191F29; border-color: #3D4759; }
     .btn-anim[data-playing="true"] { border-color: var(--high); color: var(--high); }
 
-    /* BARRA COMPACTA DE TELEMETRÍA CLÍNICA VIVA */
+    /* BARRA COMPACTA DE TELEMETRÍA CLÍNICA VIVA (82px FIJOS — 0px SALTO EN CURVAS) */
     .telemetry-bar {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -234,7 +234,12 @@
       background: #080A0D;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 11px;
+      padding: 6px 11px;
+      height: 82px;
+      min-height: 82px;
+      max-height: 82px;
+      align-content: center;
+      overflow: hidden;
       font-variant-numeric: tabular-nums;
     }
     .tel-item {
@@ -351,12 +356,13 @@
       line-height: 1.2;
     }
 
-    /* BLOQUE 5: INTERPRETACIÓN FISIOLÓGICA DINÁMICA */
+    /* BLOQUE 5: INTERPRETACIÓN FISIOLÓGICA DINÁMICA (ALTURA ESTABLE) */
     .interp-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px 18px;
+      min-height: 162px;
       display: flex;
       flex-direction: column;
       gap: 10px;

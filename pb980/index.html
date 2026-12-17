@@ -96,19 +96,22 @@
     .gas-err { background: #dc2626; color: #ffffff; }
     .gas-plain { background: var(--card); color: var(--foreground); border: 1px solid var(--border); }
     @keyframes spotPulse {
-      0%, 100% { box-shadow: 0 0 0 2px var(--spot-col, var(--primary)), 0 0 12px -2px var(--spot-col, var(--primary)); }
-      50% { box-shadow: 0 0 0 3.5px var(--spot-col, var(--primary)), 0 0 18px 0px var(--spot-col, var(--primary)); }
+      0%   { transform: scale(1); box-shadow: 0 0 0 0px var(--spot-col, var(--primary)); }
+      10%  { transform: scale(1.018); box-shadow: 0 0 0 2.5px var(--spot-col, var(--primary)), 0 0 22px 2px var(--spot-col, var(--primary)); }
+      55%  { transform: scale(1.012); box-shadow: 0 0 0 2px var(--spot-col, var(--primary)), 0 0 16px 0px var(--spot-col, var(--primary)); }
+      100% { transform: scale(1); box-shadow: 0 0 0 1.5px var(--spot-col, var(--primary)), 0 0 10px -2px var(--spot-col, var(--primary)); }
     }
     .spot-active {
       border-color: var(--spot-col, var(--primary)) !important;
-      animation: spotPulse 1.15s ease-in-out infinite;
+      z-index: 20;
+      animation: spotPulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
     .spot-badge {
-      position: absolute; top: -9px; right: 8px; z-index: 25;
-      padding: 1px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      position: absolute; top: 4px; right: 6px; z-index: 25;
+      padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
       font-family: ui-monospace, monospace; letter-spacing: 0.01em;
       background: var(--spot-col, var(--primary)); color: #08131d;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.4); pointer-events: none; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45); pointer-events: none; white-space: nowrap;
     }
     .guide-step-row {
       display: flex; align-items: flex-start; gap: 5px; padding: 3px 5px; border-radius: 6px;
@@ -135,7 +138,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/vm-design-system.css" />
-  <link rel="stylesheet" href="../assets/vm-live-feedback.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col text-sm">
 
@@ -156,7 +158,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-1.5">
-      <span id="alarm-banner" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--content)]" data-tip="alarm">✓ Estable</span>
+      <span id="alarm-banner" class="inline-block w-[168px] max-w-[168px] truncate text-center px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--content)]" data-tip="alarm">✓ Estable</span>
       <div class="flex items-center gap-0.5 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)]" data-tip="font_size" role="group" aria-label="Tamaño de letra">
         <button class="seg-btn fs-btn px-2 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="md" data-active="true">A</button>
         <button class="seg-btn fs-btn px-2 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="lg" data-active="false">A+</button>
@@ -301,13 +303,13 @@
             </div>
           </div>
 
-          <!-- LIVE ORDERED IMPACT FEED (IN THE SPACE BELOW CONTROLS!) -->
-          <div id="live-change-feed" class="bg-[var(--content)] border border-[var(--primary)]/50 rounded-lg p-2 space-y-1.5" data-tip="live_feed">
-            <div class="flex items-center justify-between gap-1 border-b border-[var(--card-border)] pb-1">
+          <!-- LIVE ORDERED IMPACT FEED (FIXED 146px HEIGHT — 0px SHIFT!) -->
+          <div id="live-change-feed" class="bg-[var(--content)] border border-[var(--primary)]/50 rounded-lg p-2 h-[146px] min-h-[146px] max-h-[146px] flex flex-col gap-1.5 overflow-hidden" data-tip="live_feed">
+            <div class="flex items-center justify-between gap-1 border-b border-[var(--card-border)] pb-1 shrink-0">
               <span class="text-[0.78rem] font-bold text-[var(--primary)]">⚡ Efecto de tu cambio (en vivo)</span>
-              <span id="feed-action-pill" class="text-[0.72rem] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)]">Listo</span>
+              <span id="feed-action-pill" class="text-[0.72rem] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)] truncate max-w-[48%]">Listo</span>
             </div>
-            <div id="feed-list" class="space-y-1 text-[0.78rem] leading-snug text-[var(--foreground)]">
+            <div id="feed-list" class="space-y-1 text-[0.78rem] leading-snug text-[var(--foreground)] flex-1 overflow-y-auto pr-1">
               <div class="text-[var(--muted-foreground)]">Mueve <strong>PEEP</strong>, <strong>FR</strong> o <strong>VT</strong> arriba y aquí te listaré en orden qué sube, qué baja y por qué.</div>
             </div>
           </div>
@@ -565,16 +567,18 @@
         </div>
       </div>
 
-      <!-- 4. INTERACTIVE STEP-BY-STEP CAUSE -> EFFECT GUIDE -->
-      <div id="verdict-card" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2 space-y-1 shrink-0" data-tip="verdict">
-        <div class="flex items-center justify-between gap-1">
+      <!-- 4. INTERACTIVE STEP-BY-STEP CAUSE -> EFFECT GUIDE (FIXED 172px HEIGHT — 0px SHIFT!) -->
+      <div id="verdict-card" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2 h-[172px] min-h-[172px] max-h-[172px] flex flex-col gap-1 shrink-0 overflow-hidden" data-tip="verdict">
+        <div class="flex items-center justify-between gap-1 shrink-0">
           <div id="phys-title" class="text-xs font-bold text-[var(--warning)] truncate">Hipoxemia por Shunt Alto</div>
           <button id="btn-replay-guide" class="hidden shrink-0 px-1.5 py-0.5 text-[0.72rem] font-bold rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] cursor-pointer" data-tip="guide">↺ Señalar</button>
         </div>
-        <p id="phys-desc" class="text-[0.78rem] leading-snug text-[var(--foreground)]">
-          Pulsa <strong>14</strong> o <strong>18</strong> en PEEP a la izquierda: el simulador señalará con flechas ① ② ③ ④ cada cambio en paralelo. Pasa el mouse sobre cualquier sigla para ver qué significa.
-        </p>
-        <div id="guide-steps" class="hidden space-y-0.5 pt-1 border-t border-[var(--card-border)] text-[0.78rem] leading-tight"></div>
+        <div class="flex-1 overflow-y-auto pr-0.5 space-y-1">
+          <p id="phys-desc" class="text-[0.78rem] leading-snug text-[var(--foreground)]">
+            Pulsa <strong>14</strong> o <strong>18</strong> en PEEP a la izquierda: el simulador señalará con flechas ① ② ③ ④ cada cambio en paralelo. Pasa el mouse sobre cualquier sigla para ver qué significa.
+          </p>
+          <div id="guide-steps" class="hidden space-y-0.5 pt-1 border-t border-[var(--card-border)] text-[0.78rem] leading-tight"></div>
+        </div>
       </div>
     </aside>
   </main>
@@ -2360,6 +2364,5 @@
 })();
 </script>
 <script src="../assets/vm-controls-engine.js"></script>
-  <script src="../assets/vm-live-feedback.js" defer></script>
 </body>
 </html>

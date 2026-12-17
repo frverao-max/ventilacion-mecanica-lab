@@ -483,11 +483,20 @@
     .status-banner {
       font-size: 0.74rem;
       font-weight: 700;
-      padding: 6px 9px;
+      padding: 0 9px;
+      height: 30px;
+      min-height: 30px;
+      max-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card-2);
-      line-height: 1.25;
+      line-height: 1.2;
       text-align: center;
     }
     .st-ok   { background: var(--ok-bg);   border-color: var(--ok);   color: var(--ok); }
@@ -540,7 +549,7 @@
       line-height: 1.05;
       color: var(--fg);
     }
-    .vc-sub { font-size: 0.69rem; color: var(--muted); line-height: 1.2; }
+    .vc-sub { font-size: 0.69rem; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bar-bg {
       width: 100%;
       height: 5px;
@@ -557,6 +566,9 @@
       border-left: 3px solid var(--high);
       border-radius: 8px;
       padding: 8px 9px;
+      min-height: 118px;
+      max-height: 118px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -642,19 +654,23 @@
     }
 
     /* =========================================================================
-       BARRA FIJA DEDICADA DE CAMBIOS EN TIEMPO REAL (SIEMPRE VISIBLE ARRIBA)
+       BARRA FIJA DEDICADA DE CAMBIOS EN TIEMPO REAL (40px FIJOS — CERO SALTOS)
        ========================================================================= */
     .live-change-bar {
       background: var(--card);
       border: 1.5px solid var(--border);
       border-left: 4px solid var(--high);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 0 12px;
+      height: 40px;
+      min-height: 40px;
+      max-height: 40px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 12px;
+      gap: 10px;
+      overflow: hidden;
       transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
     }
     .live-change-bar.bar-pulse {
@@ -669,8 +685,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+      max-width: 34%;
       min-width: 0;
+      overflow: hidden;
     }
     .lcb-tag {
       font-family: 'IBM Plex Mono', monospace;
@@ -683,34 +702,43 @@
       color: var(--high);
       white-space: nowrap;
       text-transform: uppercase;
+      flex-shrink: 0;
     }
     .lcb-action {
       font-family: 'Outfit', sans-serif;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--fg);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .lcb-chips {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       gap: 5px;
       flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .lcb-chips::-webkit-scrollbar { display: none; }
     .lcb-chips .c-chip {
       font-size: 0.73rem;
-      padding: 2.5px 8px;
+      padding: 2px 8px;
+      flex-shrink: 0;
     }
     .lcb-where {
       font-size: 0.72rem;
       color: var(--muted);
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .lcb-where strong { color: var(--fg-2); }
 
     /* =========================================================================
-       EFECTO SPOTLIGHT SÚPER LLAMATIVO Y LENTO (5,0 s PARA PROCESAR CON CALMA)
+       EFECTO SPOTLIGHT SÚPER LLAMATIVO Y LENTO (5,0 s SIN COLISIÓN ENTRE CARDS)
        ========================================================================= */
     .spot-target {
       position: relative;
@@ -720,11 +748,11 @@
       z-index: 35;
       animation: spotlightSlow 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .spot-ok   { --spot-col: #34D399; --spot-glow: rgba(52, 211, 153, 0.68);  --spot-tint: rgba(52, 211, 153, 0.22); }
-    .spot-err  { --spot-col: #F87171; --spot-glow: rgba(248, 113, 113, 0.72); --spot-tint: rgba(248, 113, 113, 0.23); }
-    .spot-warn { --spot-col: #F59E0B; --spot-glow: rgba(245, 158, 11, 0.68);  --spot-tint: rgba(245, 158, 11, 0.22); }
-    .spot-over { --spot-col: #C084FC; --spot-glow: rgba(192, 132, 252, 0.78); --spot-tint: rgba(192, 132, 252, 0.26); }
-    .spot-info { --spot-col: #2DD4BF; --spot-glow: rgba(45, 212, 191, 0.65);  --spot-tint: rgba(45, 212, 191, 0.20); }
+    .spot-ok   { --spot-col: #34D399; --spot-glow: rgba(52, 211, 153, 0.68);  --spot-tint: rgba(52, 211, 153, 0.20); }
+    .spot-err  { --spot-col: #F87171; --spot-glow: rgba(248, 113, 113, 0.72); --spot-tint: rgba(248, 113, 113, 0.21); }
+    .spot-warn { --spot-col: #F59E0B; --spot-glow: rgba(245, 158, 11, 0.68);  --spot-tint: rgba(245, 158, 11, 0.20); }
+    .spot-over { --spot-col: #C084FC; --spot-glow: rgba(192, 132, 252, 0.78); --spot-tint: rgba(192, 132, 252, 0.24); }
+    .spot-info { --spot-col: #2DD4BF; --spot-glow: rgba(45, 212, 191, 0.65);  --spot-tint: rgba(45, 212, 191, 0.18); }
 
     @keyframes spotlightSlow {
       0% {
@@ -732,29 +760,29 @@
         border-color: var(--spot-col);
         box-shadow: 0 0 0 0px var(--spot-col), 0 0 0px 0px var(--spot-glow);
       }
-      6% {
-        transform: scale(1.078);
+      7% {
+        transform: scale(1.024);
         border-color: var(--spot-col);
         background-color: var(--spot-tint);
-        box-shadow: 0 0 0 4px var(--spot-col), 0 0 38px 8px var(--spot-glow);
+        box-shadow: 0 0 0 3px var(--spot-col), 0 0 28px 4px var(--spot-glow), inset 0 0 16px var(--spot-tint);
       }
-      24% {
-        transform: scale(1.055);
+      26% {
+        transform: scale(1.018);
         border-color: var(--spot-col);
         background-color: var(--spot-tint);
-        box-shadow: 0 0 0 3.5px var(--spot-col), 0 0 28px 5px var(--spot-glow);
+        box-shadow: 0 0 0 2.5px var(--spot-col), 0 0 22px 3px var(--spot-glow), inset 0 0 12px var(--spot-tint);
       }
-      48% {
-        transform: scale(1.068);
+      50% {
+        transform: scale(1.022);
         border-color: var(--spot-col);
         background-color: var(--spot-tint);
-        box-shadow: 0 0 0 4px var(--spot-col), 0 0 34px 7px var(--spot-glow);
+        box-shadow: 0 0 0 3px var(--spot-col), 0 0 26px 4px var(--spot-glow), inset 0 0 14px var(--spot-tint);
       }
-      74% {
-        transform: scale(1.035);
+      76% {
+        transform: scale(1.010);
         border-color: var(--spot-col);
         background-color: var(--spot-tint);
-        box-shadow: 0 0 0 2.5px var(--spot-col), 0 0 18px 3px var(--spot-glow);
+        box-shadow: 0 0 0 2px var(--spot-col), 0 0 14px 2px var(--spot-glow);
       }
       100% {
         transform: scale(1.0);
@@ -762,32 +790,32 @@
       }
     }
 
-    /* Curvas y Alvéolo escalan de forma llamativa sin salirse de los bordes */
+    /* Curvas y Alvéolo escalan suavemente sin tocar vecinos */
     .chart-block.spot-active, .bio-wrap.spot-active {
       animation: spotlightSlowSoft 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       border-radius: 9px;
     }
     @keyframes spotlightSlowSoft {
       0%   { transform: scale(1.0);   box-shadow: 0 0 0 0px var(--spot-col); }
-      7%   { transform: scale(1.022); box-shadow: 0 0 0 3.5px var(--spot-col), 0 0 34px 6px var(--spot-glow); }
-      48%  { transform: scale(1.018); box-shadow: 0 0 0 3.5px var(--spot-col), 0 0 28px 5px var(--spot-glow); }
-      76%  { transform: scale(1.010); box-shadow: 0 0 0 2px var(--spot-col), 0 0 16px 2px var(--spot-glow); }
+      7%   { transform: scale(1.010); box-shadow: 0 0 0 2.5px var(--spot-col), 0 0 24px 3px var(--spot-glow); }
+      48%  { transform: scale(1.008); box-shadow: 0 0 0 2.5px var(--spot-col), 0 0 20px 2px var(--spot-glow); }
+      76%  { transform: scale(1.004); box-shadow: 0 0 0 1.5px var(--spot-col), 0 0 12px 1px var(--spot-glow); }
       100% { transform: scale(1.0);   box-shadow: none; }
     }
 
     .spot-delta {
       position: absolute;
-      top: -10px;
-      right: 6px;
+      top: 4px;
+      right: 5px;
       z-index: 45;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 800;
-      padding: 1.5px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
       background: var(--spot-col);
       color: #060709;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.55), 0 0 12px var(--spot-glow);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.55), 0 0 10px var(--spot-glow);
       pointer-events: none;
       animation: deltaFadeSlow 5.0s ease forwards;
       white-space: nowrap;
@@ -942,7 +970,7 @@
       <div class="brand" data-tip="aprv_beca">
         <div class="brand-mark">APRV</div>
         <div class="brand-txt">
-          <div class="brand-title">APRV Beca · Cabina Fisiológica en Tiempo Real <span class="sec-pill mono" style="margin-left:4px;vertical-align:middle;">v2.3</span></div>
+          <div class="brand-title">APRV Beca · Cabina Fisiológica en Tiempo Real <span class="sec-pill mono" style="margin-left:4px;vertical-align:middle;">v2.4</span></div>
           <div class="brand-sub">Pasa el mouse sobre cualquier sigla para su definición · Mueve cualquier perilla para ver el realce lento (5 s) y las salidas en cascada</div>
         </div>
       </div>

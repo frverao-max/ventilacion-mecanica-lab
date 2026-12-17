@@ -1,6 +1,6 @@
 /* ============================================================================
-   UNIVERSAL LIVE FEEDBACK SYSTEM — BARRA FIJA + REALCE LENTO 5,0 s + VENTANA
-   Compartido por todos los simuladores de ventilacion-mecanica-lab
+   UNIVERSAL LIVE FEEDBACK SYSTEM — ESTABILIDAD 0 px + REALCE LENTO 5,0 s
+   Sin saltos verticales, sin choque entre tarjetas vecinas, sin solapamiento
    ============================================================================ */
 
 .vmfb-bar {
@@ -8,69 +8,83 @@
   border: 1.5px solid var(--border, #1F2631);
   border-left: 4px solid var(--primary, #2DD4BF);
   border-radius: 10px;
-  padding: 7px 12px;
-  margin: 8px auto 4px;
+  padding: 0 12px;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  margin: 6px auto 4px;
   max-width: 1520px;
   width: calc(100% - 20px);
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 7px 11px;
+  gap: 9px;
   color: var(--foreground, var(--fg, #F1F5F9));
   font-family: inherit;
   box-sizing: border-box;
+  overflow: hidden;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .vmfb-bar.vmfb-pulse {
   animation: vmfbBarPulse 3.6s ease;
 }
 @keyframes vmfbBarPulse {
-  0%   { box-shadow: 0 0 0 2.5px var(--vmfb-col, #2DD4BF), 0 0 26px 2px var(--vmfb-glow, rgba(45,212,191,0.38)); }
-  55%  { box-shadow: 0 0 0 1.5px var(--vmfb-col, #2DD4BF), 0 0 14px 0px var(--vmfb-glow, rgba(45,212,191,0.22)); }
+  0%   { box-shadow: 0 0 0 2px var(--vmfb-col, #2DD4BF), 0 0 22px 1px var(--vmfb-glow, rgba(45,212,191,0.34)); }
+  55%  { box-shadow: 0 0 0 1.2px var(--vmfb-col, #2DD4BF), 0 0 12px 0px var(--vmfb-glow, rgba(45,212,191,0.18)); }
   100% { box-shadow: none; }
 }
 .vmfb-left {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
+  gap: 7px;
+  flex-shrink: 0;
+  max-width: 340px;
+  overflow: hidden;
 }
 .vmfb-tag {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
   background: rgba(45, 212, 191, 0.13);
   border: 1px solid var(--vmfb-col, #2DD4BF);
   color: var(--vmfb-col, #2DD4BF);
   white-space: nowrap;
   text-transform: uppercase;
+  flex-shrink: 0;
 }
 .vmfb-action {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--foreground, var(--fg, #F1F5F9));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .vmfb-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 5px;
   flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.vmfb-chips::-webkit-scrollbar { display: none; }
 .vmfb-chip {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 5px;
   border: 1px solid var(--border, #283140);
   background: rgba(148, 163, 184, 0.10);
   color: var(--foreground, var(--fg, #F1F5F9));
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .vmfb-chip.ok   { border-color: #34D399; background: rgba(52, 211, 153, 0.14); color: #34D399; }
 .vmfb-chip.err  { border-color: #F87171; background: rgba(248, 113, 113, 0.15); color: #F87171; }
@@ -81,7 +95,7 @@
 .vmfb-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 .vmfb-toggle {
@@ -104,44 +118,43 @@
 }
 
 /* ============================================================================
-   REALCE DINÁMICO LENTO (5,0 s): CRECE + BRILLA + ETIQUETA DELTA
+   REALCE DINÁMICO LENTO (5,0 s) SIN CHOQUE LATERAL (scale máx 1.024 + HALO)
    ============================================================================ */
 .vmfb-spot-active {
   position: relative !important;
-  z-index: 40 !important;
-  overflow: visible !important;
+  z-index: 25 !important;
   animation: vmfbSpotlightSlow 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
-.vmfb-spot-ok   { --vmfb-s-col: #34D399; --vmfb-s-glow: rgba(52, 211, 153, 0.72);  --vmfb-s-tint: rgba(52, 211, 153, 0.22); }
-.vmfb-spot-err  { --vmfb-s-col: #F87171; --vmfb-s-glow: rgba(248, 113, 113, 0.75); --vmfb-s-tint: rgba(248, 113, 113, 0.24); }
-.vmfb-spot-warn { --vmfb-s-col: #F59E0B; --vmfb-s-glow: rgba(245, 158, 11, 0.72);  --vmfb-s-tint: rgba(245, 158, 11, 0.22); }
-.vmfb-spot-over { --vmfb-s-col: #C084FC; --vmfb-s-glow: rgba(192, 132, 252, 0.78); --vmfb-s-tint: rgba(192, 132, 252, 0.25); }
-.vmfb-spot-info { --vmfb-s-col: #2DD4BF; --vmfb-s-glow: rgba(45, 212, 191, 0.68);  --vmfb-s-tint: rgba(45, 212, 191, 0.20); }
+.vmfb-spot-ok   { --vmfb-s-col: #34D399; --vmfb-s-glow: rgba(52, 211, 153, 0.65);  --vmfb-s-tint: rgba(52, 211, 153, 0.18); }
+.vmfb-spot-err  { --vmfb-s-col: #F87171; --vmfb-s-glow: rgba(248, 113, 113, 0.68); --vmfb-s-tint: rgba(248, 113, 113, 0.20); }
+.vmfb-spot-warn { --vmfb-s-col: #F59E0B; --vmfb-s-glow: rgba(245, 158, 11, 0.65);  --vmfb-s-tint: rgba(245, 158, 11, 0.18); }
+.vmfb-spot-over { --vmfb-s-col: #C084FC; --vmfb-s-glow: rgba(192, 132, 252, 0.72); --vmfb-s-tint: rgba(192, 132, 252, 0.22); }
+.vmfb-spot-info { --vmfb-s-col: #2DD4BF; --vmfb-s-glow: rgba(45, 212, 191, 0.62);  --vmfb-s-tint: rgba(45, 212, 191, 0.16); }
 
 @keyframes vmfbSpotlightSlow {
   0% {
     transform: scale(1.0);
     box-shadow: 0 0 0 0px var(--vmfb-s-col), 0 0 0px 0px var(--vmfb-s-glow);
   }
-  6% {
-    transform: scale(1.072);
+  7% {
+    transform: scale(1.024);
     border-color: var(--vmfb-s-col);
-    box-shadow: 0 0 0 4px var(--vmfb-s-col), 0 0 36px 8px var(--vmfb-s-glow), inset 0 0 22px var(--vmfb-s-tint);
+    box-shadow: 0 0 0 2.5px var(--vmfb-s-col), 0 0 24px 3px var(--vmfb-s-glow), inset 0 0 20px var(--vmfb-s-tint);
   }
-  24% {
-    transform: scale(1.050);
+  26% {
+    transform: scale(1.016);
     border-color: var(--vmfb-s-col);
-    box-shadow: 0 0 0 3.5px var(--vmfb-s-col), 0 0 26px 5px var(--vmfb-s-glow), inset 0 0 18px var(--vmfb-s-tint);
+    box-shadow: 0 0 0 2px var(--vmfb-s-col), 0 0 18px 2px var(--vmfb-s-glow), inset 0 0 14px var(--vmfb-s-tint);
   }
-  48% {
-    transform: scale(1.064);
+  50% {
+    transform: scale(1.022);
     border-color: var(--vmfb-s-col);
-    box-shadow: 0 0 0 4px var(--vmfb-s-col), 0 0 32px 6px var(--vmfb-s-glow), inset 0 0 20px var(--vmfb-s-tint);
+    box-shadow: 0 0 0 2.5px var(--vmfb-s-col), 0 0 22px 3px var(--vmfb-s-glow), inset 0 0 18px var(--vmfb-s-tint);
   }
-  75% {
-    transform: scale(1.032);
+  76% {
+    transform: scale(1.010);
     border-color: var(--vmfb-s-col);
-    box-shadow: 0 0 0 2.5px var(--vmfb-s-col), 0 0 16px 3px var(--vmfb-s-glow);
+    box-shadow: 0 0 0 1.5px var(--vmfb-s-col), 0 0 10px 1px var(--vmfb-s-glow);
   }
   100% {
     transform: scale(1.0);
@@ -149,49 +162,50 @@
   }
 }
 
+/* Etiqueta delta contenida DENTRO de la esquina superior derecha (jamás sobresale hacia arriba) */
 .vmfb-delta {
   position: absolute;
-  top: -10px;
-  right: 6px;
-  z-index: 60;
+  top: 4px;
+  right: 5px;
+  z-index: 40;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  padding: 1.5px 7px;
+  padding: 1px 6px;
   border-radius: 999px;
   background: var(--vmfb-s-col, #2DD4BF);
   color: #060709;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 10px var(--vmfb-s-glow, rgba(45,212,191,0.5));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   white-space: nowrap;
   animation: vmfbDeltaSlow 5.0s ease forwards;
 }
 @keyframes vmfbDeltaSlow {
-  0%   { opacity: 0; transform: translateY(4px) scale(0.85); }
-  7%   { opacity: 1; transform: translateY(0) scale(1.12); }
-  78%  { opacity: 1; transform: translateY(0) scale(1.02); }
-  100% { opacity: 0; transform: translateY(-4px) scale(0.95); }
+  0%   { opacity: 0; transform: scale(0.85); }
+  8%   { opacity: 1; transform: scale(1.05); }
+  78%  { opacity: 1; transform: scale(1.0); }
+  100% { opacity: 0; transform: scale(0.95); }
 }
 
 /* ============================================================================
-   VENTANA EMERGENTE INFERIOR DE CASCADA (6,8 s · SE PAUSA AL PASAR EL MOUSE)
+   VENTANA EMERGENTE INFERIOR DE CASCADA (COMPACTA, 6,8 s, PAUSA AL HOVER)
    ============================================================================ */
 #vmfb-popup {
   position: fixed;
   left: 50%;
-  bottom: 16px;
-  transform: translate(-50%, 26px);
+  bottom: 14px;
+  transform: translate(-50%, 24px);
   z-index: 9600;
-  width: min(650px, calc(100vw - 24px));
+  width: min(620px, calc(100vw - 24px));
   background: var(--card, #10151D);
   border: 2px solid #2DD4BF;
   border-radius: 12px;
-  padding: 11px 14px 13px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 28px rgba(45, 212, 191, 0.22);
+  padding: 10px 13px 12px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.62), 0 0 24px rgba(45, 212, 191, 0.20);
   color: var(--foreground, var(--fg, #F1F5F9));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -205,10 +219,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 .vmfb-p-title {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -233,12 +247,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 .vmfb-p-where {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted-foreground, #B4C0D0);
-  line-height: 1.4;
+  line-height: 1.38;
 }
 .vmfb-p-where strong { color: var(--foreground, #FFFFFF); }
 .vmfb-p-prog {

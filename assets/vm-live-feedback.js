@@ -5,11 +5,11 @@
 (() => {
   'use strict';
 
-  // Evitar duplicación si el simulador ya trae su barra nativa (#live-change-bar)
-  if (document.getElementById('live-change-bar') || document.getElementById('vmfb-bar')) return;
+  // Evitar duplicación si el simulador ya trae su barra/panel nativo (#live-change-bar o #live-change-feed)
+  if (document.getElementById('live-change-bar') || document.getElementById('live-change-feed') || document.getElementById('vmfb-bar')) return;
 
   function boot() {
-    if (document.getElementById('live-change-bar') || document.getElementById('vmfb-bar')) return;
+    if (document.getElementById('live-change-bar') || document.getElementById('live-change-feed') || document.getElementById('vmfb-bar')) return;
 
     // 1. Inyectar Barra Fija Superior + Ventana Emergente Inferior
     const bar = document.createElement('section');

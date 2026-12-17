@@ -91,17 +91,19 @@
     div[data-tip], button[data-tip], select[data-tip], section[data-tip] { cursor: default; }
     button[data-tip], select[data-tip] { cursor: pointer; }
     label[data-tip], span[data-tip] { text-decoration: underline dotted rgba(148,163,184,0.45); text-underline-offset: 2px; }
-    .mon-card { transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease; }
-    @keyframes cardPulse {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.03); }
-      100% { transform: scale(1); }
+    .mon-card { position: relative; height: 96px; min-height: 96px; max-height: 96px; overflow: visible; transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease; }
+    @keyframes cardGlowSlow {
+      0%   { transform: scale(1); box-shadow: 0 0 0 0px var(--fc, var(--primary)); }
+      8%   { transform: scale(1.024); box-shadow: 0 0 0 2.5px var(--fc, var(--primary)), 0 0 22px 2px var(--fglow, rgba(56,189,248,0.45)), inset 0 0 14px var(--ftint, rgba(56,189,248,0.16)); }
+      45%  { transform: scale(1.018); box-shadow: 0 0 0 2.5px var(--fc, var(--primary)), 0 0 18px 1px var(--fglow, rgba(56,189,248,0.38)), inset 0 0 12px var(--ftint, rgba(56,189,248,0.12)); }
+      78%  { transform: scale(1.008); box-shadow: 0 0 0 1.5px var(--fc, var(--primary)), 0 0 10px 0px var(--fglow, rgba(56,189,248,0.22)); }
+      100% { transform: scale(1); box-shadow: none; }
     }
-    .mon-card.card-flash-up { border-color: var(--primary) !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.35); animation: cardPulse 0.45s ease; }
-    .mon-card.card-flash-ok { border-color: var(--success) !important; box-shadow: 0 0 0 2px rgba(34,197,94,0.38); animation: cardPulse 0.45s ease; }
-    .mon-card.card-flash-warn { border-color: var(--warning) !important; box-shadow: 0 0 0 2px rgba(245,158,11,0.4); animation: cardPulse 0.45s ease; }
-    .mon-card.card-flash-err { border-color: var(--error) !important; box-shadow: 0 0 0 2px rgba(239,68,68,0.45); animation: cardPulse 0.45s ease; }
-    .delta-chip { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 800; padding: 0 4px; border-radius: 4px; line-height: 1.35; }
+    .mon-card.card-flash-up   { --fc: var(--primary); --fglow: rgba(56,189,248,0.52); --ftint: rgba(56,189,248,0.16); border-color: var(--primary) !important; z-index: 20; animation: cardGlowSlow 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .mon-card.card-flash-ok   { --fc: var(--success); --fglow: rgba(34,197,94,0.52);  --ftint: rgba(34,197,94,0.16);  border-color: var(--success) !important; z-index: 20; animation: cardGlowSlow 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .mon-card.card-flash-warn { --fc: var(--warning); --fglow: rgba(245,158,11,0.54); --ftint: rgba(245,158,11,0.16); border-color: var(--warning) !important; z-index: 20; animation: cardGlowSlow 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .mon-card.card-flash-err  { --fc: var(--error);   --fglow: rgba(239,68,68,0.58);  --ftint: rgba(239,68,68,0.18);  border-color: var(--error) !important;   z-index: 20; animation: cardGlowSlow 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .delta-chip { position: absolute; top: 5px; right: 6px; z-index: 25; display: inline-flex; align-items: center; font-family: ui-monospace, monospace; font-size: 0.67rem; font-weight: 800; padding: 1px 5px; border-radius: 999px; line-height: 1.25; pointer-events: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
     .gas-pill {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 4.4rem; padding: 0.2rem 0.55rem; border-radius: 0.45rem;
@@ -122,7 +124,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/vm-design-system.css" />
-  <link rel="stylesheet" href="../assets/vm-live-feedback.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen text-sm">
   <div class="max-w-[1480px] mx-auto px-3 py-3 space-y-3">
@@ -207,14 +208,16 @@
         </div>
       </div>
 
-      <!-- Active Alarms Strip -->
-      <div id="alarm-bar" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--card-border)] text-xs"></div>
+      <!-- Active Alarms Strip (fixed 28px height — 0px header jump) -->
+      <div id="alarm-bar" class="flex flex-nowrap items-center gap-1.5 pt-1.5 mt-1 border-t border-[var(--card-border)] text-xs h-[28px] min-h-[28px] max-h-[28px] overflow-x-auto whitespace-nowrap">
+        <span class="font-semibold" style="color:var(--success)">✓ Sin alarmas activas</span>
+      </div>
     </header>
 
     <!-- BEDSIDE MONITOR STRIP (8 Cards with Live Highlight + Delta Chips + Hover Popovers) -->
     <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2" aria-label="Monitor de cabecera">
       <div id="card-m-spo2" class="mon-card bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-2" data-tip="m_spo2">
-        <div class="text-xs text-[var(--muted-foreground)] flex justify-between items-center gap-1"><span>SpO₂</span><span id="delta-m-spo2" class="delta-chip hidden"></span><span>%</span></div>
+        <div class="text-xs text-[var(--muted-foreground)] flex justify-between items-center gap-1"><span>SpO₂ (%)</span><span id="delta-m-spo2" class="delta-chip hidden"></span></div>
         <div id="m-spo2" class="text-xl font-bold font-mono tabular-nums mt-0.5">97</div>
         <div id="m-pf-sub" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">P/F 410</div>
       </div>
@@ -600,7 +603,7 @@
               <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Tutor Clínico Didáctico en Tiempo Real</h2>
               <span id="tutor-status-pill" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)]">Metas Protectoras</span>
             </div>
-            <div id="tutor-messages" class="space-y-1.5 text-xs leading-relaxed"></div>
+            <div id="tutor-messages" class="space-y-1.5 text-xs leading-relaxed h-[160px] min-h-[160px] overflow-y-auto pr-1"></div>
           </section>
         </div>
       </div>
@@ -613,20 +616,20 @@
           <button class="tab-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-panel="mech" data-active="false" data-tip="pan_mech">3. Poder, Destete y Alarmas</button>
         </div>
 
-        <!-- LIVE REAL-TIME CHANGE IMPACT FEED (ALWAYS VISIBLE IN PARALLEL!) -->
-        <div id="live-change-feed" class="rounded-xl border border-[var(--primary)] bg-[var(--content)] p-2.5 space-y-1.5" data-tip="live_feed">
-          <div class="flex items-center justify-between gap-2">
+        <!-- LIVE REAL-TIME CHANGE IMPACT FEED (FIXED 154px HEIGHT — 0px SHIFT ON CONTROLS BELOW!) -->
+        <div id="live-change-feed" class="rounded-xl border border-[var(--primary)] bg-[var(--content)] p-2.5 h-[154px] min-h-[154px] max-h-[154px] flex flex-col gap-1.5 overflow-hidden" data-tip="live_feed">
+          <div class="flex items-center justify-between gap-2 shrink-0">
             <span class="text-[0.78rem] font-extrabold uppercase tracking-wide text-[var(--primary)]">⚡ Efecto de tu cambio (en vivo)</span>
-            <span id="feed-action-pill" class="px-2 py-0.5 rounded-full text-[0.75rem] font-mono font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">Listo · mueve un control</span>
+            <span id="feed-action-pill" class="px-2 py-0.5 rounded-full text-[0.75rem] font-mono font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] truncate max-w-[54%]">Listo · mueve un control</span>
           </div>
-          <div id="feed-list" class="space-y-1 text-[0.81rem] leading-snug text-[var(--foreground)]">
+          <div id="feed-list" class="space-y-1 text-[0.81rem] leading-snug text-[var(--foreground)] flex-1 overflow-y-auto pr-1">
             <div>Mueve cualquier perilla (<strong>PEEP</strong>, <strong>VT</strong>, <strong>FR</strong>, <strong>FiO₂</strong>, <strong>Modo</strong>, <strong>Prono</strong> o <strong>Bolo 500 mL</strong>) y aquí verás al instante en orden qué sube, qué baja y qué tarjetas del monitor superior se iluminan.</div>
           </div>
         </div>
 
         <!-- PANEL 1: VENTILATOR -->
         <div id="panel-vent" class="space-y-3">
-          <div id="mode-summary-banner" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 text-xs"></div>
+          <div id="mode-summary-banner" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 text-xs h-[58px] min-h-[58px] overflow-y-auto"></div>
 
           <div class="space-y-2.5">
             <!-- VCV & PRVC: Volume -->
@@ -1879,9 +1882,10 @@
     if (m.etco2 < al.etMin || m.etco2 > al.etMax) acts.push(`EtCO₂ (${Math.round(m.etco2)})`);
     const ab = document.getElementById('alarm-bar');
     if (acts.length) {
-      ab.classList.remove('hidden');
-      ab.innerHTML = `<span class="font-bold" style="color:var(--error)">⚠ ALARMAS:</span>` + acts.map(a => `<span class="px-2 py-0.5 rounded bg-[var(--content)] border font-medium" style="border-color:var(--error);color:var(--error)">${a}</span>`).join('');
-    } else ab.classList.add('hidden');
+      ab.innerHTML = `<span class="font-bold shrink-0" style="color:var(--error)">⚠ ALARMAS:</span>` + acts.map(a => `<span class="px-2 py-0.5 rounded bg-[var(--content)] border font-medium shrink-0" style="border-color:var(--error);color:var(--error)">${a}</span>`).join('');
+    } else {
+      ab.innerHTML = `<span class="font-semibold shrink-0" style="color:var(--success)">✓ Sin alarmas activas</span>`;
+    }
 
     // Clinical Tutor
     const tips = [];
@@ -1952,7 +1956,7 @@
     cardFlashTimers[cardId] = setTimeout(() => {
       card.classList.remove('card-flash-up', 'card-flash-ok', 'card-flash-warn', 'card-flash-err');
       chip.classList.add('hidden');
-    }, 3400);
+    }, 5050);
   }
 
   function flashMonitorCards(prevM, newM) {
@@ -2480,6 +2484,5 @@
 })();
 </script>
 <script src="../assets/vm-controls-engine.js"></script>
-  <script src="../assets/vm-live-feedback.js" defer></script>
 </body>
 </html>

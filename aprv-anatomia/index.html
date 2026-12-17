@@ -123,13 +123,14 @@
     .seg-btn.err-active[data-active="true"] { background: var(--err-bg); border-color: var(--err); color: var(--err); }
     .seg-btn.over-active[data-active="true"] { background: var(--over-bg); border-color: var(--over); color: var(--over); }
 
-    /* FICHA CLÍNICA PREVIA (¿POR QUÉ SE PLANTEA APRV EN ESTE PACIENTE?) */
+    /* FICHA CLÍNICA PREVIA (ALTURA ESTABLE — 0px DE SALTO AL CAMBIAR PULMÓN) */
     .clinical-strip {
       background: var(--card);
       border: 1px solid var(--border);
       border-left: 4px solid var(--warn);
       border-radius: 10px;
       padding: 9px 13px;
+      min-height: 112px;
       display: grid;
       grid-template-columns: 1.45fr 1.55fr;
       gap: 12px;
@@ -247,6 +248,7 @@
       border: 1px solid var(--border-soft);
       border-radius: 8px;
       padding: 7px 8px;
+      min-height: 88px;
       font-size: 11px;
       line-height: 1.35;
       color: var(--fg-2);
@@ -259,6 +261,7 @@
       border-left: 3.5px solid var(--ok);
       border-radius: 8px;
       padding: 8px 10px;
+      min-height: 98px;
       display: flex; flex-direction: column; gap: 4px;
     }
     .goal-head { display: flex; justify-content: space-between; align-items: center; font-family: 'Outfit', sans-serif; font-size: 12.5px; font-weight: 800; }

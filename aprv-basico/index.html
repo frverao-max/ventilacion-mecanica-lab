@@ -595,13 +595,13 @@
     <!-- =================================================================== -->
     <aside class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col justify-between gap-3 min-w-0">
       <div class="space-y-3">
-        <!-- ALWAYS-VISIBLE LIVE CHANGE EXPLAINER -->
-        <div id="change-feed" class="bg-[var(--content)] border-2 border-[var(--primary)]/60 rounded-xl p-2.5 space-y-1.5" data-tip="live_feed">
-          <div class="flex items-center justify-between gap-1">
+        <!-- ALWAYS-VISIBLE LIVE CHANGE EXPLAINER (FIXED 138px HEIGHT — 0px SHIFT!) -->
+        <div id="change-feed" class="bg-[var(--content)] border-2 border-[var(--primary)]/60 rounded-xl p-2.5 h-[138px] min-h-[138px] max-h-[138px] flex flex-col gap-1.5 overflow-hidden" data-tip="live_feed">
+          <div class="flex items-center justify-between gap-1 shrink-0">
             <span class="text-xs font-extrabold text-[var(--primary)]">⚡ Qué pasó con tu cambio</span>
-            <span id="feed-badge" class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)]">Inicio</span>
+            <span id="feed-badge" class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)] truncate max-w-[44%]">Inicio</span>
           </div>
-          <div id="feed-body" class="text-xs leading-relaxed text-[var(--foreground)]">
+          <div id="feed-body" class="text-xs leading-relaxed text-[var(--foreground)] flex-1 overflow-y-auto pr-1">
             Mueve cualquier perilla o botón de la izquierda y aquí te explicaré paso a paso <strong>qué cambió</strong> y <strong>dónde mirarlo</strong>.
           </div>
         </div>
@@ -634,10 +634,10 @@
           </div>
         </div>
 
-        <!-- Plain-Spanish Live Clinical Verdict -->
-        <div id="fx-card" class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-2.5 space-y-1">
-          <div id="fx-title" class="text-xs font-extrabold text-[var(--success)]">Estado actual</div>
-          <p id="fx-body" class="text-xs leading-relaxed text-[var(--foreground)]"></p>
+        <!-- Plain-Spanish Live Clinical Verdict (FIXED 118px HEIGHT — 0px SHIFT!) -->
+        <div id="fx-card" class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-2.5 h-[118px] min-h-[118px] max-h-[118px] flex flex-col gap-1 overflow-hidden">
+          <div id="fx-title" class="text-xs font-extrabold text-[var(--success)] shrink-0 truncate">Estado actual</div>
+          <p id="fx-body" class="text-xs leading-relaxed text-[var(--foreground)] flex-1 overflow-y-auto pr-0.5"></p>
         </div>
       </div>
 
