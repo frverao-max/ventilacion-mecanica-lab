@@ -978,7 +978,8 @@
     ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
 
     sim.hitZones = [];
-    const relDropFrac = sim.inRelease ? Math.min(1, (v.phigh - sim.palv) / Math.max(4, v.phigh - v.plow)) : 0;
+    // Continuo guiado por sim.palv real (cero salto brusco de 1 frame al volver a P alta)
+    const relDropFrac = Math.max(0, Math.min(1, (v.phigh - sim.palv) / Math.max(4, v.phigh - v.plow)));
     const overFrac = Math.min(1.0, m.overdistCm / 7);
     const collapseRisk = Math.max(0, Math.min(1, (52 - m.pctPef) / 42));
 

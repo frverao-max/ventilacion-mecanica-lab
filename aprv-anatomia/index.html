@@ -679,20 +679,36 @@
     const colHigh = css('--high'), colLow = css('--low'), colOk = css('--ok');
     const colErr = css('--err'), colOver = css('--over'), colFg = css('--fg'), colMuted = css('--muted');
 
-    // Fase instantánea del ciclo APRV (ciclo comprimido visualmente ~4 s para ver P alta vs liberación)
-    const cycFrac = (tAnim * 0.26) % 1.0;
-    const inRelease = cycFrac > (m.pctHigh / 100.0);
+    // Fase instantánea continua con física RC real (Paw del circuito vs Palv real alveolar)
+    const cycFrac = (tAnim * 0.24) % 1.0;
+    const tReal = cycFrac * m.tCycle;
+    const inRelease = tReal >= state.tHigh;
+    const aRC = Math.exp(-state.tHigh / m.tau);
+    const bRC = Math.exp(-state.tLow / m.tau);
+    const denomRC = Math.max(1e-6, 1 - aRC * bRC);
+    const pAlvHighRC = (state.pHigh * (1 - aRC)) / denomRC;
+    const pAlvLowRC  = pAlvHighRC * bRC;
+    let palvNow;
+    if (!inRelease) {
+      palvNow = state.pHigh - (state.pHigh - pAlvLowRC) * Math.exp(-tReal / m.tau);
+    } else {
+      const tRel = tReal - state.tHigh;
+      palvNow = pAlvHighRC * Math.exp(-tRel / m.tau);
+    }
+    const palvFrac = clamp(palvNow / Math.max(1, state.pHigh), 0, 1);
     const pNow = inRelease ? 0 : m.pVent;
 
     const pillPh = document.getElementById('pill-phase');
     if (pillPh) {
-      pillPh.textContent = inRelease ? `LIBERACIÓN T baja (${fmtEs(state.tLow, 2)} s)` : `PRESIÓN ALTA SOSTENIDA (${Math.round(m.pctHigh)}%)`;
+      pillPh.textContent = inRelease
+        ? `LIBERACIÓN T baja (${fmtEs(state.tLow, 2)} s) · Paw 0 → Palv ${fmtEs(palvNow, 1)}`
+        : `P ALTA SOSTENIDA (${Math.round(m.pctHigh)}%) · Palv ${fmtEs(palvNow, 1)} cmH₂O`;
       pillPh.style.color = inRelease ? colLow : colHigh;
       pillPh.style.borderColor = inRelease ? colLow : colHigh;
     }
 
     // 1) MÁQUINA VENTILADOR (arriba izquierda)
-    const vx = 14, vy = 16, vw = 104, vh = 78;
+    const vx = 14, vy = 16, vw = 108, vh = 82;
     ctx.save();
     ctx.fillStyle = 'rgba(45, 212, 191, 0.08)';
     ctx.strokeStyle = inRelease ? colLow : colHigh;
@@ -701,16 +717,19 @@
     ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = colFg;
-    ctx.font = '800 10.5px "Outfit", sans-serif';
+    ctx.font = '800 10px "Outfit", sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('VENTILADOR', vx + 8, vy + 16);
-    ctx.font = '700 12px "IBM Plex Mono", monospace';
+    ctx.fillText('VENTILADOR', vx + 8, vy + 15);
+    ctx.font = '700 11.5px "IBM Plex Mono", monospace';
     ctx.fillStyle = inRelease ? colLow : colHigh;
-    ctx.fillText(inRelease ? 'P baja: 0' : `P alta: ${state.pHigh}`, vx + 8, vy + 35);
-    ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+    ctx.fillText(inRelease ? 'Paw: 0 cmH₂O' : `Paw: ${state.pHigh} cmH₂O`, vx + 8, vy + 33);
+    ctx.font = '700 10px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#FB7185';
+    ctx.fillText(`Palv: ${fmtEs(palvNow, 1)} cmH₂O`, vx + 8, vy + 48);
+    ctx.font = '600 9px "IBM Plex Mono", monospace';
     ctx.fillStyle = colMuted;
-    ctx.fillText(`T alta ${fmtEs(state.tHigh,1)}s`, vx + 8, vy + 51);
-    ctx.fillText(`T baja ${fmtEs(state.tLow,2)}s`, vx + 8, vy + 65);
+    ctx.fillText(`T↑ ${fmtEs(state.tHigh,1)}s · T↓ ${fmtEs(state.tLow,2)}s`, vx + 8, vy + 64);
+    ctx.fillText(`τ ${fmtEs(m.tau,2)}s · corte ${m.cutPct}%`, vx + 8, vy + 76);
     ctx.restore();
 
     // 2) CORRUGADO INSPIRATORIO (curva ondulada con anillos de manguera desde ventilador hasta TOT)
@@ -789,7 +808,7 @@
     const lungCy = 250;
     const lungRy = 112;
     const lungRx = Math.min(118, w * 0.24);
-    const breathe = inRelease ? -3.5 : 3.0;
+    const breathe = -3.2 + palvFrac * 6.2;
 
     [-1, 1].forEach(side => {
       const cx = totX + side * (lungRx * 0.86);
@@ -1209,7 +1228,7 @@
     document.getElementById('z2-title').className = m.z2Open >= 0.62 ? 'c-ok' : 'c-warn';
     document.getElementById('z2-desc').textContent = state.lung === 'sano'
       ? `Ventilación simétrica (${Math.round(m.pZ2)} cmH₂O), surfactante intacto y hematosis completa.`
-      : `Abierta al ${Math.round(m.z2Open * 100)}% (corte flujo ${m.cutPct}%). ${m.cutPct < 35 ? 'T baja demasiado largo: vuelve a colapsar cada ciclo.' : 'P alta sostenida + T baja corto la mantienen reclutada.'}`;
+      : `Abierta al ${Math.round(m.z2Open * 100)}% (corte flujo ${m.cutPct}%). ${m.cutPct < 35 ? 'T baja largo: Palv cae casi a 0 y el alvéolo colapsa (◯→·→◯, atelectrauma).' : 'Aunque Paw caiga a 0 en la liberación, T baja corto frena el retroceso elástico y Palv sigue positiva (◯→○→◯ abierto).'}`;
 
     document.getElementById('z3-title').textContent = state.lung === 'sano' ? 'Zona 3 · Basal (Sana)' : 'Zona 3 · Dorsal (Bloqueada)';
     document.getElementById('z3-title').className = state.lung === 'sano' ? 'c-ok' : 'c-err';

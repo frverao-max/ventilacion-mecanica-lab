@@ -551,9 +551,10 @@
         <div class="mon-title-wrap">
           <div class="mon-title">Monitor ventilatorio</div>
           <div class="mon-legend">
-            <span class="leg-item"><span class="leg-sq sq-high"></span>Fase de presión alta</span>
-            <span class="leg-item"><span class="leg-sq sq-low"></span>Liberación de presión</span>
-            <span class="leg-item"><span class="leg-sq" style="background:#818CF8;"></span>Volumen sobre referencia</span>
+            <span class="leg-item"><span class="leg-sq sq-high"></span>Paw circuito (P alta)</span>
+            <span class="leg-item"><span class="leg-sq" style="background:transparent;border-top:2px dashed #F43F5E;height:0;width:14px;border-radius:0;"></span>Palv real alveolar</span>
+            <span class="leg-item"><span class="leg-sq sq-low"></span>Liberación (T baja · retroceso elástico)</span>
+            <span class="leg-item"><span class="leg-sq" style="background:#818CF8;"></span>Volumen</span>
           </div>
         </div>
 
@@ -939,30 +940,62 @@
       ctx.fillText(String(tk), padL - 8, y);
     });
 
-    // 4) Onda cuadrada exacta anclada en t = 0 s (borde izquierdo fijo)
+    // 4) Onda Paw de vía aérea anclada en t = 0 s (con rampa Rise Time suave de 0,10 s al subir)
     ctx.save();
     ctx.beginPath();
     ctx.strokeStyle = '#38BDF8';
     ctx.lineWidth = 2.2;
-    ctx.lineJoin = 'miter';
+    ctx.lineJoin = 'round';
 
     const yH = mapY(m.pHigh);
     const yL = mapY(m.pLow);
+    const riseT = Math.min(0.10, m.tHigh * 0.25);
     ctx.moveTo(mapX(0), yH);
     for (let k = 0; k * m.tCycle < m.winSec; k++) {
       const t0 = k * m.tCycle;
       const tDrop = Math.min(m.winSec, t0 + m.tHigh);
       const tRise = Math.min(m.winSec, (k + 1) * m.tCycle);
+      if (k > 0) {
+        ctx.lineTo(mapX(Math.min(m.winSec, t0 + riseT)), yH);
+      }
       ctx.lineTo(mapX(tDrop), yH);
       if (tDrop < m.winSec) {
         ctx.lineTo(mapX(tDrop), yL);
         ctx.lineTo(mapX(tRise), yL);
-        if (tRise < m.winSec) {
-          ctx.lineTo(mapX(tRise), yH);
-        }
       }
     }
     ctx.stroke();
+
+    // 4B) Curva Palv REAL dentro del alvéolo (punteada coral: demuestra retroceso elástico y re-expansión progresiva!)
+    ctx.beginPath();
+    ctx.strokeStyle = '#F43F5E';
+    ctx.setLineDash([6, 3]);
+    ctx.lineWidth = 2.1;
+    const samples = Math.max(240, Math.round(pw));
+    for (let i = 0; i <= samples; i++) {
+      const t = (i / samples) * m.winSec;
+      const tm = t % m.tCycle;
+      let palv;
+      if (tm < m.tHigh) {
+        palv = m.pHigh - (m.pHigh - m.pAlvLow) * Math.exp(-tm / m.tau);
+      } else {
+        palv = m.pLow + (m.pAlvHigh - m.pLow) * Math.exp(-(tm - m.tHigh) / m.tau);
+      }
+      const x = mapX(t), y = mapY(palv);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Línea tenue de Palv residual mínima
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
+    ctx.setLineDash([3, 4]);
+    ctx.lineWidth = 1.1;
+    ctx.moveTo(padL, mapY(m.pAlvLow));
+    ctx.lineTo(padL + pw, mapY(m.pAlvLow));
+    ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
 
     // 5) Etiquetas dinámicas ANTI-SOLAPAMIENTO (incluso cuando T alta = 1,0 s!)
@@ -1332,11 +1365,13 @@
     }
 
     const veReleaseLmin = (m.vtRelease / 1000.0) * m.rr;
+    const dpAlv = Math.max(0, m.pAlvHigh - m.pAlvLow);
+    const peakInspFlow = ((m.pHigh - m.pAlvLow) / m.R) * 60;
     document.getElementById('interp-main').textContent = interpMain;
     document.getElementById('interp-ve').textContent =
-      `Ventilación por liberaciones estimada: ${fmtEs(veReleaseLmin, 1)} L/min (volumen liberado × frecuencia). No equivale a ventilación alveolar ni predice PaCO₂.`;
+      `Zona ámbar (T baja = ${fmtEs(m.tLow, 2)} s) = tiempo de retroceso elástico: aunque Paw cae a ${m.pLow} en el tubo, dentro del alvéolo Palv solo baja de ${fmtEs(m.pAlvHigh, 1)} a ${fmtEs(m.pAlvLow, 1)} cmH₂O (ΔP alveolar ${fmtEs(dpAlv, 1)} cmH₂O). Al volver a P alta, la re-expansión es progresiva (Flujo = (Paw−Palv)/R ≈ ${Math.round(peakInspFlow)} L/min, no un golpe 0→${m.pHigh}). Bajar volumen (◯→○→◯) ≠ colapsar (◯→·→◯).`;
     document.getElementById('interp-tau').textContent =
-      `Constante de tiempo: R × C = ${m.R} × ${fmtEs(m.C_L, 3)} = ${fmtEs(m.tau, 2)} s. Fracción de flujo residual = exp(−T baja/τ) = exp(−${fmtEs(m.tLow, 2)}/${fmtEs(m.tau, 2)}) = ${m.cutPct}%.`;
+      `τ = R×C = ${m.R}×${fmtEs(m.C_L, 3)} = ${fmtEs(m.tau, 2)} s · Corte = exp(−${fmtEs(m.tLow, 2)}/${fmtEs(m.tau, 2)}) = ${m.cutPct}% · VE lib: ${fmtEs(veReleaseLmin, 1)} L/min (línea punteada roja = Palv real).`;
   }
 
   // =========================================================================

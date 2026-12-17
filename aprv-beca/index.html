@@ -1683,18 +1683,20 @@
     ctx.fillText(`Umbral ${state.thresh}`, padL + pw - 4, yTh - 2);
     ctx.restore();
 
-    // Curva cuadrada
+    // Curva Paw de vía aérea (con rampa suave Rise Time al volver a P alta)
     ctx.save();
     ctx.beginPath();
     ctx.strokeStyle = m.overdistIdx >= 0.18 ? colOver : cssVar('--high');
     ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    const riseT = Math.min(0.10, m.tHigh * 0.25);
     let started = false;
     for (let k = 0; k * m.tCycle < m.winSec; k++) {
       const t0 = k * m.tCycle;
       const tHighEnd = Math.min(m.winSec, t0 + m.tHigh);
       const tLowEnd = Math.min(m.winSec, (k + 1) * m.tCycle);
       if (!started) { ctx.moveTo(mapX(t0), mapY(m.pHigh)); started = true; }
-      else ctx.lineTo(mapX(t0), mapY(m.pHigh));
+      else ctx.lineTo(mapX(Math.min(m.winSec, t0 + riseT)), mapY(m.pHigh));
       ctx.lineTo(mapX(tHighEnd), mapY(m.pHigh));
       if (tHighEnd < m.winSec) {
         ctx.lineTo(mapX(tHighEnd), mapY(m.pLow));
@@ -1703,13 +1705,32 @@
     }
     ctx.stroke();
 
-    // Etiqueta limpia P alta / T alta
-    const phLbl = state.skin === 'pb' ? 'P_H' : 'P alta';
-    ctx.font = '700 10.5px "IBM Plex Mono", monospace';
+    // Curva Palv REAL dentro del alvéolo (punteada roja/coral: retroceso elástico y re-expansión progresiva!)
+    ctx.beginPath();
+    ctx.strokeStyle = cssVar('--err');
+    ctx.setLineDash([5, 3]);
+    ctx.lineWidth = 1.9;
+    const samples = Math.max(180, Math.round(pw));
+    for (let i = 0; i <= samples; i++) {
+      const t = (i / samples) * m.winSec;
+      const tm = t % m.tCycle;
+      const palv = tm < m.tHigh
+        ? m.pHigh - (m.pHigh - m.pAlvLow) * Math.exp(-tm / m.tau)
+        : m.pLow + (m.pAlvHigh - m.pLow) * Math.exp(-(tm - m.tHigh) / m.tau);
+      const x = mapX(t), y = mapY(palv);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Etiqueta limpia Paw vs Palv real
+    const phLbl = state.skin === 'pb' ? 'P_H' : 'Paw';
+    const dpAlv = Math.max(0, m.pAlvHigh - m.pAlvLow);
+    ctx.font = '700 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
     ctx.fillStyle = m.overdistIdx >= 0.18 ? colOver : cssVar('--high');
-    ctx.fillText(`${phLbl} ${m.pHigh} · ${fmtEs(m.tHigh, 1)}s`, padL + 4, Math.max(padT + 11, mapY(m.pHigh) - 3));
+    ctx.fillText(`━━ ${phLbl} ${m.pHigh} (${fmtEs(m.tHigh, 1)}s)  ┄┄ Palv ${fmtEs(m.pAlvHigh,0)}→${fmtEs(m.pAlvLow,1)} (ΔP ${fmtEs(dpAlv,1)})`, padL + 4, Math.max(padT + 11, mapY(m.pHigh) - 3));
     ctx.restore();
 
     drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
@@ -2503,9 +2524,11 @@
       vTitle.textContent = 'Reclutamiento óptimo en APRV';
       mainTxt = `P alta (${m.pHigh} < ${state.thresh}) y corte ${m.cutPct}% mantienen Palv residual de ${fmtEs(m.pAlvLow, 1)} cmH₂O: shunt bajó solo a ${shuntPct}% y SpO₂ subió a ${m.spo2}% con Vd/Vt controlado (${vdPct}%).`;
     }
+    const dpAlv = Math.max(0, m.pAlvHigh - m.pAlvLow);
+    const alvIcon = (m.cutPct < 45 && m.pAlvLow < 6) ? '◯→·→◯ colapso' : '◯→○→◯ abierto';
     document.getElementById('interp-main').textContent = mainTxt;
     document.getElementById('interp-tau').textContent =
-      `τ = R×C = ${m.R}×${fmtEs(m.C_L, 3)} = ${fmtEs(m.tau, 2)}s · exp(−${fmtEs(m.tLow, 2)}/${fmtEs(m.tau, 2)}) = ${m.cutPct}%`;
+      `Palv real ${fmtEs(m.pAlvHigh,0)}→${fmtEs(m.pAlvLow,1)} cmH₂O (ΔP ${fmtEs(dpAlv,1)} · ${alvIcon}) · τ=${fmtEs(m.tau,2)}s · corte ${m.cutPct}%`;
   }
 
   // =========================================================================

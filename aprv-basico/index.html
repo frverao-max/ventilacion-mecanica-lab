@@ -1810,12 +1810,12 @@
         if (ts % 2 === 0) { ctx.fillStyle = tc.muted; ctx.fillText(`${ts}s`, gx, padT + ph + 4); }
       }
 
-      // Curva Paw estacionaria anclada en t = 0 s
-      ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 2.6;
+      // Curva Paw estacionaria anclada en t = 0 s (con rampa suave Rise Time 0.12 s)
+      ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 2.4;
       for (let px = 0; px <= pw; px += 2) {
         const sec = (px / pw) * winSec;
         const inC = sec % cyc;
-        let pVal = inC < st.l3Th ? st.l3Ph : pLow;
+        let pVal = inC < st.l3Th ? (inC < 0.12 ? pLow + (st.l3Ph - pLow) * (inC / 0.12) : st.l3Ph) : pLow;
         if (st.l3Spont && inC < st.l3Th && inC > 0.25 && inC < st.l3Th - 0.15) {
           pVal += Math.sin(inC * 2.6) * 1.1;
         }
@@ -1823,9 +1823,21 @@
       }
       ctx.stroke();
 
+      // Curva Palv REAL dentro del alvéolo (punteada roja: demuestra retroceso elástico progresivo)
+      ctx.beginPath(); ctx.strokeStyle = tc.error; ctx.setLineDash([6, 3]); ctx.lineWidth = 2.1;
+      for (let px = 0; px <= pw; px += 2) {
+        const sec = (px / pw) * winSec;
+        const inC = sec % cyc;
+        const palvVal = inC < st.l3Th
+          ? st.l3Ph - (st.l3Ph - pAlvLow) * Math.exp(-inC / tau)
+          : pLow + (pAlvHigh - pLow) * Math.exp(-(inC - st.l3Th) / tau);
+        px === 0 ? ctx.moveTo(padL + px, mapY(palvVal)) : ctx.lineTo(padL + px, mapY(palvVal));
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+
       // P media punteada
       const pmean = (st.l3Ph * st.l3Th + pLow * st.l3Tl) / cyc;
-      ctx.beginPath(); ctx.strokeStyle = tc.success; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.strokeStyle = tc.success; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
       ctx.moveTo(padL, mapY(pmean)); ctx.lineTo(padL + pw, mapY(pmean)); ctx.stroke(); ctx.setLineDash([]);
 
       // Etiquetas anti-solapamiento
@@ -1836,12 +1848,12 @@
       ctx.font = `bold ${Math.round(10.5 * fs)}px sans-serif`; ctx.textBaseline = 'bottom';
       if (highPx >= 150) {
         ctx.fillStyle = tc.c1; ctx.textAlign = 'left';
-        ctx.fillText(`P alta ${st.l3Ph}`, padL + 6, Math.max(padT + 12, yH - 4));
-        ctx.fillStyle = tc.fg; ctx.textAlign = 'center';
-        ctx.fillText(`T alta: ${st.l3Th.toFixed(1).replace('.', ',')} s`, padL + highPx * 0.55, Math.max(padT + 12, yH - 4));
+        ctx.fillText(`━━ Paw ${st.l3Ph}`, padL + 6, Math.max(padT + 12, yH - 4));
+        ctx.fillStyle = tc.error; ctx.textAlign = 'center';
+        ctx.fillText(`┄┄ Palv ${pAlvHigh.toFixed(0)}→${pAlvLow.toFixed(1)} (ΔP ${(pAlvHigh - pAlvLow).toFixed(1)})`, padL + highPx * 0.56, Math.max(padT + 12, yH - 4));
       } else {
         ctx.fillStyle = tc.c1; ctx.textAlign = 'left';
-        ctx.fillText(`P alta ${st.l3Ph} · T alta ${st.l3Th.toFixed(1).replace('.', ',')} s`, padL + 6, Math.max(padT + 12, yH - 4));
+        ctx.fillText(`Paw ${st.l3Ph} · Palv→${pAlvLow.toFixed(1)}`, padL + 6, Math.max(padT + 12, yH - 4));
       }
       ctx.fillStyle = tc.warning; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       ctx.fillText('↔ T baja', Math.min(padL + pw - 28, Math.max(padL + 135, (xDrop + xRise) * 0.5)), padT + 4);
