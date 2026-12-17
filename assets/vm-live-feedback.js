@@ -6,10 +6,10 @@
   'use strict';
 
   // Evitar duplicación si el simulador ya trae su barra/panel nativo (#live-change-bar o #live-change-feed)
-  if (document.getElementById('live-change-bar') || document.getElementById('live-change-feed') || document.getElementById('vmfb-bar')) return;
+  if (document.getElementById('live-change-bar') || document.getElementById('live-change-feed') || document.getElementById('change-feed') || document.getElementById('vmfb-bar')) return;
 
   function boot() {
-    if (document.getElementById('live-change-bar') || document.getElementById('live-change-feed') || document.getElementById('vmfb-bar')) return;
+    if (document.getElementById('live-change-bar') || document.getElementById('live-change-feed') || document.getElementById('change-feed') || document.getElementById('vmfb-bar')) return;
 
     // 1. Inyectar Barra Fija Superior + Ventana Emergente Inferior
     const bar = document.createElement('section');
@@ -257,12 +257,16 @@
 
       const diffs = [];
       const seenCards = new Set();
+      const seenNames = new Set();
       for (const [id, after] of afterSnap.entries()) {
         const before = beforeSnap.get(id);
         if (!before) continue;
         const delta = after.num - before.num;
         if (Math.abs(delta) < 0.05) continue;
         const meta = inferMetricLabel(after.el, after.card);
+        const normName = meta.name.toLowerCase();
+        if (seenNames.has(normName)) continue;
+        seenNames.add(normName);
         const tone = pickTone(meta.name, delta, after.num);
         const arrow = delta > 0 ? '↑' : '↓';
         const dTxt = `${arrow} ${delta > 0 ? '+' : '−'}${fmtNum(Math.abs(delta))}${meta.unit}`;

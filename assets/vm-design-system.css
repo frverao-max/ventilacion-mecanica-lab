@@ -1,12 +1,13 @@
 /* =============================================================================
-   VM DESIGN SYSTEM — 5 Curated Visual Styles from Estudio Total
-   1. ★ Lino & Jade (Default — Francisco's final recipe: Flat/Bold, Fraunces+Barlow+IBM, Pill-Card 26px)
-   2. Pergamino & Jade (Warm parchment grain, Outfit+Jakarta+IBM, Organic 18px)
-   3. Noche Cálida & Menta (Restful dark warm night for ICU shifts)
-   4. Grafito & Tinta (Cómic SoR4 riveted steel, gold+cyan+coral, bold ink shadow)
-   5. Grafito Boceto (Claro) (Warm sketchbook paper + bold ink comic lines)
+   VM DESIGN SYSTEM v3.0 — Unified Studio Personalization Engine
+   - 8 Curated Palettes (mapped to BOTH Tailwind/General vars & APRV Studio vars)
+   - 6 Curated Typography Pairs (Display + UI + Mono)
+   - 4 Layout-Locked Text Sizes (A-, A, A+, A++)
+   - 10 Visually Distinct Interactive Controls
+   - Sleek Floating Personalization Popover (1 compact button in header — 0 wrap!)
    ============================================================================= */
 
+/* 1. ★ LINO & JADE (Light Editorial Default for General / PB980 / APRV Pro / Paso a Paso) */
 :root,
 html[data-vm-style="linen_jade"] {
   --background: #f3ede4 !important;
@@ -33,20 +34,105 @@ html[data-vm-style="linen_jade"] {
   --venous: #3b6e8c !important;
   --arterial: #cf5637 !important;
 
+  /* APRV Studio variable bridge */
+  --bg: #f3ede4 !important;
+  --card-2: #efe7da !important;
+  --border-soft: #d9cebe !important;
+  --fg: #111418 !important;
+  --fg-2: #2b323b !important;
+  --muted: #58626e !important;
+  --high: #2c7a5b !important;
+  --high-bg: rgba(44, 122, 91, 0.12) !important;
+  --low: #c78b28 !important;
+  --low-bg: rgba(199, 139, 40, 0.13) !important;
+  --o2: #2563eb !important;
+  --ok: #1f7a53 !important;
+  --ok-bg: rgba(31, 122, 83, 0.12) !important;
+  --warn: #b4690e !important;
+  --warn-bg: rgba(180, 105, 14, 0.12) !important;
+  --err: #c93b2b !important;
+  --err-bg: rgba(201, 59, 43, 0.12) !important;
+  --over: #7c3aed !important;
+  --over-bg: rgba(124, 58, 237, 0.12) !important;
+  --track: #d9cebe !important;
+  --thumb: #2c7a5b !important;
+  --pop-bg: #fffdf9 !important;
+
   --vm-f-disp: 'Fraunces', Georgia, serif;
   --vm-f-ui: 'Barlow', system-ui, sans-serif;
   --vm-f-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --vm-r-card: 26px;
-  --vm-r-btn: 16px;
+  --vm-r-card: 18px;
+  --vm-r-btn: 12px;
   --vm-r-pill: 999px;
-  --vm-bw: 2.2px;
-  --vm-sh: 0 10px 28px rgba(60, 48, 32, 0.08);
+  --vm-bw: 1.8px;
+  --vm-sh: 0 8px 24px rgba(60, 48, 32, 0.08);
   --vm-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px rgba(60, 48, 32, 0.06);
+  --vm-bg-img: none;
+  --vm-bg-sz: auto;
+  --vm-fs: 1;
+}
+
+/* 2. MONITOR UCI GRAFITO (Deep Clinical Dark — Default for APRV Beca / Monitor RC / Atlas) */
+html[data-vm-style="uci_grafito"] {
+  --background: #060709 !important;
+  --card: #0d0f14 !important;
+  --content: #131720 !important;
+  --canvas-bg: #080a0e !important;
+  --border: #222936 !important;
+  --card-border: #1b212d !important;
+  --line-hi: #354054;
+  --foreground: #f1f5f9 !important;
+  --muted-foreground: #94a3b8 !important;
+  --primary: #2dd4bf !important;
+  --primary-foreground: #041311 !important;
+  --accent-2: #38bdf8;
+  --success: #34d399 !important;
+  --warning: #f59e0b !important;
+  --error: #f87171 !important;
+  --chart-1: #2dd4bf !important;
+  --chart-2: #38bdf8 !important;
+  --chart-3: #f59e0b !important;
+  --chart-4: #f87171 !important;
+  --chart-5: #c084fc !important;
+  --chart-6: #34d399 !important;
+  --venous: #3b82f6 !important;
+  --arterial: #f43f5e !important;
+
+  --bg: #060709 !important;
+  --card-2: #12161f !important;
+  --border-soft: #1b212d !important;
+  --fg: #f1f5f9 !important;
+  --fg-2: #cbd5e1 !important;
+  --muted: #94a3b8 !important;
+  --high: #2dd4bf !important;
+  --high-bg: rgba(45, 212, 191, 0.14) !important;
+  --low: #f59e0b !important;
+  --low-bg: rgba(245, 158, 11, 0.14) !important;
+  --o2: #38bdf8 !important;
+  --ok: #34d399 !important;
+  --ok-bg: rgba(52, 211, 153, 0.14) !important;
+  --warn: #fbbf24 !important;
+  --warn-bg: rgba(251, 191, 36, 0.14) !important;
+  --err: #f87171 !important;
+  --err-bg: rgba(248, 113, 113, 0.14) !important;
+  --over: #c084fc !important;
+  --over-bg: rgba(192, 132, 252, 0.15) !important;
+  --track: #222936 !important;
+  --thumb: #f8fafc !important;
+  --pop-bg: #121722 !important;
+
+  --vm-f-disp: 'Outfit', system-ui, sans-serif;
+  --vm-f-ui: 'Inter', 'Barlow', system-ui, sans-serif;
+  --vm-r-card: 10px;
+  --vm-r-btn: 7px;
+  --vm-bw: 1px;
+  --vm-sh: 0 10px 26px rgba(0, 0, 0, 0.42);
+  --vm-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --vm-bg-img: none;
   --vm-bg-sz: auto;
 }
 
-/* 2. PERGAMINO & JADE (Warm Paper Grain + Outfit + Organic 18px) */
+/* 3. PERGAMINO & JADE (Warm Paper Grain + Organic) */
 html[data-vm-style="parchment_jade"] {
   --background: #f6efe0 !important;
   --card: #fffcf4 !important;
@@ -72,17 +158,40 @@ html[data-vm-style="parchment_jade"] {
   --venous: #3b6e8c !important;
   --arterial: #cf5637 !important;
 
+  --bg: #f6efe0 !important;
+  --card-2: #f1e7d2 !important;
+  --border-soft: #dfd0b3 !important;
+  --fg: #2b2419 !important;
+  --fg-2: #463a28 !important;
+  --muted: #6c5e47 !important;
+  --high: #2c7a5b !important;
+  --high-bg: rgba(44, 122, 91, 0.13) !important;
+  --low: #c78b28 !important;
+  --low-bg: rgba(199, 139, 40, 0.14) !important;
+  --o2: #2b6cb0 !important;
+  --ok: #2c7a5b !important;
+  --ok-bg: rgba(44, 122, 91, 0.13) !important;
+  --warn: #b7791f !important;
+  --warn-bg: rgba(183, 121, 31, 0.14) !important;
+  --err: #c53030 !important;
+  --err-bg: rgba(197, 48, 48, 0.13) !important;
+  --over: #6b46c1 !important;
+  --over-bg: rgba(107, 70, 193, 0.13) !important;
+  --track: #d6c5a5 !important;
+  --thumb: #2c7a5b !important;
+  --pop-bg: #fffcf4 !important;
+
   --vm-f-disp: 'Outfit', system-ui, sans-serif;
   --vm-f-ui: 'Barlow', system-ui, sans-serif;
-  --vm-r-card: 18px;
-  --vm-r-btn: 11px;
+  --vm-r-card: 16px;
+  --vm-r-btn: 10px;
   --vm-bw: 1.5px;
   --vm-sh: 0 8px 24px rgba(84, 63, 32, 0.08);
   --vm-bg-img: radial-gradient(rgba(128, 110, 80, 0.09) 1px, transparent 0);
   --vm-bg-sz: 16px 16px;
 }
 
-/* 3. NOCHE CÁLIDA & MENTA (Night mode) */
+/* 4. NOCHE CÁLIDA & MENTA (Restful Warm Dark) */
 html.light,
 html[data-vm-style="warm_night"] {
   --background: #171612 !important;
@@ -93,7 +202,7 @@ html[data-vm-style="warm_night"] {
   --card-border: #433d31 !important;
   --line-hi: #6e6451;
   --foreground: #ffffff !important;
-  --muted-foreground: #a6b2c2 !important;
+  --muted-foreground: #b2bcc9 !important;
   --primary: #48b88c !important;
   --primary-foreground: #0f1713 !important;
   --accent-2: #52b2cf;
@@ -109,21 +218,44 @@ html[data-vm-style="warm_night"] {
   --venous: #5b89b8 !important;
   --arterial: #e05c4d !important;
 
+  --bg: #171612 !important;
+  --card-2: #2b2821 !important;
+  --border-soft: #3a352b !important;
+  --fg: #f8f5ee !important;
+  --fg-2: #d8d1c2 !important;
+  --muted: #a69f90 !important;
+  --high: #48b88c !important;
+  --high-bg: rgba(72, 184, 140, 0.16) !important;
+  --low: #d9a44b !important;
+  --low-bg: rgba(217, 164, 75, 0.16) !important;
+  --o2: #52b2cf !important;
+  --ok: #48b88c !important;
+  --ok-bg: rgba(72, 184, 140, 0.16) !important;
+  --warn: #d9a44b !important;
+  --warn-bg: rgba(217, 164, 75, 0.16) !important;
+  --err: #e05c4d !important;
+  --err-bg: rgba(224, 92, 77, 0.16) !important;
+  --over: #c39ef0 !important;
+  --over-bg: rgba(195, 158, 240, 0.16) !important;
+  --track: #433d31 !important;
+  --thumb: #f8f5ee !important;
+  --pop-bg: #26231d !important;
+
   --vm-f-disp: 'Fraunces', Georgia, serif;
-  --vm-r-card: 22px;
-  --vm-r-btn: 14px;
-  --vm-bw: 1.8px;
-  --vm-sh: 0 10px 28px rgba(0, 0, 0, 0.36);
+  --vm-r-card: 16px;
+  --vm-r-btn: 11px;
+  --vm-bw: 1.5px;
+  --vm-sh: 0 10px 28px rgba(0, 0, 0, 0.38);
   --vm-bevel: inset 0 1px 0 rgba(255, 248, 230, 0.07), 0 4px 12px rgba(0, 0, 0, 0.30);
   --vm-bg-img: radial-gradient(rgba(214, 197, 165, 0.055) 1px, transparent 0);
   --vm-bg-sz: 18px 18px;
 }
 
-/* 4. GRAFITO & TINTA (CÓMIC SoR4 — Riveted Steel + Gold/Cyan/Coral + Hard Ink Shadow) */
+/* 5. GRAFITO & TINTA (CÓMIC SoR4 — Riveted Steel + Gold/Cyan/Coral) */
 html[data-vm-style="grafito_comic"] {
   --background: #28303b !important;
-  --card: #43505e !important;
-  --content: #323c48 !important;
+  --card: #3d4957 !important;
+  --content: #303a46 !important;
   --canvas-bg: #1a1d2b !important;
   --border: #0d1014 !important;
   --card-border: #0d1014 !important;
@@ -145,18 +277,41 @@ html[data-vm-style="grafito_comic"] {
   --venous: #5f86c4 !important;
   --arterial: #ef685a !important;
 
+  --bg: #28303b !important;
+  --card-2: #303a46 !important;
+  --border-soft: #1a2028 !important;
+  --fg: #f8fafc !important;
+  --fg-2: #dce4ee !important;
+  --muted: #b8c6d6 !important;
+  --high: #f6c84c !important;
+  --high-bg: rgba(246, 200, 76, 0.16) !important;
+  --low: #54e3e0 !important;
+  --low-bg: rgba(84, 227, 224, 0.16) !important;
+  --o2: #54e3e0 !important;
+  --ok: #54e3e0 !important;
+  --ok-bg: rgba(84, 227, 224, 0.16) !important;
+  --warn: #f6a43c !important;
+  --warn-bg: rgba(246, 164, 60, 0.16) !important;
+  --err: #ef685a !important;
+  --err-bg: rgba(239, 104, 90, 0.18) !important;
+  --over: #c084fc !important;
+  --over-bg: rgba(192, 132, 252, 0.18) !important;
+  --track: #1b222c !important;
+  --thumb: #f6c84c !important;
+  --pop-bg: #242b35 !important;
+
   --vm-f-disp: 'Barlow Condensed', system-ui, sans-serif;
   --vm-f-ui: 'Barlow', system-ui, sans-serif;
   --vm-r-card: 10px;
   --vm-r-btn: 8px;
-  --vm-bw: 2.5px;
+  --vm-bw: 2.2px;
   --vm-sh: 4px 4px 0 #0d1014;
-  --vm-bevel: inset 0 2px 0 rgba(255, 255, 255, 0.14), 3px 3px 0 #0d1014;
+  --vm-bevel: inset 0 2px 0 rgba(255, 255, 255, 0.12), 3px 3px 0 #0d1014;
   --vm-bg-img: repeating-linear-gradient(135deg, rgba(13, 16, 20, 0.16) 0 2px, transparent 2px 12px);
   --vm-bg-sz: auto;
 }
 
-/* 5. GRAFITO BOCETO (CLARO — Sketchbook Paper + Bold Ink Comic Lines) */
+/* 6. GRAFITO BOCETO (CLARO — Sketchbook Paper + Bold Ink Lines) */
 html[data-vm-style="grafito_boceto"] {
   --background: #ece5d6 !important;
   --card: #f7f2e7 !important;
@@ -182,19 +337,182 @@ html[data-vm-style="grafito_boceto"] {
   --venous: #3b6e8c !important;
   --arterial: #c74a34 !important;
 
+  --bg: #ece5d6 !important;
+  --card-2: #e5dcc9 !important;
+  --border-soft: #9c9586 !important;
+  --fg: #111418 !important;
+  --fg-2: #262b31 !important;
+  --muted: #4a5058 !important;
+  --high: #1e526b !important;
+  --high-bg: rgba(30, 82, 107, 0.13) !important;
+  --low: #c2801f !important;
+  --low-bg: rgba(194, 128, 31, 0.14) !important;
+  --o2: #1e526b !important;
+  --ok: #2c7a5b !important;
+  --ok-bg: rgba(44, 122, 91, 0.13) !important;
+  --warn: #b4690e !important;
+  --warn-bg: rgba(180, 105, 14, 0.13) !important;
+  --err: #c74a34 !important;
+  --err-bg: rgba(199, 74, 52, 0.13) !important;
+  --over: #6c4668 !important;
+  --over-bg: rgba(108, 70, 104, 0.13) !important;
+  --track: #cfc4af !important;
+  --thumb: #1e526b !important;
+  --pop-bg: #f7f2e7 !important;
+
   --vm-f-disp: 'Barlow Condensed', system-ui, sans-serif;
   --vm-f-ui: 'Barlow', system-ui, sans-serif;
   --vm-r-card: 10px;
   --vm-r-btn: 8px;
-  --vm-bw: 2.4px;
-  --vm-sh: 4px 4px 0 #1c1e22;
+  --vm-bw: 2.2px;
+  --vm-sh: 3.5px 3.5px 0 #1c1e22;
   --vm-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.85), 2px 2px 0 #1c1e22;
   --vm-bg-img: radial-gradient(rgba(28, 30, 34, 0.08) 1px, transparent 0);
   --vm-bg-sz: 16px 16px;
 }
 
+/* 7. NÓRDICO COBALTO (Clean Crisp Hospital Daylight) */
+html[data-vm-style="nordic_cobalt"] {
+  --background: #edf2f7 !important;
+  --card: #ffffff !important;
+  --content: #e2eaf3 !important;
+  --canvas-bg: #f8fafc !important;
+  --border: #bfd0e2 !important;
+  --card-border: #cbd8e6 !important;
+  --line-hi: #6482a6;
+  --foreground: #0f172a !important;
+  --muted-foreground: #475569 !important;
+  --primary: #1d4ed8 !important;
+  --primary-foreground: #ffffff !important;
+  --accent-2: #0891b2;
+  --success: #059669 !important;
+  --warning: #d97706 !important;
+  --error: #dc2626 !important;
+  --chart-1: #1d4ed8 !important;
+  --chart-2: #0891b2 !important;
+  --chart-3: #d97706 !important;
+  --chart-4: #dc2626 !important;
+  --chart-5: #7c3aed !important;
+  --chart-6: #059669 !important;
+  --venous: #2563eb !important;
+  --arterial: #dc2626 !important;
+
+  --bg: #edf2f7 !important;
+  --card-2: #f1f5f9 !important;
+  --border-soft: #cbd5e1 !important;
+  --fg: #0f172a !important;
+  --fg-2: #334155 !important;
+  --muted: #64748b !important;
+  --high: #1d4ed8 !important;
+  --high-bg: rgba(29, 78, 216, 0.11) !important;
+  --low: #d97706 !important;
+  --low-bg: rgba(217, 119, 6, 0.12) !important;
+  --o2: #0284c7 !important;
+  --ok: #059669 !important;
+  --ok-bg: rgba(5, 150, 105, 0.11) !important;
+  --warn: #d97706 !important;
+  --warn-bg: rgba(217, 119, 6, 0.12) !important;
+  --err: #dc2626 !important;
+  --err-bg: rgba(220, 38, 38, 0.11) !important;
+  --over: #7c3aed !important;
+  --over-bg: rgba(124, 58, 237, 0.11) !important;
+  --track: #cbd5e1 !important;
+  --thumb: #1d4ed8 !important;
+  --pop-bg: #ffffff !important;
+
+  --vm-f-disp: 'Outfit', system-ui, sans-serif;
+  --vm-f-ui: 'Inter', system-ui, sans-serif;
+  --vm-r-card: 14px;
+  --vm-r-btn: 9px;
+  --vm-bw: 1.4px;
+  --vm-sh: 0 8px 22px rgba(15, 23, 42, 0.07);
+  --vm-bg-img: none;
+  --vm-bg-sz: auto;
+}
+
+/* 8. OBSIDIANA & ÁMBAR (Low-Glare Night ICU Shift) */
+html[data-vm-style="obsidian_amber"] {
+  --background: #0c0b09 !important;
+  --card: #161411 !important;
+  --content: #1f1c17 !important;
+  --canvas-bg: #090807 !important;
+  --border: #332d24 !important;
+  --card-border: #2a251e !important;
+  --line-hi: #5c4e3a;
+  --foreground: #faf6ee !important;
+  --muted-foreground: #a89f91 !important;
+  --primary: #f59e0b !important;
+  --primary-foreground: #140f05 !important;
+  --accent-2: #2dd4bf;
+  --success: #34d399 !important;
+  --warning: #fbbf24 !important;
+  --error: #fb7185 !important;
+  --chart-1: #f59e0b !important;
+  --chart-2: #2dd4bf !important;
+  --chart-3: #fbbf24 !important;
+  --chart-4: #fb7185 !important;
+  --chart-5: #c084fc !important;
+  --chart-6: #38bdf8 !important;
+  --venous: #60a5fa !important;
+  --arterial: #fb7185 !important;
+
+  --bg: #0c0b09 !important;
+  --card-2: #1d1a15 !important;
+  --border-soft: #2c271f !important;
+  --fg: #faf6ee !important;
+  --fg-2: #dcd4c6 !important;
+  --muted: #a89f91 !important;
+  --high: #f59e0b !important;
+  --high-bg: rgba(245, 158, 11, 0.16) !important;
+  --low: #2dd4bf !important;
+  --low-bg: rgba(45, 212, 191, 0.15) !important;
+  --o2: #38bdf8 !important;
+  --ok: #34d399 !important;
+  --ok-bg: rgba(52, 211, 153, 0.15) !important;
+  --warn: #fbbf24 !important;
+  --warn-bg: rgba(251, 191, 36, 0.16) !important;
+  --err: #fb7185 !important;
+  --err-bg: rgba(251, 113, 133, 0.16) !important;
+  --over: #c084fc !important;
+  --over-bg: rgba(192, 132, 252, 0.16) !important;
+  --track: #332d24 !important;
+  --thumb: #f59e0b !important;
+  --pop-bg: #1c1914 !important;
+
+  --vm-f-disp: 'Outfit', system-ui, sans-serif;
+  --vm-f-ui: 'Inter', system-ui, sans-serif;
+  --vm-r-card: 12px;
+  --vm-r-btn: 8px;
+  --vm-bw: 1.2px;
+  --vm-sh: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --vm-bg-img: none;
+  --vm-bg-sz: auto;
+}
+
+/* =============================================================================
+   6 TYPOGRAPHY PAIRS (Selectable independently of color theme!)
+   ============================================================================= */
+html[data-vm-font="editorial_barlow"] { --vm-f-disp: 'Fraunces', Georgia, serif !important; --vm-f-ui: 'Barlow', system-ui, sans-serif !important; --vm-f-mono: 'IBM Plex Mono', ui-monospace, monospace !important; }
+html[data-vm-font="modern_outfit"]    { --vm-f-disp: 'Outfit', system-ui, sans-serif !important; --vm-f-ui: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important; --vm-f-mono: 'IBM Plex Mono', ui-monospace, monospace !important; }
+html[data-vm-font="clinical_inter"]   { --vm-f-disp: 'Inter', system-ui, sans-serif !important; --vm-f-ui: 'Inter', system-ui, sans-serif !important; --vm-f-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace !important; }
+html[data-vm-font="humanist_source"]  { --vm-f-disp: 'Lora', Georgia, serif !important; --vm-f-ui: 'Source Sans 3', system-ui, sans-serif !important; --vm-f-mono: 'IBM Plex Mono', ui-monospace, monospace !important; }
+html[data-vm-font="condensed_tech"]   { --vm-f-disp: 'Barlow Condensed', system-ui, sans-serif !important; --vm-f-ui: 'Barlow', system-ui, sans-serif !important; --vm-f-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace !important; }
+html[data-vm-font="accessible_lexend"]{ --vm-f-disp: 'Lexend', system-ui, sans-serif !important; --vm-f-ui: 'Lexend', system-ui, sans-serif !important; --vm-f-mono: 'IBM Plex Mono', ui-monospace, monospace !important; }
+
+/* =============================================================================
+   4 LAYOUT-LOCKED TEXT SIZES (A-, A, A+, A++)
+   ============================================================================= */
+html[data-vm-fs="sm"] { --vm-fs: 0.92; --fs: 0.92; }
+html[data-vm-fs="md"] { --vm-fs: 1.00; --fs: 1.00; }
+html[data-vm-fs="lg"] { --vm-fs: 1.12; --fs: 1.12; }
+html[data-vm-fs="xl"] { --vm-fs: 1.22; --fs: 1.22; }
+
+html[data-vm-fs="sm"] .shell, html[data-vm-fs="sm"] .wrap, html[data-vm-fs="sm"] main { font-size: 93%; }
+html[data-vm-fs="lg"] .shell, html[data-vm-fs="lg"] .wrap { font-size: 108%; }
+html[data-vm-fs="xl"] .shell, html[data-vm-fs="xl"] .wrap { font-size: 116%; }
+
 /* Hamilton subtle accent nuance on light themes */
-html.skin-hamilton:not(.light):not([data-vm-style="grafito_comic"]) {
+html.skin-hamilton:not(.light):not([data-vm-style="grafito_comic"]):not([data-vm-style="uci_grafito"]):not([data-vm-style="obsidian_amber"]) {
   --primary: #246e68 !important;
   --chart-1: #246e68 !important;
   --chart-2: #2e8a72 !important;
@@ -225,17 +543,15 @@ body {
   background-size: var(--vm-bg-sz) !important;
   color: var(--foreground) !important;
   font-family: var(--vm-f-ui) !important;
-  font-weight: 500;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-h1, h2, h3, h4, header strong, .step-title {
+h1, h2, h3, h4, header strong, .step-title, .brand-title, .sec-title {
   font-family: var(--vm-f-disp) !important;
   letter-spacing: -0.015em;
-  font-weight: 700;
 }
 
-.font-mono, code, kbd, .vm-num {
+.font-mono, code, kbd, .vm-num, .mono {
   font-family: var(--vm-f-mono) !important;
   font-variant-numeric: tabular-nums;
 }
@@ -252,54 +568,206 @@ header, main section, aside, .card, .panel, [class*="rounded-xl"], [class*="roun
 button, select, input:not([type="range"]), .seg-btn, .tab-btn, .pill-btn {
   border-radius: var(--vm-r-btn);
   font-family: var(--vm-f-ui);
-  font-weight: 600;
-}
-
-canvas {
-  border-radius: 16px;
 }
 
 #tip-pop, .tip-pop, [role="dialog"] > div {
   border-radius: var(--vm-r-card) !important;
   border-width: var(--vm-bw) !important;
-  box-shadow: 0 18px 42px rgba(17, 20, 24, 0.20) !important;
+  box-shadow: 0 18px 42px rgba(17, 20, 24, 0.22) !important;
 }
 
 /* =============================================================================
-   HEADER STYLE (5 THEMES) + CONTROL (6 TYPES) SWITCHER PILLS
+   UNIFIED STUDIO PERSONALIZATION TRIGGER & FLOATING POPOVER PANEL
    ============================================================================= */
-.vm-ctrl-picker {
-  display: inline-flex;
+.vm-pers-btn {
+  display: inline-flex !important;
   align-items: center;
   gap: 5px;
-  padding: 2px 9px;
-  border-radius: var(--vm-r-pill);
-  border: var(--vm-bw) solid var(--border);
+  padding: 4px 10px !important;
+  border-radius: var(--vm-r-pill) !important;
+  border: 1.5px solid var(--primary) !important;
+  background: var(--content) !important;
+  color: var(--foreground) !important;
+  font-family: var(--vm-f-ui) !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.vm-pers-btn:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+.vm-pers-btn[aria-expanded="true"] {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+#vm-pers-panel {
+  position: fixed;
+  top: 56px;
+  right: 14px;
+  z-index: 9995;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--foreground);
+  border: 2px solid var(--primary);
+  border-radius: 14px !important;
+  padding: 12px 14px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+  display: none;
+  flex-direction: column;
+  gap: 11px;
+  font-family: var(--vm-f-ui);
+}
+#vm-pers-panel.open { display: flex; }
+
+.vmp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+}
+.vmp-title {
+  font-family: var(--vm-f-disp);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--foreground);
+}
+.vmp-close {
+  width: 26px; height: 26px;
+  border-radius: 8px !important;
+  border: 1px solid var(--border);
+  background: var(--content);
+  color: var(--foreground);
+  font-weight: 800;
+  cursor: pointer;
+}
+.vmp-sec-lbl {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground);
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.vmp-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.vmp-swatch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 9px !important;
+  border: 1.5px solid var(--border);
   background: var(--content);
   color: var(--foreground);
   font-size: 0.73rem;
   font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.12s, transform 0.08s;
+}
+.vmp-swatch:hover { border-color: var(--primary); }
+.vmp-swatch[data-active="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+.vmp-dots {
+  display: inline-flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.vmp-dot {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(128,128,128,0.45);
 }
 
-.vm-ctrl-picker select {
-  background: transparent;
-  color: var(--primary);
-  border: none;
-  outline: none;
-  font-family: var(--vm-f-ui);
-  font-size: 0.73rem;
+.vmp-fonts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.vmp-font-btn {
+  padding: 5px 8px;
+  border-radius: 9px !important;
+  border: 1.5px solid var(--border);
+  background: var(--content);
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.vmp-font-btn:hover { border-color: var(--primary); }
+.vmp-font-btn[data-active="true"] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, var(--content));
+}
+.vmp-font-name { font-size: 0.78rem; font-weight: 700; line-height: 1.15; }
+.vmp-font-sub  { font-size: 0.65rem; color: var(--muted-foreground); }
+
+.vmp-fs-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.vmp-fs-btn {
+  padding: 5px 0;
+  border-radius: 8px !important;
+  border: 1.5px solid var(--border);
+  background: var(--content);
+  color: var(--foreground);
+  font-weight: 800;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.vmp-fs-btn[data-active="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+.vmp-ctrls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.vmp-ctrl-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px !important;
+  border: 1.5px solid var(--border);
+  background: var(--content);
+  color: var(--foreground);
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
-  padding: 2px 2px;
+  text-align: left;
 }
-
-.vm-ctrl-picker select option {
-  background: var(--card);
-  color: var(--foreground);
+.vmp-ctrl-btn:hover { border-color: var(--primary); }
+.vmp-ctrl-btn[data-active="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
 }
 
 /* =============================================================================
-   6 REDESIGNED INTERACTIVE CONTROLS (DEFAULT: BARRA TÁCTIL DIRECTA)
+   10 REDESIGNED INTERACTIVE CONTROLS (DEFAULT: BARRA TÁCTIL DIRECTA)
    ============================================================================= */
 input[type="range"].vm-range-hidden {
   position: absolute !important;
@@ -315,20 +783,20 @@ input[type="range"].vm-range-hidden {
 }
 
 .vm-ctrl-host {
-  margin-top: 5px;
+  margin-top: 4px;
   width: 100%;
   user-select: none;
 }
 
 .vm-st-btn {
-  width: 28px;
-  height: 26px;
-  border-radius: 10px !important;
-  border: var(--vm-bw) solid var(--border);
+  width: 26px;
+  height: 24px;
+  border-radius: 8px !important;
+  border: 1.5px solid var(--border);
   background: var(--card);
   color: var(--foreground);
   font-family: var(--vm-f-mono);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -338,13 +806,13 @@ input[type="range"].vm-range-hidden {
   flex-shrink: 0;
 }
 .vm-st-btn:hover { border-color: var(--primary); color: var(--primary); }
-.vm-st-btn:active { transform: scale(0.94); }
+.vm-st-btn:active { transform: scale(0.93); }
 
 /* 1. BARRA TÁCTIL DIRECTA (DEFAULT) */
-.vm-fillbar-row { display: flex; align-items: center; gap: 5px; }
+.vm-fillbar-row { display: flex; align-items: center; gap: 4px; }
 .vm-fillbar {
-  position: relative; flex: 1; height: 30px; border-radius: 14px;
-  border: var(--vm-bw) solid var(--border); background: var(--card);
+  position: relative; flex: 1; height: 26px; border-radius: 12px;
+  border: 1.5px solid var(--border); background: var(--card);
   cursor: ew-resize; touch-action: none; overflow: hidden;
 }
 .vm-fillbar:hover { border-color: var(--primary); }
@@ -354,23 +822,23 @@ input[type="range"].vm-range-hidden {
   pointer-events: none; transition: width 0.05s ease;
 }
 .vm-fillbar-txt {
-  position: relative; z-index: 2; height: 100%; padding: 0 10px;
+  position: relative; z-index: 2; height: 100%; padding: 0 9px;
   display: flex; align-items: center; justify-content: space-between;
-  font-family: var(--vm-f-mono); font-size: 0.71rem; font-weight: 700;
+  font-family: var(--vm-f-mono); font-size: 0.69rem; font-weight: 700;
   color: var(--foreground); pointer-events: none;
 }
-.vm-fillbar-txt .vm-fb-center { color: var(--primary); font-size: 0.78rem; }
+.vm-fillbar-txt .vm-fb-center { color: var(--primary); font-size: 0.76rem; }
 
 /* 2. DIAL BRAUN */
 .vm-braun {
-  display: flex; align-items: center; gap: 8px; padding: 5px 8px;
-  border-radius: 16px; background: var(--content); border: var(--vm-bw) solid var(--border);
+  display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+  border-radius: 14px; background: var(--content); border: 1.5px solid var(--border);
 }
-.vm-braun-svg { position: relative; width: 54px; height: 54px; flex-shrink: 0; cursor: ns-resize; touch-action: none; }
+.vm-braun-svg { position: relative; width: 48px; height: 48px; flex-shrink: 0; cursor: ns-resize; touch-action: none; }
 .vm-braun-svg svg { width: 100%; height: 100%; display: block; }
 .vm-braun-center {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-family: var(--vm-f-mono); font-size: 0.72rem; font-weight: 700; color: var(--primary); pointer-events: none;
+  font-family: var(--vm-f-mono); font-size: 0.68rem; font-weight: 700; color: var(--primary); pointer-events: none;
 }
 .vm-braun-side { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .vm-braun-hint { font-family: var(--vm-f-mono); font-size: 0.64rem; color: var(--muted-foreground); white-space: nowrap; }
@@ -380,28 +848,28 @@ input[type="range"].vm-range-hidden {
 .vm-keypad { display: flex; flex-direction: column; gap: 4px; }
 .vm-keypad-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .vm-keypad-val {
-  flex: 1; text-align: center; font-family: var(--vm-f-mono); font-size: 0.84rem; font-weight: 700;
-  color: var(--primary); background: var(--card); border: var(--vm-bw) solid var(--border);
-  border-radius: 12px; padding: 2px 6px;
+  flex: 1; text-align: center; font-family: var(--vm-f-mono); font-size: 0.80rem; font-weight: 700;
+  color: var(--primary); background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 1.5px 6px;
 }
 .vm-q-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .vm-q-btn {
-  font-family: var(--vm-f-mono); font-size: 0.68rem; font-weight: 700; padding: 4px 0;
-  border-radius: 10px !important; border: 1.5px solid var(--border); background: var(--card);
+  font-family: var(--vm-f-mono); font-size: 0.67rem; font-weight: 700; padding: 3.5px 0;
+  border-radius: 8px !important; border: 1.5px solid var(--border); background: var(--card);
   color: var(--foreground); cursor: pointer; text-align: center;
 }
 .vm-q-btn[data-active="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
 
 /* 4. ARCO 180° COCKPIT */
 .vm-arc {
-  display: flex; align-items: center; gap: 8px; padding: 5px 8px;
-  border-radius: 16px; background: var(--content); border: var(--vm-bw) solid var(--border);
+  display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+  border-radius: 14px; background: var(--content); border: 1.5px solid var(--border);
 }
-.vm-arc-svg { position: relative; width: 78px; height: 46px; flex-shrink: 0; cursor: ns-resize; touch-action: none; }
+.vm-arc-svg { position: relative; width: 74px; height: 42px; flex-shrink: 0; cursor: ns-resize; touch-action: none; }
 .vm-arc-svg svg { width: 100%; height: 100%; display: block; }
 .vm-arc-val {
-  position: absolute; left: 0; right: 0; bottom: 1px; text-align: center;
-  font-family: var(--vm-f-mono); font-size: 0.74rem; font-weight: 700; color: var(--primary); pointer-events: none;
+  position: absolute; left: 0; right: 0; bottom: 0px; text-align: center;
+  font-family: var(--vm-f-mono); font-size: 0.72rem; font-weight: 700; color: var(--primary); pointer-events: none;
 }
 
 /* 5. PÍLDORAS 1-TOQUE */
@@ -410,16 +878,16 @@ input[type="range"].vm-range-hidden {
 /* 6. MIX GRAFITO (COMIC-INK METALLIC RAIL + HEAT CELLS) */
 .vm-gmix { display: flex; flex-direction: column; gap: 4px; }
 .vm-gmix-rail {
-  position: relative; height: 24px; border-radius: 999px;
+  position: relative; height: 22px; border-radius: 999px;
   background: linear-gradient(180deg, #1d242e, #313c4a);
-  border: 2.2px solid #0d1014; box-shadow: 2px 2px 0 #0d1014; cursor: ew-resize; touch-action: none;
+  border: 2px solid #0d1014; box-shadow: 2px 2px 0 #0d1014; cursor: ew-resize; touch-action: none;
 }
 .vm-gmix-ticks {
   position: absolute; inset: 0 10px; pointer-events: none;
   background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 2px, transparent 2px 11px);
 }
 .vm-gmix-thumb {
-  position: absolute; top: -4px; width: 18px; height: 28px; transform: translateX(-50%);
+  position: absolute; top: -4px; width: 16px; height: 26px; transform: translateX(-50%);
   border-radius: 4px; border: 2px solid #0d1014;
   background: linear-gradient(90deg, #9aa6b4 0 30%, #ef685a 30% 70%, #9aa6b4 70% 100%);
   box-shadow: 2px 2px 0 #0d1014; pointer-events: none;
@@ -428,7 +896,109 @@ input[type="range"].vm-range-hidden {
   display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; padding: 3px;
   background: #181e27; border: 2px solid #0d1014; border-radius: 8px; box-shadow: 2px 2px 0 #0d1014;
 }
-.vm-gmix-c { height: 15px; border-radius: 2px; border: 1px solid #0d1014; background: #2c3542; cursor: pointer; }
+.vm-gmix-c { height: 14px; border-radius: 2px; border: 1px solid #0d1014; background: #2c3542; cursor: pointer; }
 .vm-gmix-c.lit-lo { background: #2c7a5b; }
 .vm-gmix-c.lit-md { background: #f6c84c; }
 .vm-gmix-c.lit-hi { background: #ef685a; }
+
+/* 7. FADER CONSOLA UCI (PRO MIXER SLIDER WITH GLOWING TRACK & METAL CAP) */
+.vm-fader-wrap {
+  display: flex; align-items: center; gap: 6px; padding: 4px 8px;
+  border-radius: 10px; background: var(--content); border: 1.5px solid var(--border);
+}
+.vm-fader-track {
+  position: relative; flex: 1; height: 24px; cursor: ew-resize; touch-action: none;
+  display: flex; align-items: center;
+}
+.vm-fader-groove {
+  position: relative; width: 100%; height: 6px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border); overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.35);
+}
+.vm-fader-glow {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 65%, #fff));
+  box-shadow: 0 0 8px var(--primary);
+}
+.vm-fader-cap {
+  position: absolute; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%);
+  border-radius: 5px; border: 1.5px solid var(--border);
+  background: linear-gradient(180deg, var(--card), var(--content));
+  box-shadow: 0 2px 6px rgba(0,0,0,0.38); pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.vm-fader-cap::after {
+  content: ''; width: 3px; height: 11px; border-radius: 2px; background: var(--primary);
+  box-shadow: 0 0 5px var(--primary);
+}
+.vm-fader-val {
+  font-family: var(--vm-f-mono); font-size: 0.74rem; font-weight: 800;
+  color: var(--primary); min-width: 34px; text-align: right;
+}
+
+/* 8. MEDIDOR LED 12 SEGMENTOS (CLINICAL VU-METER BAR) */
+.vm-ledbar {
+  display: flex; align-items: center; gap: 5px; padding: 4px 6px;
+  border-radius: 10px; background: var(--content); border: 1.5px solid var(--border);
+}
+.vm-led-grid {
+  flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px;
+  cursor: ew-resize; touch-action: none; padding: 2px 0;
+}
+.vm-led-seg {
+  height: 18px; border-radius: 3px;
+  background: color-mix(in srgb, var(--border) 65%, var(--card));
+  border: 1px solid rgba(0,0,0,0.18);
+  transition: background-color 0.1s ease, box-shadow 0.1s ease, transform 0.08s ease;
+}
+.vm-led-seg.lit-ok   { background: var(--success); box-shadow: 0 0 7px color-mix(in srgb, var(--success) 55%, transparent); }
+.vm-led-seg.lit-warn { background: var(--warning); box-shadow: 0 0 7px color-mix(in srgb, var(--warning) 55%, transparent); }
+.vm-led-seg.lit-err  { background: var(--error);   box-shadow: 0 0 7px color-mix(in srgb, var(--error) 60%, transparent); }
+
+/* 9. RUEDA JOG GIRATORIA (TACTILE NOTCHED VENTILATOR KNOB) */
+.vm-jog {
+  display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+  border-radius: 14px; background: var(--content); border: 1.5px solid var(--border);
+}
+.vm-jog-wheel {
+  position: relative; width: 46px; height: 46px; flex-shrink: 0;
+  cursor: ns-resize; touch-action: none;
+}
+.vm-jog-wheel svg { width: 100%; height: 100%; display: block; }
+.vm-jog-readout {
+  flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0;
+}
+.vm-jog-num {
+  font-family: var(--vm-f-mono); font-size: 0.88rem; font-weight: 800; color: var(--primary); line-height: 1.05;
+}
+.vm-jog-sub { font-size: 0.62rem; color: var(--muted-foreground); }
+
+/* 10. CONTROL DUAL FINO / GRUESO (VENTILADOR PRO: −5 / −1 / +1 / +5) */
+.vm-dual {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.vm-dual-row {
+  display: grid; grid-template-columns: 34px 28px 1fr 28px 34px; gap: 3px; align-items: center;
+}
+.vm-dual-btn {
+  height: 24px; border-radius: 7px !important; border: 1.5px solid var(--border);
+  background: var(--card); color: var(--foreground);
+  font-family: var(--vm-f-mono); font-size: 0.68rem; font-weight: 800;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: border-color 0.12s, color 0.12s, background-color 0.12s;
+}
+.vm-dual-btn:hover { border-color: var(--primary); color: var(--primary); }
+.vm-dual-btn.big { background: var(--content); color: var(--primary); }
+.vm-dual-bar {
+  position: relative; height: 24px; border-radius: 7px; border: 1.5px solid var(--border);
+  background: var(--card); overflow: hidden; cursor: ew-resize; touch-action: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.vm-dual-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: var(--primary); opacity: 0.24; pointer-events: none;
+}
+.vm-dual-val {
+  position: relative; z-index: 2; font-family: var(--vm-f-mono); font-size: 0.76rem;
+  font-weight: 800; color: var(--foreground); pointer-events: none;
+}

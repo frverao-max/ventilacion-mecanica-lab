@@ -62,9 +62,11 @@
     }
     .knob-card:hover { border-color: var(--primary); }
     .knob-card.flash { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 30%, transparent); }
-    .mon-flash { animation: flashPulse 0.85s ease-out; }
+    .mon-flash { animation: flashPulse 5.0s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes flashPulse {
-      0% { box-shadow: 0 0 0 2px var(--primary); }
+      0%   { box-shadow: 0 0 0 0px var(--primary); }
+      8%   { box-shadow: 0 0 0 2.5px var(--primary), 0 0 20px 2px color-mix(in srgb, var(--primary) 42%, transparent); }
+      52%  { box-shadow: 0 0 0 2px var(--primary), 0 0 14px 1px color-mix(in srgb, var(--primary) 30%, transparent); }
       100% { box-shadow: 0 0 0 0 transparent; }
     }
     canvas { display: block; width: 100%; height: 100%; }
@@ -81,7 +83,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/vm-design-system.css" />
-  <link rel="stylesheet" href="../assets/vm-live-feedback.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col text-sm">
 
@@ -598,8 +599,8 @@
         <!-- ALWAYS-VISIBLE LIVE CHANGE EXPLAINER (FIXED 138px HEIGHT — 0px SHIFT!) -->
         <div id="change-feed" class="bg-[var(--content)] border-2 border-[var(--primary)]/60 rounded-xl p-2.5 h-[138px] min-h-[138px] max-h-[138px] flex flex-col gap-1.5 overflow-hidden" data-tip="live_feed">
           <div class="flex items-center justify-between gap-1 shrink-0">
-            <span class="text-xs font-extrabold text-[var(--primary)]">⚡ Qué pasó con tu cambio</span>
-            <span id="feed-badge" class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)] truncate max-w-[44%]">Inicio</span>
+            <span class="text-xs font-extrabold text-[var(--primary)] whitespace-nowrap">⚡ Cambio en vivo</span>
+            <span id="feed-badge" class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)] truncate max-w-[56%]">Inicio</span>
           </div>
           <div id="feed-body" class="text-xs leading-relaxed text-[var(--foreground)] flex-1 overflow-y-auto pr-1">
             Mueve cualquier perilla o botón de la izquierda y aquí te explicaré paso a paso <strong>qué cambió</strong> y <strong>dónde mirarlo</strong>.
@@ -941,10 +942,15 @@
 
   function setBar(barId, valId, pct, txt, colorVar) {
     const b = document.getElementById(barId), v = document.getElementById(valId);
+    const prevTxt = v.textContent;
     b.style.width = `${Math.max(5, Math.min(100, pct))}%`;
     b.style.background = `var(${colorVar})`;
     v.textContent = txt;
     v.style.color = colorVar === '--error' ? 'var(--error)' : (colorVar === '--warning' ? 'var(--warning)' : 'var(--foreground)');
+    if (prevTxt && prevTxt !== txt) {
+      const card = v.closest('[id^="card-fx-"]');
+      if (card) flashCard(card.id);
+    }
   }
 
   function setVerdict(statusTxt, statusCol, title, body) {
@@ -1624,7 +1630,7 @@
       drawMuscularDiaphragm(ctx, cx, cy + ry * 0.85, rx * 1.15, inRel ? 0.1 : 0.35 + Math.sin(st.t * 2.2) * 0.12, false);
       drawHexMeshInsideLung(ctx, cx - 5, cy, -1, rx, ry, { basalCollapse: aprvCollapse, stress: aprvStress, hexR: 8.5, t: st.t });
       drawHexMeshInsideLung(ctx, cx + 5, cy, 1, rx, ry, { basalCollapse: aprvCollapse, stress: aprvStress, hexR: 8.5, t: st.t });
-      drawAnatomicalAirway(ctx, cx, 24, cy - ry * 0.38, rx, {
+      drawAnatomicalAirway(ctx, cx, 36, cy - ry * 0.36, rx, {
         flowDir: inRel ? -1 : 1,
         valveState: inRel ? 'release' : 'high',
         t: st.t
@@ -1649,7 +1655,7 @@
 
     ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
     ctx.font = `bold ${Math.round(11 * fs)}px sans-serif`; ctx.textAlign = 'left';
-    const leg1 = '━━ APRV (arriba ~90%)';
+    const leg1 = `━━ APRV (arriba ${pctHigh}%)`;
     ctx.fillStyle = tc.c1; ctx.fillText(leg1, padL + 4, 14);
     const leg1W = ctx.measureText(leg1).width;
     ctx.fillStyle = tc.warning; ctx.fillText('█ Fase de Liberación (cae para botar CO₂)', padL + leg1W + 14, 14, Math.max(80, pw - leg1W - 18));
@@ -2439,6 +2445,5 @@
 })();
 </script>
 <script src="../assets/vm-controls-engine.js"></script>
-  <script src="../assets/vm-live-feedback.js" defer></script>
 </body>
 </html>

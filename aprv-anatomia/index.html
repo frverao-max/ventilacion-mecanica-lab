@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="grafito">
+<html lang="es" data-theme="grafito" data-vm-default="uci_grafito">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -306,6 +306,7 @@
       .pressure-battle, .zone-grid { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="stylesheet" href="../assets/vm-design-system.css" />
 </head>
 <body>
   <div class="shell">
@@ -1331,11 +1332,13 @@
     requestAnimationFrame(loop);
   }
   window.addEventListener('resize', render);
+  window.addEventListener('themechange', render);
 
   render();
   requestAnimationFrame(loop);
 })();
 </script>
+<script src="../assets/vm-controls-engine.js"></script>
 <script src="../assets/vm-live-feedback.js" defer></script>
 </body>
 </html>

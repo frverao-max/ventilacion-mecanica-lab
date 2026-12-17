@@ -188,20 +188,21 @@
 }
 
 /* ============================================================================
-   VENTANA EMERGENTE INFERIOR DE CASCADA (COMPACTA, 6,8 s, PAUSA AL HOVER)
+   VENTANA EMERGENTE INFERIOR DERECHA DE CASCADA (COMPACTA, 6,8 s, PAUSA AL HOVER)
    ============================================================================ */
 #vmfb-popup {
   position: fixed;
-  left: 50%;
+  right: 16px;
+  left: auto;
   bottom: 14px;
-  transform: translate(-50%, 24px);
+  transform: translateY(24px);
   z-index: 9600;
-  width: min(620px, calc(100vw - 24px));
+  width: min(460px, calc(100vw - 24px));
   background: var(--card, #10151D);
-  border: 2px solid #2DD4BF;
+  border: 2px solid var(--primary, #2DD4BF);
   border-radius: 12px;
-  padding: 10px 13px 12px;
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.62), 0 0 24px rgba(45, 212, 191, 0.20);
+  padding: 9px 12px 11px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.56), 0 0 22px rgba(45, 212, 191, 0.18);
   color: var(--foreground, var(--fg, #F1F5F9));
   opacity: 0;
   pointer-events: none;
@@ -211,7 +212,7 @@
 }
 #vmfb-popup.show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
   pointer-events: auto;
 }
 .vmfb-p-head {
