@@ -92,17 +92,31 @@ def get_git_history():
 # ---------------------------------------------------------------------
 CODE_MODULES = [
     ("assets/vm-design-system.css", "css",
-     "Sistema de Diseño Compartido — 5 Estilos Visuales del Estudio Total (Lino & Jade, Pergamino, Noche Cálida, Grafito Cómic, Grafito Boceto)"),
+     "Sistema de Diseño Compartido v3.0 — 8 Paletas, 6 Tipografías y 4 Tamaños Estables (0 px layout shift)"),
     ("assets/vm-controls-engine.js", "javascript",
-     "Motor Compartido de Controles Interactivos (6 arquitecturas: Barra Táctil, Dial Braun, Botonera, Arco 180°, Píldoras, Mix Grafito + Acuarela Botánica)"),
+     "Motor Compartido de Controles Interactivos v3.0 — 10 Arquitecturas (Barra Táctil, Fader, LED, Dial Braun, Arco 180°, Jog, Doble Paso, Teclado, Chips, Mix Grafito)"),
+    ("assets/vm-live-feedback.css", "css",
+     "Estilos de Retroalimentación Viva — Barra fija de cambios y ventana emergente acoplada sin desplazar curvas"),
+    ("assets/vm-live-feedback.js", "javascript",
+     "Motor de Retroalimentación Causa → Efecto en Tiempo Real (con guardas anti-colisión)"),
+    ("assets/vm-clinical-suite.css", "css",
+     "Estilos de la Suite Clínica PB-980 / Hamilton (Bezel inferior, Dock de 6 Asincronías, Banner de Alarmas, HUD OSCE y Consola Modal)"),
+    ("assets/vm-clinical-suite.js", "javascript",
+     "Motor Clínico Unificado — Pausas Insp/Esp físicas, O₂ 100%, 6 Asincronías + IntelliSync+, ASV (Otis 1950 + Mead), Alarmas reales, Calibración SST y 6 Casos OSCE"),
     ("pb980/index.html", "html",
-     "Simulador 1 · PB-980 / Hamilton Beca (Reclutamiento PEEP automático, umbral sobredistensión PEEP 18, paradoja FR→CO₂, capnografía, tendencias SpO₂/CO₂)"),
-    ("aprv-basico/index.html", "html",
-     "Simulador 2 · APRV Paso a Paso en 5 Pasos (Sano → SDRA → APRV + 4 Pilares, Liberación, Calculadora 4 Perillas, Corte 75% + Malla de Mead, Peligros)"),
-    ("aprv/index.html", "html",
-     "Simulador 3 · APRV / TCAV™ UCI Avanzado (PIA/Ptp Pac A vs B, DO₂, POCUS de VD, SDRA focal no reclutable, Pendelluft oculto, Drop & Stretch)"),
+     "Simulador 1 · PB-980 / Hamilton Beca (Modelo Rodrigo: reclutamiento PEEP automático, umbral sobredistensión, paradoja FR→CO₂, Suite Clínica completa)"),
     ("index.html", "html",
-     "Simulador 4 · Simulador General Multi-Modo v2.0 (VCV, PCV, PRVC, PSV, CPAP, APRV, Davenport, Poder Mecánico 5 comp., Cisatracurio, 8 alarmas)"),
+     "Simulador 2 · Simulador General Multi-Modo v2.0 (VCV, PCV, PRVC, PSV, CPAP, APRV, Davenport, Poder Mecánico, Cisatracurio y Suite Clínica)"),
+    ("aprv-basico/index.html", "html",
+     "Simulador 3 · APRV Paso a Paso en 6 Pasos (Sano → SDRA → APRV, física continua Paw vs Palv, retroceso elástico, regla fija 16 s, corte 75% y Malla de Mead)"),
+    ("aprv/index.html", "html",
+     "Simulador 4 · APRV / TCAV™ UCI Avanzado (PIA/Ptp Pac A vs B, DO₂, POCUS VD, SDRA focal, Pendelluft oculto, pulmón continuo RC y Suite Clínica)"),
+    ("aprv-monitor/index.html", "html",
+     "Simulador 5 · Monitor Ventilatorio APRV RC (3 curvas, regla fija en segundos reales anti-mareo, Paw vs Palv punteada roja, auto-escala de flujo y Suite Clínica)"),
+    ("aprv-beca/index.html", "html",
+     "Simulador 6 · APRV Beca v2.4 (Cabina PB-980 BiLevel / Hamilton, Sano vs Enfermo en vivo, Paw vs Palv, modelo Rodrigo en APRV y Suite Clínica)"),
+    ("aprv-anatomia/index.html", "html",
+     "Simulador 7 · Atlas Fisiopatológico APRV (Ventilador Paw/Palv RC → Corrugado → TOT Poiseuille → 3 Zonas asimétricas → Zonas de West Pa vs PA vs Pv → DO₂)"),
     ("data/simuladores_catalogo.json", "json",
      "Catálogo Estructurado JSON de los 8 Ecosistemas / 9 Simuladores Externos Auditados"),
     ("data/experimentos_respuestas.csv", "csv",
@@ -110,7 +124,7 @@ CODE_MODULES = [
     ("data/experimentos_aprv_externos.csv", "csv",
      "Dataset Empírico Completo #2 — 31 Combinaciones APRV Medidas en Vivo (RTMaven, SMV Vento, VentSim)"),
     ("scripts/compile_master_book.py", "python",
-     "Script Compilador Regenerable de este Libro Maestro (HTML/PDF + Markdown puro)")
+     "Script Compilador Regenerable de este Libro Maestro Edición 2.0 (HTML/PDF + Markdown puro)")
 ]
 
 code_entries = []
@@ -138,13 +152,13 @@ GALLERY = [
 git_rows = get_git_history()
 
 # ---------------------------------------------------------------------
-# 3. ASSEMBLE FULL BOOK STRUCTURE
+# 3. ASSEMBLE FULL BOOK STRUCTURE (EDICIÓN 2.0 — 11 PARTES)
 # ---------------------------------------------------------------------
 BLOCKS = []
 
 # PARTE I
 BLOCKS.append(('part', 'parte-1', 'PARTE I', 'Ingreso a GitHub, Arquitectura y Fichas de Evolución del Proyecto',
-               'Puerta de entrada desde cero para operar el repositorio en cualquier PC o celular, mapa de arquitectura y registro cronológico completo de todas las versiones construidas (v1.0 → actual).'))
+               'Puerta de entrada desde cero para operar el repositorio en cualquier PC o celular, mapa completo de las 11 URLs activas y registro cronológico íntegro de todos los commits (v1.0 → Edición 2.0).'))
 
 BLOCKS.append(('chapter', 'cap-1-1', '1.1 Guía paso a paso para ingresar y trabajar en GitHub y GitHub Pages'))
 BLOCKS.append(('md', """
@@ -158,15 +172,20 @@ GitHub es tu repositorio maestro en la nube con historial infinito de versiones 
 5. **Editar en la nube sin instalar nada:** estando en el repositorio en GitHub, presiona la tecla **`.` (punto)** para abrir el editor completo `github.dev`.
 6. **Recompilar este Libro Maestro tras futuros cambios:** ejecuta `python3 scripts/compile_master_book.py`.
 
-### Mapa de URLs públicas activas en GitHub Pages
-| Módulo | Carpeta / Archivo | URL Pública HTTPS | Público |
-| --- | --- | --- | --- |
-| **Simulador 1 · Beca** | `pb980/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/pb980/` | Clases de beca (PB-980 / Hamilton, PEEP auto-reclutamiento) |
-| **Simulador 2 · APRV 5 Pasos** | `aprv-basico/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-basico/` | Aprendizaje guiado desde Pulmón Sano → SDRA → APRV |
-| **Simulador 3 · APRV UCI Pro** | `aprv/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv/` | Entrenamiento UCI (PIA/Ptp, POCUS VD, DO₂, Drop & Stretch) |
-| **Simulador 4 · General 6 Modos** | `index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/` | Laboratorio integral (VCV, PCV, PRVC, PSV, CPAP, APRV) |
-| **Libro Maestro Interactivo** | `libro/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/libro/` | Este Libro completo con barra lateral, buscador y código |
-| **Estudio Visual (Interno)** | `estilo/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/estilo/` | Uso privado para explorar paletas y controles |
+### Mapa de URLs públicas activas en GitHub Pages (11 recursos)
+| # | Módulo | Carpeta / Archivo | URL Pública HTTPS | Propósito |
+| --- | --- | --- | --- | --- |
+| **1** | **PB-980 / Hamilton Beca** *(Modelo Rodrigo)* | `pb980/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/pb980/` | Clases de beca: PEEP auto-reclutamiento, sobredistensión, Suite Clínica + 6 Asincronías + ASV + OSCE |
+| **2** | **Simulador General v2.0 (6 Modos)** | `index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/` | Laboratorio integral (VCV, PCV, PRVC, PSV, CPAP, APRV, Davenport, Poder Mecánico + Suite Clínica) |
+| **3** | **APRV Paso a Paso (6 Pasos)** | `aprv-basico/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-basico/` | Aprendizaje guiado Sano → SDRA → APRV, Paw vs Palv, retroceso elástico y corte 75% |
+| **4** | **Simulador APRV / TCAV™ Pro** | `aprv/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv/` | Entrenamiento UCI (PIA/Ptp, POCUS VD, DO₂, P-SILI, Pendelluft + Suite Clínica) |
+| **5** | **Monitor Ventilatorio APRV RC** | `aprv-monitor/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-monitor/` | 3 curvas (Paw+Palv, Flujo, Volumen), regla fija anti-mareo 16 s y Suite Clínica |
+| **6** | **APRV Beca v2.4 (Sano vs Enfermo)** | `aprv-beca/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-beca/` | Cabina compacta PB-980 BiLevel/Hamilton, Sano vs Enfermo, modelo Rodrigo y Suite Clínica |
+| **7** | **Atlas Fisiopatológico APRV (West)** | `aprv-anatomia/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-anatomia/` | Ventilador (Paw/Palv RC) → TOT → 3 Zonas → Zonas de West (`Pa vs PA vs Pv`) → `DO₂` |
+| **8** | **Libro Maestro Interactivo v2.0** | `libro/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/libro/` | Este Libro completo con barra lateral, buscador, PDF y código íntegro |
+| **9** | **Configurador de Identidad Visual** | `estilo/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/estilo/` | Estudio de paletas, tipografías y arquitecturas de controles |
+| **10** | **Catálogo de Tipografías** | `tipografia/index.html` | `https://frverao-max.github.io/ventilacion-mecanica-lab/tipografia/` | Comparador de familias tipográficas clínicas y editoriales |
+| **11** | **Repositorio Maestro GitHub** | `/` | `https://github.com/frverao-max/ventilacion-mecanica-lab` | Código fuente, apuntes `docs/`, datasets `data/` y documentos `word/` |
 """))
 
 BLOCKS.append(('chapter', 'cap-1-2', '1.2 Fichas de Evolución Completa del Proyecto (Historial de Commits v1.0 → Actual)'))
@@ -239,47 +258,56 @@ BLOCKS.append(('md', read_doc_body('docs/14_auditoria_simuladores_aprv.md')))
 BLOCKS.append(('chapter', 'cap-5-3', '5.3 Dataset Completo: 31 Corridas Empíricas de APRV en Vivo'))
 BLOCKS.append(('csv', 'Tabla Completa de 31 Corridas APRV (data/experimentos_aprv_externos.csv)', 'data/experimentos_aprv_externos.csv'))
 
-# PARTE VI: HOJA DE RUTA FASE 2 & INTEGRACIÓN WEB
-BLOCKS.append(('part', 'parte-6', 'PARTE VI', 'Hoja de Ruta Fase 2 e Integración en Tu Futura Página Web',
-               'Plan accionable para llevar el ecosistema al siguiente nivel (limpieza de duplicados, farmacología UCI paralela, aviso docente) y códigos listos para pegar o incrustar los 4 simuladores en tu futura web.'))
+# PARTE VI: EVOLUCIÓN APRV AVANZADA (PAW VS PALV, REGLA FIJA, BECA & ATLAS WEST)
+BLOCKS.append(('part', 'parte-6', 'PARTE VI', 'Física Continua APRV (Paw vs Palv), Regla Fija Anti-Mareo y Atlas Vascular (West)',
+               'Cómo resolvimos el mareo de la escala elástica mediante regla fija de 16 s, por qué la liberación APRV NO es un golpe violento 0→28 (física periódica RC y retroceso elástico ◯→○→◯ ≠ ◯→·→◯), el modelo automático de Rodrigo en APRV Beca y la batalla vascular Pa vs PA vs Pv → DO₂.'))
+BLOCKS.append(('chapter', 'cap-6-1', '6.1 Física Continua RC (Paw vs Palv), Regla Fija, Modelo Rodrigo y Atlas de West'))
+BLOCKS.append(('md', read_doc_body('docs/15_aprv_fisica_continua_palv_regla_fija_west.md')))
 
-BLOCKS.append(('chapter', 'cap-6-1', '6.1 Hoja de Ruta Fase 2 (Mejoras Priorizadas)'))
-BLOCKS.append(('md', """
-| Prioridad | Hito de Fase 2 | Impacto Directo |
-| --- | --- | --- |
-| **P1 (5 min)** | Convertir `simulator/index.html` en redirección limpia hacia `../` y actualizar `README.md`. | Elimina 100% la duplicidad de código espejo y alinea la portada del repo. |
-| **P2 (10 min)** | Agregar pie de página discreto con aviso educativo (*"Uso exclusivamente docente, no cálculo clínico real"*) en los 4 simuladores. | Resguardo ético y docente antes de compartir con becados o incrustar en tu web. |
-| **P3 (Fase 2)** | Implementar módulo de **Farmacología UCI paralela** (Noradrenalina/Vasopresina, Opioides/Fentanilo, Sedantes, BNM) en `pb980/` y `aprv/`. | Permite enseñar cómo los fármacos alteran `MAP`, *drive* respiratorio (`Pmus`/`P-SILI`) y retorno venoso. |
-| **P4 (Fase 2)** | Extraer visor de Gasometría (`vm-abg.js`) y popovers (`vm-popovers.js`) a `assets/`. | Unifica mantenimiento si el proyecto supera los 4 simuladores. |
-| **P5 (Web)** | Conectar las 4 URLs canónicas (tarjetas o `<iframe>`) en tu nueva página web o subdominio `sim.tudominio.cl`. | Pone el laboratorio completo en producción bajo tu marca docente. |
-"""))
+# PARTE VII: SUITE CLÍNICA PB-980 / HAMILTON, 6 ASINCRONÍAS + INTELLISYNC+, ASV Y CASOS OSCE
+BLOCKS.append(('part', 'parte-7', 'PARTE VII', 'Suite Clínica PB-980 / Hamilton, 6 Asincronías en Vivo, ASV (Otis) y Casos OSCE',
+               'Réplica funcional clean-room de la consola clínica real: pausas físicas inspiratoria/espiratoria, O₂ 100%, alarmas configurables, calibración pre-uso SST, modo ASV (Otis + Mead con Ventana de Seguridad), 6 asincronías inyectables + IntelliSync+ y 6 casos clínicos evolutivos con puntaje 0–100.'))
+BLOCKS.append(('chapter', 'cap-7-1', '7.1 Consola Clínica, Pausas Físicas, ASV (Otis+Mead), 6 Asincronías + IntelliSync+ y Casos OSCE'))
+BLOCKS.append(('md', read_doc_body('docs/16_suite_clinica_pb980_hamilton_asincronias_asv_osce.md')))
 
-BLOCKS.append(('chapter', 'cap-6-2', '6.2 Códigos Listos para Pegar en Tu Futura Página Web (Tarjetas + Iframe)'))
-BLOCKS.append(('snippet', 'HTML listo para pegar: Portada de 4 Tarjetas + Simulador Incrustado (<iframe>)', 'html',
-"""<!-- OPCIÓN 1: GRILLA DE 4 TARJETAS (COPIAR Y PEGAR EN TU WEB) -->
-<section style="max-width:1040px;margin:2rem auto;font-family:sans-serif;color:#111418;">
+# PARTE VIII: BENCHMARK DE MERCADO, LECCIONES DE INGENIERÍA E INTEGRACIÓN WEB
+BLOCKS.append(('part', 'parte-8', 'PARTE VIII', 'Benchmark de Mercado, Lecciones de Ingeniería e Integración Web',
+               'Comparativa honesta frente a xLung, VenTrainer, ASL 5000 e ICU360, aprendizajes de estabilidad visual (0 px shift) y verificación en vivo, más códigos listos para incrustar los simuladores en tu página web.'))
+
+BLOCKS.append(('chapter', 'cap-8-1', '8.1 Benchmark de Mercado, Studio Personalization v3.0 y Lecciones de Ingeniería'))
+BLOCKS.append(('md', read_doc_body('docs/17_benchmark_mercado_y_lecciones_ingenieria.md')))
+
+BLOCKS.append(('chapter', 'cap-8-2', '8.2 Códigos Listos para Pegar en Tu Futura Página Web (Tarjetas + Iframe)'))
+BLOCKS.append(('snippet', 'HTML listo para pegar: Portada de Tarjetas + Simulador Incrustado (<iframe>)', 'html',
+"""<!-- OPCIÓN 1: GRILLA DE TARJETAS (COPIAR Y PEGAR EN TU WEB) -->
+<section style="max-width:1100px;margin:2rem auto;font-family:sans-serif;color:#111418;">
   <h2 style="margin-bottom:0.4rem;color:#2C7A5B;">Simuladores Interactivos de Ventilación Mecánica</h2>
-  <p style="margin-top:0;color:#4B5563;">Ruta docente progresiva · Funciona en PC y celular.</p>
+  <p style="margin-top:0;color:#4B5563;">Ruta docente progresiva con Suite Clínica PB-980/Hamilton, 6 Asincronías y Casos OSCE.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">
     <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/pb980/" target="_blank" rel="noopener"
        style="padding:16px;border:2px solid #2C7A5B;border-radius:16px;background:#FBF8F3;text-decoration:none;color:inherit;">
       <strong style="color:#2C7A5B;">1 · Beca PB-980 / Hamilton</strong>
-      <p style="font-size:13px;color:#4B5563;">Reclutamiento PEEP automático, sobredistensión y paradoja FR→CO₂.</p>
-    </a>
-    <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-basico/" target="_blank" rel="noopener"
-       style="padding:16px;border:2px solid #2C7A5B;border-radius:16px;background:#FBF8F3;text-decoration:none;color:inherit;">
-      <strong style="color:#2C7A5B;">2 · APRV Paso a Paso (5 Pasos)</strong>
-      <p style="font-size:13px;color:#4B5563;">Pulmón Sano → SDRA → APRV, origen, 4 perillas, corte 75% y peligros.</p>
-    </a>
-    <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv/" target="_blank" rel="noopener"
-       style="padding:16px;border:2px solid #C78B28;border-radius:16px;background:#FBF8F3;text-decoration:none;color:inherit;">
-      <strong style="color:#A66F17;">3 · APRV / TCAV™ Avanzado</strong>
-      <p style="font-size:13px;color:#4B5563;">PIA/Ptp, POCUS VD, DO₂, SDRA focal y Drop &amp; Stretch.</p>
+      <p style="font-size:13px;color:#4B5563;">Reclutamiento PEEP automático, sobredistensión, Pausas, ASV, 6 Asincronías y Casos OSCE.</p>
     </a>
     <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/" target="_blank" rel="noopener"
        style="padding:16px;border:2px solid #C78B28;border-radius:16px;background:#FBF8F3;text-decoration:none;color:inherit;">
-      <strong style="color:#A66F17;">4 · Laboratorio 6 Modos</strong>
-      <p style="font-size:13px;color:#4B5563;">VCV, PCV, PRVC, PSV, CPAP, APRV, Davenport y Poder Mecánico.</p>
+      <strong style="color:#A66F17;">2 · Laboratorio 6 Modos v2.0</strong>
+      <p style="font-size:13px;color:#4B5563;">VCV, PCV, PRVC, PSV, CPAP, APRV, Davenport, Poder Mecánico y Suite Clínica.</p>
+    </a>
+    <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-basico/" target="_blank" rel="noopener"
+       style="padding:16px;border:2px solid #2C7A5B;border-radius:16px;background:#FBF8F3;text-decoration:none;color:inherit;">
+      <strong style="color:#2C7A5B;">3 · APRV Paso a Paso (6 Pasos)</strong>
+      <p style="font-size:13px;color:#4B5563;">Sano → SDRA → APRV, Paw vs Palv, retroceso elástico, corte 75% y peligros.</p>
+    </a>
+    <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-beca/" target="_blank" rel="noopener"
+       style="padding:16px;border:2px solid #2C7A5B;border-radius:16px;background:#FBF8F3;text-decoration:none;color:inherit;">
+      <strong style="color:#2C7A5B;">4 · APRV Beca (Sano vs Enfermo)</strong>
+      <p style="font-size:13px;color:#4B5563;">Cabina PB-980 BiLevel/Hamilton, regla fija 16 s, Paw vs Palv y modelo Rodrigo.</p>
+    </a>
+    <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-anatomia/" target="_blank" rel="noopener"
+       style="padding:16px;border:2px solid #C78B28;border-radius:16px;background:#FBF8F3;text-decoration:none;color:inherit;">
+      <strong style="color:#A66F17;">5 · Atlas Fisiopatológico APRV</strong>
+      <p style="font-size:13px;color:#4B5563;">Ventilador → TOT → 3 Zonas asimétricas → Zonas de West (Pa vs PA vs Pv) → DO₂.</p>
     </a>
   </div>
   <p style="font-size:12px;color:#6B7280;margin-top:12px;">
@@ -290,47 +318,48 @@ BLOCKS.append(('snippet', 'HTML listo para pegar: Portada de 4 Tarjetas + Simula
 <!-- OPCIÓN 2: INCRUSTAR UN SIMULADOR EN VIVO CON IFRAME -->
 <div style="border:2px solid #D5CAB8;border-radius:18px;overflow:hidden;background:#F3EDE4;">
   <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#FBF8F3;border-bottom:1px solid #D5CAB8;font-family:sans-serif;font-size:13px;">
-    <strong>APRV Paso a Paso · Simulador Interactivo</strong>
-    <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-basico/" target="_blank" rel="noopener" style="color:#2C7A5B;font-weight:700;text-decoration:none;">Abrir pantalla completa ↗</a>
+    <strong>PB-980 / Hamilton Beca · Simulador Interactivo</strong>
+    <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/pb980/" target="_blank" rel="noopener" style="color:#2C7A5B;font-weight:700;text-decoration:none;">Abrir pantalla completa ↗</a>
   </div>
-  <iframe src="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-basico/"
-          title="APRV Paso a Paso" style="width:100%;height:86vh;border:0;display:block;" loading="lazy"></iframe>
+  <iframe src="https://frverao-max.github.io/ventilacion-mecanica-lab/pb980/"
+          title="PB-980 / Hamilton Beca" style="width:100%;height:88vh;border:0;display:block;" loading="lazy"></iframe>
 </div>"""))
 
-# PARTE VII: ESTÉTICA AL FINAL DE LA TEORÍA
-BLOCKS.append(('part', 'parte-7', 'PARTE VII', 'Estética, Dirección de Arte, Identidad Visual y Galería',
-               'El proceso de diseño que nos sacó de la estética oscura estándar para consolidar 5 estilos propios, 6 arquitecturas de controles interactivos y pulmones en Acuarela Botánica + Malla de Mead.'))
+# PARTE IX: ESTÉTICA Y GALERÍA
+BLOCKS.append(('part', 'parte-9', 'PARTE IX', 'Estética, Dirección de Arte, Identidad Visual y Galería',
+               'Evolución visual desde la dirección de arte propia hasta Studio Personalization v3.0 (8 paletas, 6 tipografías, 4 tamaños sin salto de layout y 10 arquitecturas de controles interactivos).'))
 
-BLOCKS.append(('chapter', 'cap-7-1', '7.1 Identidad Visual Consolidada (5 Estilos + 6 Controles)'))
+BLOCKS.append(('chapter', 'cap-9-1', '9.1 Identidad Visual Consolidada (8 Paletas + 6 Tipografías + 10 Controles)'))
 BLOCKS.append(('md', """
-### Los 5 Estilos del Estudio Total (`assets/vm-design-system.css`)
-1. **★ Lino & Jade (Defecto):** Fondo `#F3EDE4`, Tarjeta `#FBF8F3`, Jade `#2C7A5B`, Ocre `#C78B28`, Terracota `#CF5637`, Flat Bold `2.2px`, tipografía `Fraunces` + `Barlow` + `IBM Plex Mono`, tinta `#111418`, Pill-Card (`26px`/`16px`/`999px`).
-2. **Pergamino & Jade:** Fondo cálido `#F6EFE0` + textura *Grain*, títulos `Outfit`, formas orgánicas `18px`.
+### Paletas y Estilos del Estudio (`assets/vm-design-system.css`)
+1. **★ Lino & Jade (Defecto):** Fondo `#F3EDE4`, Tarjeta `#FBF8F3`, Jade `#2C7A5B`, Ocre `#C78B28`, Terracota `#CF5637`, tipografía `Fraunces` + `Barlow` + `IBM Plex Mono`.
+2. **Pergamino & Jade:** Fondo cálido `#F6EFE0` + textura *Grain*, títulos `Outfit`, formas orgánicas.
 3. **Noche Cálida & Menta:** Nocturno cálido `#171612` con acento menta `#48B88C`.
-4. **Grafito & Tinta (Cómic SoR4):** Acero grafito `#28303B` / `#43505E` con amarillo `#F6C84C`, cian `#54E3E0`, coral `#EF685A`, `Barlow Condensed Italic` y sombras sólidas `4px 4px 0 #0D1014`.
+4. **Grafito & Tinta (Cómic SoR4):** Acero grafito `#28303B` con amarillo `#F6C84C`, cian `#54E3E0`, coral `#EF685A` y `Barlow Condensed Italic`.
 5. **Grafito Boceto (Claro):** Papel boceto `#ECE5D6` con tinta `#1C1E22` de alto contraste.
+6. **UCI Obsidiana · Cobalto Marino · Salvia Clínica:** Paletas hospitalarias de alto contraste integradas en el panel `🎨 Personalizar ▾`.
 
-### Las 6 Arquitecturas de Controles (`assets/vm-controls-engine.js`)
-**Barra Táctil Directa** *(defecto)* · **Dial Braun** · **Botonera Rápida** · **Arco 180° Cockpit** · **Píldoras 1-Toque** · **Mix Grafito (Cómic)**.
+### Las 10 Arquitecturas de Controles (`assets/vm-controls-engine.js`)
+**Barra Táctil Directa** · **Fader Mezcladora** · **Barra LED** · **Dial Braun** · **Arco 180°** · **Rueda Jog** · **Botones Doble Paso** · **Teclado Numérico** · **Chips Rápidos** · **Mix Grafito**.
 """))
 
-BLOCKS.append(('chapter', 'cap-7-2', '7.2 Galería Visual de Referencias de Arte (Imágenes Reales)'))
+BLOCKS.append(('chapter', 'cap-9-2', '9.2 Galería Visual de Referencias de Arte (Imágenes Reales)'))
 for fname, cap in GALLERY:
     if os.path.exists(os.path.join(LIBRO_IMG, fname)):
         BLOCKS.append(('image', fname, cap))
 
-# PARTE VIII: GLOSARIO COMPLETO
-BLOCKS.append(('part', 'parte-8', 'PARTE VIII', 'Glosario Completo de Siglas en Ventilación Mecánica y APRV',
-               'Diccionario íntegro de todas las siglas mecánicas, gasométricas, hemodinámicas y de APRV/TCAV™.'))
-BLOCKS.append(('chapter', 'cap-8-1', '8.1 Glosario Exhaustivo de Siglas y Términos'))
+# PARTE X: GLOSARIO COMPLETO
+BLOCKS.append(('part', 'parte-10', 'PARTE X', 'Glosario Completo de Siglas en Ventilación Mecánica y APRV',
+               'Diccionario íntegro de todas las siglas mecánicas, gasométricas, hemodinámicas, de asincronías y de APRV/TCAV™.'))
+BLOCKS.append(('chapter', 'cap-10-1', '10.1 Glosario Exhaustivo de Siglas y Términos'))
 BLOCKS.append(('md', read_doc_body('docs/13_glosario_siglas.md')))
 
-# PARTE IX: APÉNDICE DE CÓDIGO FUENTE COMPLETO SIN RECORTES
-BLOCKS.append(('part', 'parte-9', 'PARTE IX · CÓDIGO FUENTE ÍNTEGRO', f'Los {len(code_entries)} Archivos Completos del Ecosistema ({total_code_lines:,} Líneas Sin Recortes)',
-               'Todo el código fuente real de los 4 simuladores clínicos, el motor de diseño, el motor de controles, los datasets y el script compilador — 100% íntegro, sin recortes, con botón "Copiar archivo" individual y botón global "Ocultar código" en la barra lateral para lectura o impresión PDF.'))
+# PARTE XI: APÉNDICE DE CÓDIGO FUENTE COMPLETO SIN RECORTES
+BLOCKS.append(('part', 'parte-11', 'PARTE XI · CÓDIGO FUENTE ÍNTEGRO', f'Los {len(code_entries)} Archivos Completos del Ecosistema ({total_code_lines:,} Líneas Sin Recortes)',
+               'Todo el código fuente real de los 7 simuladores clínicos, la Suite Clínica PB-980/Hamilton, el motor de diseño, controles, retroalimentación viva, datasets y el script compilador — 100% íntegro, sin recortes, con botón "Copiar archivo" individual y botón global "Ocultar código" en la barra lateral para lectura o impresión PDF.'))
 
 for idx_c, (rel, lang, desc, src, lcnt) in enumerate(code_entries, 1):
-    BLOCKS.append(('fullcode', f'code-{idx_c}', f'9.{idx_c} {rel} ({lcnt:,} líneas)', rel, lang, desc, src, lcnt))
+    BLOCKS.append(('fullcode', f'code-{idx_c}', f'11.{idx_c} {rel} ({lcnt:,} líneas)', rel, lang, desc, src, lcnt))
 
 # ---------------------------------------------------------------------
 # 4. MARKDOWN PARSER FOR HTML RENDERING
@@ -400,10 +429,10 @@ def inline_html(text):
 # 5. GENERATE PURE MARKDOWN MASTER BOOK (ZERO CUTS!)
 # ---------------------------------------------------------------------
 md_out = [
-    "# LIBRO MAESTRO — VENTILACIÓN MECÁNICA LAB (Íntegro Sin Recortes)",
+    "# LIBRO MAESTRO — VENTILACIÓN MECÁNICA LAB · EDICIÓN 2.0 (Íntegro Sin Recortes)",
     "",
     f"> **Compilado automáticamente:** {datetime.now().strftime('%Y-%m-%d')} · **Repositorio:** `frverao-max/ventilacion-mecanica-lab`",
-    f"> **Alcance:** 9 Partes · 15 documentos técnicos · 82 corridas empíricas CSV · {len(code_entries)} archivos completos de código fuente ({total_code_lines:,} líneas sin recortes).",
+    f"> **Alcance:** 11 Partes · 18 documentos técnicos · 82 corridas empíricas CSV · 7 simuladores clínicos + Suite Clínica PB-980/Hamilton · {len(code_entries)} archivos completos de código fuente ({total_code_lines:,} líneas sin recortes).",
     "> **Regenerable con:** `python3 scripts/compile_master_book.py`",
     "",
     "---",
@@ -443,7 +472,7 @@ def build_html(embed_base64=False):
         k = b[0]
         if k == 'part':
             _, pid, plabel, ptitle, pintro = b
-            is_code_part = (pid == 'parte-9')
+            is_code_part = (pid == 'parte-11')
             nav_list.append(('part', pid, f"{plabel} · {ptitle}", is_code_part))
             cls = "part-banner code-section" if is_code_part else "part-banner"
             html_chunks.append(
@@ -727,11 +756,11 @@ def build_html(embed_base64=False):
     <aside id="sb" class="sidebar">
       <div class="sb-head">
         <div class="sb-brand">
-          <span>📘 Libro Maestro VM</span>
+          <span>📘 Libro Maestro VM v2.0</span>
           <button class="btn" onclick="toggleTheme()" title="Modo Día / Noche">☾ / ☀</button>
         </div>
-        <div class="sb-sub">9 Partes · {len(nav_list)} secciones · {len(code_entries)} archivos completos ({total_code_lines:,} líneas sin recortes)</div>
-        <input id="nav-search" class="sb-search" type="search" placeholder="Buscar en índice (xLung, APRV, PEEP, código)..." />
+        <div class="sb-sub">11 Partes · {len(nav_list)} secciones · {len(code_entries)} archivos completos ({total_code_lines:,} líneas sin recortes)</div>
+        <input id="nav-search" class="sb-search" type="search" placeholder="Buscar (APRV, Palv, ASV, IntelliSync+, OSCE, SST)..." />
         <div id="search-hits"></div>
         <div class="sb-tools">
           <button id="btn-toggle-code" class="btn" data-active="false" onclick="toggleCode()">👁 Ocultar código</button>
@@ -746,8 +775,8 @@ def build_html(embed_base64=False):
     <main class="content">
       <div class="hero-stats">
         <div class="stat-card"><div class="stat-num">8 / 9</div><div class="stat-lbl">Ecosistemas / Simuladores auditados</div></div>
-        <div class="stat-card"><div class="stat-num">82</div><div class="stat-lbl">Corridas empíricas CSV medidas</div></div>
-        <div class="stat-card"><div class="stat-num">4</div><div class="stat-lbl">Simuladores propios en producción</div></div>
+        <div class="stat-card"><div class="stat-num">7 + Suite</div><div class="stat-lbl">Simuladores propios + Consola PB-980/Hamilton</div></div>
+        <div class="stat-card"><div class="stat-num">6 + 6</div><div class="stat-lbl">Asincronías en vivo + Casos OSCE</div></div>
         <div class="stat-card"><div class="stat-num">{total_code_lines:,}</div><div class="stat-lbl">Líneas de código fuente sin recortes</div></div>
       </div>
       {"".join(html_chunks)}
