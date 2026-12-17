@@ -1,189 +1,318 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="grafito" data-fs="md">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APRV Beca · Simulador Fisiológico (Modelo Rodrigo · PB-980 BiLevel / Hamilton)</title>
+  <title>APRV Beca · Simulador Fisiológico Compacto (PB-980 BiLevel / Hamilton)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #060709;
-      --card: #0D0F12;
-      --card-2: #080A0D;
-      --border: #1E232B;
-      --border-soft: #171B22;
+    /* =========================================================================
+       ESTÉTICA DUAL: GRAFITO UCI (OSCURO) <-> PERGAMINO JADE & OCRE (PERSONAL)
+       ========================================================================= */
+    :root, html[data-theme="grafito"] {
+      --bg: #07090C;
+      --card: #0E1217;
+      --card-2: #090C10;
+      --surface-hover: #141A22;
+      --border: #1F2631;
+      --border-soft: #171D26;
       --fg: #F1F5F9;
-      --muted: #8B95A5;
+      --fg-2: #CBD5E1;
+      --muted: #8B96A8;
       --high: #2DD4BF;
+      --high-bg: rgba(45, 212, 191, 0.13);
       --low: #F59E0B;
+      --low-bg: rgba(245, 158, 11, 0.12);
       --vol: #818CF8;
+      --o2: #60A5FA;
       --ok: #34D399;
+      --ok-bg: rgba(52, 211, 153, 0.13);
       --warn: #F59E0B;
+      --warn-bg: rgba(245, 158, 11, 0.14);
       --err: #F87171;
+      --err-bg: rgba(248, 113, 113, 0.14);
       --over: #C084FC;
-      --track: #1C2129;
+      --over-bg: rgba(192, 132, 252, 0.15);
+      --track: #1D2430;
+      --thumb: #FFFFFF;
+      --grid-major: rgba(255, 255, 255, 0.11);
+      --grid-minor: rgba(255, 255, 255, 0.04);
+      --zero-line: rgba(255, 255, 255, 0.22);
+      --pop-bg: #11161E;
+      --pop-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
     }
+
+    html[data-theme="parchment"] {
+      --bg: #F3EFE6;
+      --card: #FAF7F0;
+      --card-2: #EFEAE0;
+      --surface-hover: #E7E0D3;
+      --border: #D9D0C1;
+      --border-soft: #E4DDD0;
+      --fg: #1F2421;
+      --fg-2: #3A423D;
+      --muted: #656E68;
+      --high: #0F766E;
+      --high-bg: rgba(15, 118, 110, 0.12);
+      --low: #B45309;
+      --low-bg: rgba(180, 83, 9, 0.11);
+      --vol: #4F46E5;
+      --o2: #0369A1;
+      --ok: #15803D;
+      --ok-bg: rgba(21, 128, 61, 0.12);
+      --warn: #B45309;
+      --warn-bg: rgba(180, 83, 9, 0.13);
+      --err: #B91C1C;
+      --err-bg: rgba(185, 28, 28, 0.12);
+      --over: #7E22CE;
+      --over-bg: rgba(126, 34, 206, 0.13);
+      --track: #D6CEBF;
+      --thumb: #0F766E;
+      --grid-major: rgba(31, 36, 33, 0.14);
+      --grid-minor: rgba(31, 36, 33, 0.05);
+      --zero-line: rgba(31, 36, 33, 0.28);
+      --pop-bg: #FFFDF8;
+      --pop-shadow: 0 12px 30px rgba(31, 36, 33, 0.18);
+    }
+
+    html[data-fs="md"] { font-size: 13.5px; }
+    html[data-fs="lg"] { font-size: 15px; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       background: var(--bg);
       color: var(--fg);
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
     }
 
-    body { padding: 14px 16px 26px; }
+    .mono {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
 
-    .app {
-      max-width: 1200px;
+    .title-font {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body { padding: 8px 11px 12px; }
+
+    .shell {
+      max-width: 1540px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 8px;
     }
 
-    /* TOP BAR: SKIN (PB-980 BiLevel vs Hamilton APRV) + PRESETS RODRIGO */
+    /* =========================================================================
+       BARRA SUPERIOR ULTRA-COMPACTA
+       ========================================================================= */
     .topbar {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 15px;
+      padding: 7px 11px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-    .brand { display: flex; flex-direction: column; gap: 2px; }
-    .brand-title { font-size: 15.5px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--high-bg);
+      border: 1px solid var(--high);
+      color: var(--high);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-txt { min-width: 0; }
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.2;
+    }
 
-    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
 
     .seg-group {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
+      border-radius: 7px;
+      padding: 2px;
     }
     .seg-btn {
       appearance: none;
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 6px;
+      border-radius: 5px;
       color: var(--muted);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 3px 8px;
       cursor: pointer;
       transition: all 0.14s ease;
       white-space: nowrap;
     }
-    .seg-btn:hover { color: #FFFFFF; }
+    .seg-btn:hover { color: var(--fg); }
     .seg-btn[data-active="true"] {
-      background: #14222A;
-      border-color: rgba(45, 212, 191, 0.5);
-      color: #5EEAD4;
+      background: var(--high-bg);
+      border-color: var(--high);
+      color: var(--high);
     }
 
-    /* ESCENARIOS RAPIDOS DE CLASE */
-    .presets-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+    /* =========================================================================
+       CABINA 3 COLUMNAS EN PARALELO (SIN SCROLL PARA VER CAMBIOS EN VIVO)
+       ========================================================================= */
+    .cockpit {
+      display: grid;
+      grid-template-columns: 285px minmax(0, 1fr) 325px;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 13px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
     }
-    .presets-lbl {
-      font-size: 11.5px;
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .sec-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
       font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--fg);
+    }
+    .sec-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin-right: 4px;
+    }
+
+    /* --- COLUMNA IZQUIERDA: CONTROLES COMPACTOS --- */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
     }
     .preset-btn {
       appearance: none;
-      background: #10141B;
-      border: 1px solid #252D3A;
-      border-radius: 7px;
-      color: #CBD5E1;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .preset-btn:hover { border-color: var(--high); color: #FFFFFF; background: #141D26; }
-    .preset-btn[data-active="true"] {
-      background: #13252A;
-      border-color: var(--high);
-      color: #5EEAD4;
-    }
-
-    /* GRIDS */
-    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-
-    .card {
-      background: var(--card);
+      background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px 13px;
+      border-radius: 6px;
+      color: var(--fg-2);
+      font-family: inherit;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 4px 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+      line-height: 1.2;
+    }
+    .preset-btn:hover { border-color: var(--high); color: var(--fg); background: var(--surface-hover); }
+    .preset-btn[data-active="true"] {
+      background: var(--high-bg);
+      border-color: var(--high);
+      color: var(--high);
+    }
+    .preset-btn.span-2 { grid-column: span 2; }
+
+    .knobs-list {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-width: 0;
+      gap: 5px;
     }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .card-title { font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; }
-    .t-high { color: var(--high); }
-    .t-low  { color: var(--low); }
-    .t-o2   { color: #60A5FA; }
-    .t-mech { color: #E2E8F0; }
-    .t-over { color: var(--over); }
-
-    .card-tag {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--muted);
-      background: #12161E;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 1px 6px;
-      font-variant-numeric: tabular-nums;
+    .knob-row {
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 7px;
+      padding: 5px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.15s ease;
     }
-
-    .card-val {
-      font-size: 27px;
+    .knob-row:hover { border-color: var(--high); }
+    .knob-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .knob-lbl {
+      font-size: 0.74rem;
       font-weight: 700;
-      color: #FFFFFF;
-      line-height: 1.08;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      margin-top: 1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .card-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+    .knob-val {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+    }
+    .knob-unit {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
 
-    /* Sliders */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 5px;
+      height: 4px;
       border-radius: 999px;
       background: var(--track);
       outline: none;
@@ -192,27 +321,24 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
-      background: #FFFFFF;
-      border: 2px solid #0D0F12;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.28), 0 2px 5px rgba(0,0,0,0.65);
+      background: var(--thumb);
+      border: 2px solid var(--card);
+      box-shadow: 0 0 0 1px var(--high);
       cursor: pointer;
-      transition: transform 0.12s ease;
     }
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
     input[type="range"]::-moz-range-thumb {
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
-      background: #FFFFFF;
-      border: 2px solid #0D0F12;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.28), 0 2px 5px rgba(0,0,0,0.65);
+      background: var(--thumb);
+      border: 2px solid var(--card);
+      box-shadow: 0 0 0 1px var(--high);
       cursor: pointer;
     }
 
-    /* Shunt quick buttons */
     .shunt-pills {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -221,600 +347,700 @@
     }
     .shunt-btn {
       appearance: none;
-      background: #11151C;
-      border: 1px solid #252C38;
-      border-radius: 6px;
-      color: #CBD5E1;
-      font-family: inherit;
-      font-size: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--fg-2);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 6px 2px;
+      padding: 4px 2px;
       cursor: pointer;
-      font-variant-numeric: tabular-nums;
       transition: all 0.12s ease;
     }
-    .shunt-btn:hover { border-color: var(--err); color: #FFFFFF; }
+    .shunt-btn:hover { border-color: var(--err); color: var(--fg); }
     .shunt-btn[data-active="true"] {
-      background: rgba(248, 113, 113, 0.16);
+      background: var(--err-bg);
       border-color: var(--err);
-      color: #FCA5A5;
+      color: var(--err);
     }
 
-    /* PANEL DE RETORNO FISIOLÓGICO AUTOMÁTICO (RODRIGO) */
-    .vitals-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .vitals-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .vitals-title { font-size: 14px; font-weight: 700; color: #FFFFFF; }
-    .status-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #11151C;
-      color: #CBD5E1;
-    }
-    .st-ok   { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.45); color: #6EE7B7; }
-    .st-warn { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.48); color: #FCD34D; }
-    .st-err  { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.50); color: #FCA5A5; }
-    .st-over { background: rgba(192, 132, 252, 0.15); border-color: rgba(192, 132, 252, 0.55); color: #E9D5FF; }
-
-    .vitals-grid {
+    .demo-strip {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
     }
-    .vital-box {
+    .ex-btn {
+      appearance: none;
       background: var(--card-2);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-variant-numeric: tabular-nums;
-      min-width: 0;
-    }
-    .v-lbl {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      display: flex;
-      justify-content: space-between;
-      gap: 4px;
-    }
-    .v-big {
-      font-size: 28px;
-      font-weight: 800;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-    }
-    .v-sub { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
-    .bar-bg {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: #171C24;
-      overflow: hidden;
-      margin-top: 2px;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-
-    .c-ok   { color: var(--ok) !important; }
-    .c-high { color: var(--high) !important; }
-    .c-warn { color: var(--warn) !important; }
-    .c-err  { color: var(--err) !important; }
-    .c-over { color: var(--over) !important; }
-
-    /* MONITOR VENTILATORIO */
-    .monitor-card {
-      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      border-radius: 6px;
+      color: var(--fg-2);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 5px 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
     }
-    .mon-header {
+    .ex-btn:hover { border-color: var(--high); color: var(--fg); background: var(--surface-hover); }
+
+    /* --- COLUMNA CENTRAL: MONITOR 3 CURVAS + TENDENCIA / KPIs --- */
+    .mon-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
-    .mon-title-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-    .mon-title { font-size: 15px; font-weight: 700; color: #FFFFFF; }
-    .mon-legend { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #CBD5E1; flex-wrap: wrap; }
-    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
-    .leg-sq { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
-
-    .mon-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mon-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.72rem;
+      color: var(--fg-2);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 4px; }
+    .leg-sq { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
     .btn-anim {
       appearance: none;
-      background: #11141B;
-      color: #E2E8F0;
-      border: 1px solid #2A303C;
-      border-radius: 8px;
-      padding: 6px 13px;
+      background: var(--card-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .btn-anim:hover { background: #181D27; border-color: #3D4657; }
-    .btn-anim[data-playing="true"] { background: #172326; border-color: #2DD4BF; color: #5EEAD4; }
+    .btn-anim:hover { border-color: var(--high); }
+    .btn-anim[data-playing="true"] {
+      background: var(--high-bg);
+      border-color: var(--high);
+      color: var(--high);
+    }
 
-    .charts-stack { display: flex; flex-direction: column; gap: 9px; }
-    .chart-block { display: flex; flex-direction: column; gap: 4px; }
+    .charts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .chart-block { display: flex; flex-direction: column; gap: 2px; }
     .chart-label {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 0.73rem;
       font-weight: 600;
-      color: #CBD5E1;
-      padding-left: 2px;
-      gap: 8px;
+      color: var(--fg-2);
+      gap: 6px;
       flex-wrap: wrap;
     }
     .chart-meta {
-      font-size: 11.5px;
-      font-weight: 500;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.69rem;
       color: var(--muted);
-      font-variant-numeric: tabular-nums;
     }
     .canvas-wrap {
       width: 100%;
-      height: 142px;
+      height: 118px;
       background: var(--card-2);
-      border: 1px solid #181C24;
-      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      border-radius: 7px;
       overflow: hidden;
     }
-    .canvas-wrap.flow-wrap { height: 148px; }
-    .canvas-wrap.vol-wrap  { height: 132px; }
-    .canvas-wrap.trend-wrap { height: 150px; }
+    .canvas-wrap.flow-wrap { height: 122px; }
+    .canvas-wrap.vol-wrap  { height: 106px; }
+    .canvas-wrap.trend-wrap { height: 118px; }
     canvas { display: block; width: 100%; height: 100%; }
 
-    /* KPI + INTERPRETACIÓN + DEMOS */
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 13px;
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .kpi-mini {
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 7px;
+      padding: 5px 7px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 1px;
       min-width: 0;
     }
-    .kpi-lbl { font-size: 11.5px; font-weight: 500; color: var(--muted); }
-    .kpi-val { font-size: 24px; font-weight: 700; color: #FFFFFF; line-height: 1.08; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11px; color: var(--muted); }
+    .kpi-mini:hover { border-color: var(--high); }
+    .km-lbl { font-size: 0.64rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .km-val { font-family: 'IBM Plex Mono', monospace; font-size: 0.94rem; font-weight: 700; color: var(--fg); line-height: 1.1; }
+    .km-sub { font-size: 0.63rem; color: var(--muted); }
 
-    .interp-card {
-      background: var(--card);
+    /* --- COLUMNA DERECHA: ALVÉOLO + CAPILAR VIVO + SIGNOS VITALES + VEREDICTO --- */
+    .status-banner {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 15px 17px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+      background: var(--card-2);
+      line-height: 1.25;
+      text-align: center;
     }
-    .interp-title { font-size: 14.5px; font-weight: 700; color: #FFFFFF; }
-    .interp-p { font-size: 13.5px; line-height: 1.5; color: #CBD5E1; font-variant-numeric: tabular-nums; }
-    .interp-formula { font-size: 12.5px; line-height: 1.45; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .st-ok   { background: var(--ok-bg);   border-color: var(--ok);   color: var(--ok); }
+    .st-warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .st-err  { background: var(--err-bg);  border-color: var(--err);  color: var(--err); }
+    .st-over { background: var(--over-bg); border-color: var(--over); color: var(--over); }
 
-    .demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-    .demo-item {
+    .bio-wrap {
+      width: 100%;
+      height: 162px;
       background: var(--card-2);
       border: 1px solid var(--border-soft);
       border-radius: 8px;
-      padding: 11px 13px;
+      overflow: hidden;
+    }
+
+    .vitals-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .vital-card {
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 7px 9px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 2px;
+      min-width: 0;
+      transition: border-color 0.14s ease;
     }
-    .demo-q { font-size: 13px; font-weight: 700; color: #F1F5F9; }
-    .demo-desc { font-size: 12.5px; line-height: 1.45; color: #9AA6B8; }
-    .demo-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-    .ex-btn {
-      appearance: none;
-      background: #11151C;
-      border: 1px solid #262E3B;
-      border-radius: 6px;
-      color: #CBD5E1;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 9px;
-      cursor: pointer;
+    .vital-card:hover { border-color: var(--high); }
+    .vital-card.full { grid-column: span 2; }
+    .vc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
     }
-    .ex-btn:hover { background: #171E28; border-color: var(--high); color: #FFFFFF; }
+    .vc-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.42rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--fg);
+    }
+    .vc-sub { font-size: 0.69rem; color: var(--muted); line-height: 1.2; }
+    .bar-bg {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease, background 0.2s ease; }
 
-    .model-disclaimer {
-      font-size: 12px;
-      line-height: 1.5;
-      color: #7D8796;
-      padding: 2px 4px 6px;
+    .live-verdict {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--high);
+      border-radius: 8px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .lv-head {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--high);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .lv-txt { font-size: 0.73rem; line-height: 1.38; color: var(--fg-2); }
+    .lv-form { font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; color: var(--muted); line-height: 1.35; margin-top: auto; padding-top: 3px; border-top: 1px solid var(--border-soft); }
+
+    .c-high { color: var(--high) !important; }
+    .c-low  { color: var(--low) !important; }
+    .c-o2   { color: var(--o2) !important; }
+    .c-ok   { color: var(--ok) !important; }
+    .c-warn { color: var(--warn) !important; }
+    .c-err  { color: var(--err) !important; }
+    .c-over { color: var(--over) !important; }
+
+    /* =========================================================================
+       VENTANA EMERGENTE AL PASAR EL MOUSE (SIEMPRE PARTE CON LA SIGLA!)
+       ========================================================================= */
+    [data-tip] { cursor: help; }
+    input[type="range"] { cursor: pointer; }
+    button[data-tip] { cursor: pointer; }
+
+    #hover-popover {
+      position: fixed;
+      z-index: 9999;
+      max-width: 315px;
+      pointer-events: none;
+      background: var(--pop-bg);
+      border: 1px solid var(--high);
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: var(--pop-shadow);
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.1s ease, transform 0.1s ease;
+    }
+    #hover-popover.show { opacity: 1; transform: translateY(0); }
+    .hp-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .hp-sigla {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--high-bg);
+      border: 1px solid var(--high);
+      color: var(--high);
+      flex-shrink: 0;
+    }
+    .hp-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.2;
+    }
+    .hp-body {
+      font-size: 0.73rem;
+      line-height: 1.4;
+      color: var(--fg-2);
     }
 
-    @media (max-width: 1040px) {
-      .grid-5, .vitals-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .footer-note {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 2px 4px;
     }
-    @media (max-width: 820px) {
-      .grid-4, .demo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1140px) {
+      .cockpit { grid-template-columns: 270px minmax(0, 1fr); }
+      .col-right { grid-column: span 2; }
     }
-    @media (max-width: 560px) {
-      body { padding: 10px; }
-      .grid-5, .grid-4, .vitals-grid, .demo-grid { grid-template-columns: 1fr; }
-      .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 760px) {
+      .cockpit { grid-template-columns: 1fr; }
+      .col-right { grid-column: auto; }
+      .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
-  <main class="app">
+  <div class="shell">
 
-    <!-- CABECERA: IDENTIDAD + VENTILADOR (PB-980 BiLevel vs Hamilton APRV) -->
+    <!-- BARRA SUPERIOR COMPACTA -->
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-title">Simulador APRV para Beca · Respuesta Fisiológica Automática</div>
-        <div class="brand-sub">Reclutamiento automático sin bajar shunt a mano · Umbral de sobredistensión con colapso capilar (↑Vd/Vt, ↑CO₂, ↓SpO₂) · Retención CO₂ por tiempos</div>
+      <div class="brand" data-tip="aprv_beca">
+        <div class="brand-mark">APRV</div>
+        <div class="brand-txt">
+          <div class="brand-title">APRV Beca · Cabina Fisiológica en Tiempo Real</div>
+          <div class="brand-sub">Pasa el mouse sobre cualquier sigla, perilla o curva para ver su definición · Todo visible en paralelo sin scroll</div>
+        </div>
       </div>
-      <div class="top-actions">
-        <div class="seg-group" role="group" aria-label="Nomenclatura de ventilador">
-          <button type="button" class="seg-btn skin-btn" data-skin="pb" data-active="true">Puritan Bennett 980 (BiLevel)</button>
-          <button type="button" class="seg-btn skin-btn" data-skin="ham" data-active="false">Hamilton (APRV / DuoPAP)</button>
+
+      <div class="top-controls">
+        <div class="seg-group" role="group" aria-label="Ventilador de referencia" data-tip="skin_vent">
+          <button type="button" class="seg-btn skin-btn" data-skin="pb" data-active="true">PB-980 (BiLevel)</button>
+          <button type="button" class="seg-btn skin-btn" data-skin="ham" data-active="false">Hamilton (APRV)</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Estética visual" data-tip="theme_pick">
+          <button type="button" class="seg-btn theme-btn" data-theme="grafito" data-active="true">Grafito UCI</button>
+          <button type="button" class="seg-btn theme-btn" data-theme="parchment" data-active="false">Pergamino Jade</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Tamaño de letra" data-tip="font_size">
+          <button type="button" class="seg-btn fs-btn" data-fs="md" data-active="true">A</button>
+          <button type="button" class="seg-btn fs-btn" data-fs="lg" data-active="false">A+</button>
         </div>
       </div>
     </header>
 
-    <!-- ESCENARIOS DE PACIENTE (REUNIÓN RODRIGO APLICADA A APRV) -->
-    <section class="presets-bar" aria-label="Escenarios clínicos">
-      <span class="presets-lbl">Paciente:</span>
-      <button type="button" class="preset-btn" data-case="neumo75" data-active="true">1. Neumonía multifocal · Shunt 75% (SpO₂ ~80%)</button>
-      <button type="button" class="preset-btn" data-case="sdra50" data-active="false">2. SDRA moderado · Shunt 50%</button>
-      <button type="button" class="preset-btn" data-case="leve25" data-active="false">3. Compromiso leve · Shunt 25%</button>
-      <button type="button" class="preset-btn" data-case="sano0" data-active="false">4. Pulmón sano · Shunt 0%</button>
-      <button type="button" class="preset-btn" data-case="epoc" data-active="false">5. Obstructivo / EPOC (R alta · atrapamiento)</button>
-    </section>
+    <!-- CABINA 3 COLUMNAS EN PARALELO -->
+    <main class="cockpit">
 
-    <!-- BLOQUE 1: CONTROLES DEL VENTILADOR (PB-980 BiLevel <-> Hamilton APRV) -->
-    <section class="grid-5" aria-label="Controles APRV del ventilador">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title t-high" id="lbl-phigh">P_H (P alta)</span>
-          <span class="card-tag" id="tag-phigh">BiLevel</span>
-        </div>
-        <div class="card-val" id="val-phigh">16</div>
-        <div class="card-sub">cmH₂O · Presión superior</div>
-        <input id="in-phigh" type="range" min="12" max="40" step="1" value="16" aria-label="P alta" />
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title t-high" id="lbl-thigh">T_H (T alta)</span>
-          <span class="card-tag" id="tag-thigh">s</span>
-        </div>
-        <div class="card-val" id="val-thigh">4,5</div>
-        <div class="card-sub">s · Tiempo en presión alta</div>
-        <input id="in-thigh" type="range" min="0.5" max="8.0" step="0.1" value="4.5" aria-label="T alta" />
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title t-low" id="lbl-plow">P_L (P baja)</span>
-          <span class="card-tag" id="tag-plow">cmH₂O</span>
-        </div>
-        <div class="card-val" id="val-plow">0</div>
-        <div class="card-sub">cmH₂O · Presión de liberación</div>
-        <input id="in-plow" type="range" min="0" max="15" step="1" value="0" aria-label="P baja" />
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title t-low" id="lbl-tlow">T_L (T baja)</span>
-          <span class="card-tag" id="tag-tlow">s</span>
-        </div>
-        <div class="card-val" id="val-tlow">0,45</div>
-        <div class="card-sub">s · Duración de liberación</div>
-        <input id="in-tlow" type="range" min="0.10" max="2.50" step="0.05" value="0.45" aria-label="T baja" />
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title t-o2">FiO₂</span>
-          <span class="card-tag">%</span>
-        </div>
-        <div class="card-val" id="val-fio2">60</div>
-        <div class="card-sub">% · Fracción inspirada O₂</div>
-        <input id="in-fio2" type="range" min="21" max="100" step="5" value="60" aria-label="FiO2" />
-      </div>
-    </section>
-
-    <!-- BLOQUE 2: DEFINICIÓN SIMPLE DEL PULMÓN (SHUNT 0/25/50/75%, C, R, UMBRAL SOBREDISTENSIÓN) -->
-    <section class="grid-4" aria-label="Compromiso pulmonar del paciente">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title c-err">Grado de Shunt inicial</span>
-          <span class="card-tag" id="tag-shunt-lvl">Alto</span>
-        </div>
-        <div class="card-sub" style="margin-bottom:4px;">El simulador lo reduce solo al reclutar con P alta</div>
-        <div class="shunt-pills" role="group" aria-label="Nivel de shunt inicial">
-          <button type="button" class="shunt-btn" data-shunt="0" data-active="false">0%</button>
-          <button type="button" class="shunt-btn" data-shunt="25" data-active="false">25%</button>
-          <button type="button" class="shunt-btn" data-shunt="50" data-active="false">50%</button>
-          <button type="button" class="shunt-btn" data-shunt="75" data-active="true">75%</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title t-mech">Distensibilidad (C)</span>
-          <span class="card-tag" id="tag-c">Baja</span>
-        </div>
-        <div class="card-val" id="val-c">28</div>
-        <div class="card-sub">mL/cmH₂O · Rigidez alveolar</div>
-        <input id="in-c" type="range" min="15" max="80" step="1" value="28" aria-label="Distensibilidad C" />
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title t-mech">Resistencia (R)</span>
-          <span class="card-tag" id="tag-r">Normal</span>
-        </div>
-        <div class="card-val" id="val-r">12</div>
-        <div class="card-sub">cmH₂O/L/s · Vía aérea / TET</div>
-        <input id="in-r" type="range" min="5" max="40" step="1" value="12" aria-label="Resistencia R" />
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title t-over">Umbral Sobredistensión</span>
-          <span class="card-tag">P alta máx</span>
-        </div>
-        <div class="card-val" id="val-thresh">30</div>
-        <div class="card-sub">cmH₂O · Pasado aquí colapsa capilares</div>
-        <input id="in-thresh" type="range" min="20" max="36" step="1" value="30" aria-label="Umbral de sobredistensión" />
-      </div>
-    </section>
-
-    <!-- BLOQUE 3: RETORNO FISIOLÓGICO AUTOMÁTICO (SIGNOS VITALES, GASES, SHUNT VIVO Y ESPACIO MUERTO) -->
-    <section class="vitals-panel" aria-label="Respuesta fisiológica automática en vivo">
-      <div class="vitals-head">
-        <div class="vitals-title">Respuesta Fisiológica Automática (sin ajustes manuales de shunt ni espacio muerto)</div>
-        <span class="status-badge st-err" id="status-badge">🔴 Hipoxemia severa · Sub-reclutado</span>
-      </div>
-
-      <div class="vitals-grid">
-        <div class="vital-box">
-          <div class="v-lbl"><span>SpO₂</span><span id="v-pafi">PaFi 78</span></div>
-          <div class="v-big c-err" id="v-spo2">80%</div>
-          <div class="v-sub" id="v-pao2">PaO₂: 47 mmHg · FiO₂ 60%</div>
+      <!-- =============================================================== -->
+      <!-- COLUMNA 1: CONTROLES VENTILADOR + PULMÓN + DEMOS RODRIGO        -->
+      <!-- =============================================================== -->
+      <aside class="panel col-left" aria-label="Controles del ventilador y paciente">
+        <div class="sec-head">
+          <span class="sec-title">1. Paciente y Ventilador</span>
+          <span class="sec-pill mono" id="pill-mode">PB-980 BiLevel</span>
         </div>
 
-        <div class="vital-box">
-          <div class="v-lbl"><span>PaCO₂ · pH</span><span id="v-etco2">EtCO₂ 35</span></div>
-          <div class="v-big" id="v-paco2">52 <span style="font-size:13px;font-weight:500;color:var(--muted);">mmHg</span></div>
-          <div class="v-sub" id="v-ph">pH: 7,30 · Gradiente CO₂: 17</div>
+        <!-- 5 ESCENARIOS CLÍNICOS -->
+        <div class="preset-row" data-tip="presets">
+          <button type="button" class="preset-btn span-2" data-case="neumo75" data-active="true">① Neumonía · Shunt 75% (SpO₂ ~83%)</button>
+          <button type="button" class="preset-btn" data-case="sdra50" data-active="false">② SDRA · 50%</button>
+          <button type="button" class="preset-btn" data-case="leve25" data-active="false">③ Leve · 25%</button>
+          <button type="button" class="preset-btn" data-case="sano0" data-active="false">④ Sano · 0%</button>
+          <button type="button" class="preset-btn" data-case="epoc" data-active="false">⑤ EPOC · R alta</button>
         </div>
 
-        <div class="vital-box">
-          <div class="v-lbl"><span>Shunt efectivo</span><span id="v-shunt-base">Base 75%</span></div>
-          <div class="v-big c-err" id="v-shunt">49%</div>
-          <div class="bar-bg"><div class="bar-fill" id="bar-shunt" style="width:49%;background:var(--err);"></div></div>
-          <div class="v-sub" id="v-shunt-note">Baja solo al reclutar con P alta</div>
+        <!-- 5 CONTROLES DEL VENTILADOR -->
+        <div class="knobs-list">
+          <div class="knob-row" data-tip="phigh">
+            <div class="knob-top">
+              <span class="knob-lbl c-high" id="lbl-phigh">P_H (P alta)</span>
+              <span class="knob-val"><span id="val-phigh">16</span><span class="knob-unit">cmH₂O</span></span>
+            </div>
+            <input id="in-phigh" type="range" min="12" max="40" step="1" value="16" aria-label="P alta" />
+          </div>
+
+          <div class="knob-row" data-tip="thigh">
+            <div class="knob-top">
+              <span class="knob-lbl c-high" id="lbl-thigh">T_H (T alta)</span>
+              <span class="knob-val"><span id="val-thigh">4,5</span><span class="knob-unit">s</span></span>
+            </div>
+            <input id="in-thigh" type="range" min="0.5" max="8.0" step="0.1" value="4.5" aria-label="T alta" />
+          </div>
+
+          <div class="knob-row" data-tip="plow">
+            <div class="knob-top">
+              <span class="knob-lbl c-low" id="lbl-plow">P_L (P baja)</span>
+              <span class="knob-val"><span id="val-plow">0</span><span class="knob-unit">cmH₂O</span></span>
+            </div>
+            <input id="in-plow" type="range" min="0" max="15" step="1" value="0" aria-label="P baja" />
+          </div>
+
+          <div class="knob-row" data-tip="tlow">
+            <div class="knob-top">
+              <span class="knob-lbl c-low" id="lbl-tlow">T_L (T baja)</span>
+              <span class="knob-val"><span id="val-tlow">0,45</span><span class="knob-unit">s</span></span>
+            </div>
+            <input id="in-tlow" type="range" min="0.10" max="2.50" step="0.05" value="0.45" aria-label="T baja" />
+          </div>
+
+          <div class="knob-row" data-tip="fio2">
+            <div class="knob-top">
+              <span class="knob-lbl c-o2">FiO₂</span>
+              <span class="knob-val"><span id="val-fio2">60</span><span class="knob-unit">%</span></span>
+            </div>
+            <input id="in-fio2" type="range" min="21" max="100" step="5" value="60" aria-label="FiO2" />
+          </div>
         </div>
 
-        <div class="vital-box">
-          <div class="v-lbl"><span>Espacio Muerto (Vd/Vt)</span><span id="v-cap-lbl">Capilar OK</span></div>
-          <div class="v-big" id="v-vd">42%</div>
-          <div class="bar-bg"><div class="bar-fill" id="bar-vd" style="width:42%;background:var(--over);"></div></div>
-          <div class="v-sub" id="v-vd-note">Sube solo al sobredistender</div>
+        <!-- COMPROMISO PULMONAR -->
+        <div class="sec-head" style="margin-top:2px;">
+          <span class="sec-title">Mecánica y Umbral</span>
+          <span class="sec-pill mono" id="tag-shunt-lvl">Shunt Alto</span>
         </div>
 
-        <div class="vital-box">
-          <div class="v-lbl"><span>Hemodinamia (PAM · GC)</span><span id="v-rv-lbl">VD estable</span></div>
-          <div class="v-big c-ok" id="v-pam">76 <span style="font-size:13px;font-weight:500;color:var(--muted);">mmHg</span></div>
-          <div class="bar-bg"><div class="bar-fill" id="bar-co" style="width:94%;background:var(--ok);"></div></div>
-          <div class="v-sub" id="v-co-note">Gasto cardíaco: 94% basal</div>
-        </div>
-      </div>
-    </section>
+        <div class="knobs-list">
+          <div class="knob-row" data-tip="shunt_base">
+            <div class="knob-top">
+              <span class="knob-lbl c-err">Shunt inicial (reclutable)</span>
+            </div>
+            <div class="shunt-pills">
+              <button type="button" class="shunt-btn" data-shunt="0" data-active="false">0%</button>
+              <button type="button" class="shunt-btn" data-shunt="25" data-active="false">25%</button>
+              <button type="button" class="shunt-btn" data-shunt="50" data-active="false">50%</button>
+              <button type="button" class="shunt-btn" data-shunt="75" data-active="true">75%</button>
+            </div>
+          </div>
 
-    <!-- BLOQUE 4: MONITOR VENTILATORIO (3 CURVAS EN REGLA FIJA + TENDENCIA EN CLASE) -->
-    <section class="monitor-card" aria-label="Monitor ventilatorio APRV">
-      <div class="mon-header">
-        <div class="mon-title-wrap">
-          <div class="mon-title">Monitor ventilatorio</div>
+          <div class="knob-row" data-tip="compliance">
+            <div class="knob-top">
+              <span class="knob-lbl">Distensibilidad (C)</span>
+              <span class="knob-val"><span id="val-c">28</span><span class="knob-unit">mL/cmH₂O</span></span>
+            </div>
+            <input id="in-c" type="range" min="15" max="80" step="1" value="28" aria-label="Distensibilidad C" />
+          </div>
+
+          <div class="knob-row" data-tip="resistance">
+            <div class="knob-top">
+              <span class="knob-lbl">Resistencia (R)</span>
+              <span class="knob-val"><span id="val-r">12</span><span class="knob-unit">cmH₂O/L/s</span></span>
+            </div>
+            <input id="in-r" type="range" min="5" max="40" step="1" value="12" aria-label="Resistencia R" />
+          </div>
+
+          <div class="knob-row" data-tip="thresh">
+            <div class="knob-top">
+              <span class="knob-lbl c-over">Umbral Sobredistensión</span>
+              <span class="knob-val c-over"><span id="val-thresh">30</span><span class="knob-unit">cmH₂O</span></span>
+            </div>
+            <input id="in-thresh" type="range" min="20" max="36" step="1" value="30" aria-label="Umbral sobredistensión" />
+          </div>
+        </div>
+
+        <!-- DEMOS RÁPIDAS EN CLASE (1 CLIC) -->
+        <div class="sec-head" style="margin-top:2px;">
+          <span class="sec-title">Pruebas Rápidas (Beca)</span>
+        </div>
+        <div class="demo-strip">
+          <button type="button" class="ex-btn demo-btn" data-tip="demo_recr" data-preset='{"pHigh":28,"tHigh":4.5,"pLow":0,"tLow":0.25,"fio2":60,"shuntLvl":75,"C":28,"R":12,"thresh":30}'>🟢 Reclutar (P 28)</button>
+          <button type="button" class="ex-btn demo-btn" data-tip="demo_over" data-preset='{"pHigh":38,"tHigh":4.5,"pLow":0,"tLow":0.25,"fio2":60,"shuntLvl":75,"C":28,"R":12,"thresh":30}'>🟣 Sobredist. (P 38)</button>
+          <button type="button" class="ex-btn demo-btn" data-tip="demo_col" data-preset='{"pHigh":28,"tHigh":4.5,"pLow":0,"tLow":1.60,"fio2":60,"shuntLvl":75,"C":28,"R":12,"thresh":30}'>🟠 Colapso (T_L 1,6)</button>
+          <button type="button" class="ex-btn demo-btn" data-tip="demo_fr" data-preset='{"pHigh":26,"tHigh":0.7,"pLow":0,"tLow":0.20,"fio2":60,"shuntLvl":50,"C":30,"R":18,"thresh":30}'>🔴 FR 67 · ↑CO₂</button>
+        </div>
+      </aside>
+
+      <!-- =============================================================== -->
+      <!-- COLUMNA 2: MONITOR 3 CURVAS EN REGLA FIJA + TENDENCIA + 6 KPIs  -->
+      <!-- =============================================================== -->
+      <section class="panel col-center" aria-label="Monitor ventilatorio de 3 curvas">
+        <div class="mon-bar">
           <div class="mon-legend">
-            <span class="leg-item"><span class="leg-sq" style="background:var(--high);"></span>Fase P alta</span>
-            <span class="leg-item"><span class="leg-sq" style="background:var(--low);"></span>Liberación (T baja)</span>
-            <span class="leg-item"><span class="leg-sq" style="background:var(--vol);"></span>Volumen</span>
-            <span class="leg-item"><span class="leg-sq" style="background:var(--over);"></span>Umbral sobredistensión</span>
+            <span class="sec-title">2. Monitor Ventilatorio</span>
+            <span class="leg-item" data-tip="phigh"><span class="leg-sq" style="background:var(--high);"></span>P alta</span>
+            <span class="leg-item" data-tip="tlow"><span class="leg-sq" style="background:var(--low);"></span>T baja</span>
+            <span class="leg-item" data-tip="vol_curve"><span class="leg-sq" style="background:var(--vol);"></span>Volumen</span>
+            <span class="leg-item" data-tip="thresh"><span class="leg-sq" style="background:var(--over);"></span>Umbral</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div class="seg-group" role="group" aria-label="Regla fija de tiempo" data-tip="fixed_ruler">
+              <button type="button" class="seg-btn scale-btn" data-win="10" data-active="false">10 s</button>
+              <button type="button" class="seg-btn scale-btn" data-win="16" data-active="true">16 s</button>
+              <button type="button" class="seg-btn scale-btn" data-win="20" data-active="false">20 s</button>
+              <button type="button" class="seg-btn scale-btn" data-win="24" data-active="false">24 s</button>
+            </div>
+            <button id="btn-anim" class="btn-anim" type="button" data-playing="false" data-tip="anim_btn">▶ Animar</button>
           </div>
         </div>
 
-        <div class="mon-controls">
-          <div class="seg-group" role="group" aria-label="Escala de tiempo fija">
-            <button type="button" class="seg-btn scale-btn" data-win="10" data-active="false">10 s</button>
-            <button type="button" class="seg-btn scale-btn" data-win="16" data-active="true">16 s</button>
-            <button type="button" class="seg-btn scale-btn" data-win="20" data-active="false">20 s</button>
-            <button type="button" class="seg-btn scale-btn" data-win="24" data-active="false">24 s</button>
+        <div class="charts-stack">
+          <div class="chart-block" data-tip="paw_curve">
+            <div class="chart-label">
+              <span>Presión (cmH₂O)</span>
+              <span class="chart-meta" id="lbl-pmeta">P media: 14,5 cmH₂O · Regla fija: 0 a 16 s</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="cv-paw"></canvas></div>
           </div>
-          <button id="btn-anim" class="btn-anim" type="button" data-playing="false">▶ Animar ciclo</button>
-        </div>
-      </div>
 
-      <div class="charts-stack">
-        <div class="chart-block">
-          <div class="chart-label">
-            <span>Presión (cmH₂O)</span>
-            <span class="chart-meta" id="lbl-pmeta">P media: 14,5 cmH₂O · Regla fija: 0 a 16 s</span>
+          <div class="chart-block" data-tip="flow_curve">
+            <div class="chart-label">
+              <span>Flujo (L/min)</span>
+              <span class="chart-meta" id="lbl-fmeta">±60 L/min · Corte espiratorio</span>
+            </div>
+            <div class="canvas-wrap flow-wrap"><canvas id="cv-flow"></canvas></div>
           </div>
-          <div class="canvas-wrap"><canvas id="cv-paw"></canvas></div>
-        </div>
 
-        <div class="chart-block">
-          <div class="chart-label">
-            <span>Flujo (L/min)</span>
-            <span class="chart-meta" id="lbl-fmeta">Escala dinámica: ±60 L/min · Corte espiratorio</span>
+          <div class="chart-block" data-tip="vol_curve">
+            <div class="chart-label">
+              <span>Volumen sobre referencia (mL)</span>
+              <span class="chart-meta" id="lbl-vmeta">V máx · V fin T baja · Vt</span>
+            </div>
+            <div class="canvas-wrap vol-wrap"><canvas id="cv-vol"></canvas></div>
           </div>
-          <div class="canvas-wrap flow-wrap"><canvas id="cv-flow"></canvas></div>
-        </div>
 
-        <div class="chart-block">
-          <div class="chart-label">
-            <span>Volumen sobre referencia (mL)</span>
-            <span class="chart-meta" id="lbl-vmeta">V máx · V fin T baja · Vt liberado</span>
-          </div>
-          <div class="canvas-wrap vol-wrap"><canvas id="cv-vol"></canvas></div>
-        </div>
-
-        <div class="chart-block">
-          <div class="chart-label">
-            <span>Tendencia en Clase · Titulación de P alta / Tiempos (<span style="color:#34D399">SpO₂</span> · <span style="color:#F59E0B">PaCO₂</span> · <span style="color:#F87171">Shunt</span> · <span style="color:#C084FC">Vd/Vt</span>)</span>
-            <span class="chart-meta">
-              <button id="btn-clear-trend" type="button" class="ex-btn" style="padding:2px 8px;">Limpiar trazo</button>
-            </span>
-          </div>
-          <div class="canvas-wrap trend-wrap"><canvas id="cv-trend"></canvas></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOQUE 5: 6 TARJETAS KPI RESUMEN -->
-    <section class="grid-6" aria-label="Resumen cuantitativo APRV">
-      <div class="kpi-card">
-        <div class="kpi-lbl">Presión media ideal</div>
-        <div class="kpi-val" id="kpi-pmean">14,5</div>
-        <div class="kpi-sub">cmH₂O</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-lbl">Liberaciones/min</div>
-        <div class="kpi-val" id="kpi-rr">12,1</div>
-        <div class="kpi-sub">/min</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-lbl">Tiempo en P alta</div>
-        <div class="kpi-val" id="kpi-pcthigh">91%</div>
-        <div class="kpi-sub">del ciclo</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-lbl">Volumen liberado</div>
-        <div class="kpi-val" id="kpi-vt">330</div>
-        <div class="kpi-sub">mL</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-lbl">Flujo final / pico</div>
-        <div class="kpi-val" id="kpi-cut">26%</div>
-        <div class="kpi-sub">corte espiratorio</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-lbl">Presión alveolar residual</div>
-        <div class="kpi-val" id="kpi-palv">4,2</div>
-        <div class="kpi-sub">cmH₂O · estimada</div>
-      </div>
-    </section>
-
-    <!-- BLOQUE 6: INTERPRETACIÓN FISIOLÓGICA AUTOMÁTICA -->
-    <section class="interp-card" aria-label="Interpretación fisiológica en vivo">
-      <div class="interp-title">Interpretación fisiológica en tiempo real</div>
-      <p class="interp-p" id="interp-main"></p>
-      <p class="interp-p" id="interp-gas"></p>
-      <p class="interp-formula" id="interp-tau"></p>
-    </section>
-
-    <!-- BLOQUE 7: 4 DEMOSTRACIONES CLÍNICAS PARA LA BECA (MODELO RODRIGO EN APRV) -->
-    <section class="interp-card" aria-label="Guía de demostración en clase">
-      <div class="interp-title">4 Demostraciones Clave para la Beca (1 clic en clase)</div>
-      <div class="demo-grid">
-        <div class="demo-item">
-          <div class="demo-q">1. Reclutamiento automático (sin tocar el shunt)</div>
-          <div class="demo-desc">Neumonía multifocal recién intubada (Shunt 75%, SpO₂ ~80%). Sube P alta de 16 a 28 cmH₂O y mira cómo el shunt cae solo y SpO₂ sube a ~96%.</div>
-          <div class="demo-actions">
-            <button type="button" class="ex-btn demo-btn" data-preset='{"pHigh":16,"tHigh":4.5,"pLow":0,"tLow":0.40,"fio2":60,"shuntLvl":75,"C":28,"R":12,"thresh":30}'>① Inicio (SpO₂ ~80%)</button>
-            <button type="button" class="ex-btn demo-btn" data-preset='{"pHigh":28,"tHigh":4.5,"pLow":0,"tLow":0.25,"fio2":60,"shuntLvl":75,"C":28,"R":12,"thresh":30}'>② Reclutar (P alta 28)</button>
+          <div class="chart-block" data-tip="trend_chart">
+            <div class="chart-label">
+              <span>Tendencia en Vivo (<span class="c-ok">SpO₂</span> · <span class="c-warn">PaCO₂</span> · <span class="c-err">Shunt</span> · <span class="c-over">Vd/Vt</span>)</span>
+              <button id="btn-clear-trend" type="button" class="ex-btn" style="padding:1px 7px;font-size:0.68rem;">Limpiar</button>
+            </div>
+            <div class="canvas-wrap trend-wrap"><canvas id="cv-trend"></canvas></div>
           </div>
         </div>
 
-        <div class="demo-item">
-          <div class="demo-q">2. Sobredistensión al cruzar el umbral (&gt; 30 cmH₂O)</div>
-          <div class="demo-desc">Pasa P alta a 38 cmH₂O: los alvéolos ya no reclutan más, aplastan capilares perialveolares, sube Vd/Vt, retiene PaCO₂, cae PAM y vuelve a desaturar solo.</div>
-          <div class="demo-actions">
-            <button type="button" class="ex-btn demo-btn" data-preset='{"pHigh":28,"tHigh":4.5,"pLow":0,"tLow":0.25,"fio2":60,"shuntLvl":75,"C":28,"R":12,"thresh":30}'>① Óptimo (P alta 28)</button>
-            <button type="button" class="ex-btn demo-btn" data-preset='{"pHigh":38,"tHigh":4.5,"pLow":0,"tLow":0.25,"fio2":60,"shuntLvl":75,"C":28,"R":12,"thresh":30}'>② Sobredistender (38)</button>
+        <!-- 6 KPIs COMPACTOS DEBAJO DE LAS CURVAS -->
+        <div class="kpi-strip">
+          <div class="kpi-mini" data-tip="pmean">
+            <span class="km-lbl">Pmva ideal</span>
+            <span class="km-val" id="kpi-pmean">14,5</span>
+            <span class="km-sub">cmH₂O</span>
+          </div>
+          <div class="kpi-mini" data-tip="rr_rel">
+            <span class="km-lbl">Liberac./min</span>
+            <span class="km-val" id="kpi-rr">12,1</span>
+            <span class="km-sub">rpm</span>
+          </div>
+          <div class="kpi-mini" data-tip="pct_high">
+            <span class="km-lbl">% en P alta</span>
+            <span class="km-val" id="kpi-pcthigh">91%</span>
+            <span class="km-sub">ciclo</span>
+          </div>
+          <div class="kpi-mini" data-tip="vt_rel">
+            <span class="km-lbl">Vt liberado</span>
+            <span class="km-val" id="kpi-vt">331</span>
+            <span class="km-sub">mL</span>
+          </div>
+          <div class="kpi-mini" data-tip="cut_pct">
+            <span class="km-lbl">Corte PEF</span>
+            <span class="km-val" id="kpi-cut">26%</span>
+            <span class="km-sub">final/pico</span>
+          </div>
+          <div class="kpi-mini" data-tip="palv_res">
+            <span class="km-lbl">Palv residual</span>
+            <span class="km-val" id="kpi-palv">4,2</span>
+            <span class="km-sub">cmH₂O</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- COLUMNA 3: ALVÉOLO + CAPILAR VIVO + SIGNOS VITALES + VEREDICTO  -->
+      <!-- =============================================================== -->
+      <aside class="panel col-right" aria-label="Pulmón vivo y signos vitales automáticos">
+        <div class="sec-head">
+          <span class="sec-title">3. Alvéolo, Capilar y Gases</span>
+          <span class="sec-pill mono" id="pill-tau">τ 0,34 s</span>
+        </div>
+
+        <div class="status-banner st-err" id="status-badge" data-tip="status_diag">🔴 Hipoxemia · Sub-reclutado</div>
+
+        <!-- CANVAS ANATÓMICO VIVO: ALVÉOLOS + CAPILAR PERIALVEOLAR + GR -->
+        <div class="bio-wrap" data-tip="bio_unit">
+          <canvas id="cv-bio"></canvas>
+        </div>
+
+        <!-- SIGNOS VITALES Y GASES DE RETORNO AUTOMÁTICO -->
+        <div class="vitals-2col">
+          <div class="vital-card" data-tip="spo2">
+            <div class="vc-top"><span>SpO₂</span><span class="mono" id="v-pafi">PaFi 80</span></div>
+            <div class="vc-num c-err" id="v-spo2">83%</div>
+            <div class="vc-sub" id="v-pao2">PaO₂ 48 · FiO₂ 60%</div>
+          </div>
+
+          <div class="vital-card" data-tip="paco2">
+            <div class="vc-top"><span>PaCO₂ · pH</span><span class="mono" id="v-etco2">Et 44</span></div>
+            <div class="vc-num" id="v-paco2">57</div>
+            <div class="vc-sub" id="v-ph">pH 7,27 · ΔCO₂ 13</div>
+          </div>
+
+          <div class="vital-card" data-tip="shunt_eff">
+            <div class="vc-top"><span>Shunt (Qs/Qt)</span><span class="mono" id="v-shunt-base">Base 75%</span></div>
+            <div class="vc-num c-err" id="v-shunt">46%</div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-shunt" style="width:46%;background:var(--err);"></div></div>
+            <div class="vc-sub" id="v-shunt-note">Baja solo al reclutar</div>
+          </div>
+
+          <div class="vital-card" data-tip="vd_vt">
+            <div class="vc-top"><span>Vd/Vt</span><span class="mono" id="v-cap-lbl">Capilar OK</span></div>
+            <div class="vc-num" id="v-vd">43%</div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-vd" style="width:43%;background:var(--high);"></div></div>
+            <div class="vc-sub" id="v-vd-note">Sube al sobredistender</div>
+          </div>
+
+          <div class="vital-card full" data-tip="pam_co">
+            <div class="vc-top"><span>Hemodinamia (PAM · Gasto Cardíaco)</span><span class="mono" id="v-rv-lbl">VD estable</span></div>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+              <div class="vc-num c-ok" id="v-pam">78 <span style="font-size:0.74rem;font-weight:500;color:var(--muted);">mmHg</span></div>
+              <div class="vc-sub mono" id="v-co-note">GC: 100% basal</div>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-co" style="width:100%;background:var(--ok);"></div></div>
           </div>
         </div>
 
-        <div class="demo-item">
-          <div class="demo-q">3. Desreclutamiento si T baja es demasiado largo</div>
-          <div class="demo-desc">Manteniendo P alta 28, alarga T baja a 1,60 s (flujo llega a 0%): el alvéolo se vacía completo, pierde Auto-PEEP, el shunt vuelve a subir y cae SpO₂.</div>
-          <div class="demo-actions">
-            <button type="button" class="ex-btn demo-btn" data-preset='{"pHigh":28,"tHigh":4.5,"pLow":0,"tLow":0.25,"fio2":60,"shuntLvl":75,"C":28,"R":12,"thresh":30}'>① Corte protector (~50%)</button>
-            <button type="button" class="ex-btn demo-btn" data-preset='{"pHigh":28,"tHigh":4.5,"pLow":0,"tLow":1.60,"fio2":60,"shuntLvl":75,"C":28,"R":12,"thresh":30}'>② Colapso (T baja 1,60 s)</button>
+        <!-- EXPLICACIÓN FISIOLÓGICA EN VIVO + FÓRMULA -->
+        <div class="live-verdict" id="verdict-box" data-tip="verdict">
+          <div class="lv-head">
+            <span id="lv-title">Qué está ocurriendo ahora</span>
+            <span class="mono" style="font-size:0.68rem;" id="lv-ve">VE 4,0 L/min</span>
           </div>
+          <p class="lv-txt" id="interp-main"></p>
+          <div class="lv-form" id="interp-tau"></div>
         </div>
+      </aside>
 
-        <div class="demo-item">
-          <div class="demo-q">4. Tiempos extremos y frecuencia muy alta → retiene CO₂</div>
-          <div class="demo-desc">Si subes demasiado la frecuencia (T alta muy corto) o hay resistencia alta (EPOC) con T baja corto, falta tiempo para vaciar, cae Vt útil, sube Vd/Vt y retiene PaCO₂.</div>
-          <div class="demo-actions">
-            <button type="button" class="ex-btn demo-btn" data-preset='{"pHigh":26,"tHigh":0.7,"pLow":0,"tLow":0.20,"fio2":60,"shuntLvl":50,"C":30,"R":18,"thresh":30}'>FR extrema (67 rpm)</button>
-            <button type="button" class="ex-btn demo-btn" data-preset='{"pHigh":24,"tHigh":5.0,"pLow":0,"tLow":0.30,"fio2":40,"shuntLvl":25,"C":55,"R":32,"thresh":26}'>EPOC (R=32 · atrapa CO₂)</button>
-          </div>
-        </div>
-      </div>
-    </section>
+    </main>
 
-    <footer class="model-disclaimer">
-      Simulador docente fisiológico en modo APRV / BiLevel. Combina mecánica monocompartimental RC periódica exacta con un modelo fisiológico didáctico de reclutamiento alveolar dependiente de presión y estabilidad espiratoria, sobredistensión por umbral con compresión capilar (↑Vd/Vt y caída de gasto cardíaco) y ecuación de shunt de Berggren / masa de CO₂. Herramienta exclusiva para docencia y simulación en beca; no validada para prescripción clínica directa.
+    <footer class="footer-note">
+      Modelo docente fisiológico en APRV / BiLevel (RC periódico exacto + reclutamiento automático + sobredistensión capilar por umbral + shunt de Berggren/Fick). Uso exclusivo docente; no validado para ajuste clínico directo.
     </footer>
+  </div>
 
-  </main>
+  <!-- VENTANA EMERGENTE FLOTANTE AL PASAR EL MOUSE (SIEMPRE PARTE CON LA SIGLA) -->
+  <div id="hover-popover" role="tooltip" aria-hidden="true">
+    <div class="hp-head">
+      <span class="hp-sigla" id="hp-sigla">APRV</span>
+      <span class="hp-title" id="hp-title">Título</span>
+    </div>
+    <div class="hp-body" id="hp-body"></div>
+  </div>
 
 <script>
 (() => {
   'use strict';
 
   // =========================================================================
-  // 1. ESTADO Y PRESETS CLÍNICOS
+  // 1. DICCIONARIO COMPLETO DE VENTANAS EMERGENTES AL MOUSE (SIEMPRE SIGLA!)
+  // =========================================================================
+  const TIPS = {
+    aprv_beca: ['APRV', 'Airway Pressure Release Ventilation (Beca)', 'Modalidad que mantiene el pulmón arriba en CPAP alta (85–90% del ciclo) y realiza liberaciones breves para eliminar CO₂. Esta cabina acopla reclutamiento automático, sobredistensión capilar y gases en paralelo.'],
+    skin_vent: ['PB-980 / HAM', 'Nomenclatura del Ventilador', 'Alterna las etiquetas exactas entre Puritan Bennett 980 (BiLevel: P_H, T_H, P_L, T_L) y Hamilton (APRV / DuoPAP: P alta, T alta, P baja, T baja) para practicar con el equipo de tu UCI.'],
+    theme_pick: ['ESTÉTICA', 'Grafito UCI ↔ Pergamino Jade', 'Cambia entre modo oscuro de monitor clínico (Grafito UCI) y tu paleta editorial clara de descanso visual (Pergamino con Jade y Ocre).'],
+    font_size: ['A / A+', 'Tamaño de Letra', 'Aumenta la legibilidad de textos y números sin desarmar ni mover la disposición en 3 columnas paralelas.'],
+    presets: ['CASOS', 'Escenarios Clínicos de la Beca', 'Carga pacientes listos: desde neumonía multifocal con shunt 75% saturando ~83% hasta pulmón sano (sobredistiende rápido) o EPOC con resistencia alta y atrapamiento aéreo.'],
+    phigh: ['P_H / P alta', 'Presión Alta (cmH₂O)', 'Presión superior sostenida que recluta alvéolos y gobierna la oxigenación. Al subirla baja el shunt automáticamente hasta el umbral de sobredistensión; pasada esa línea aplasta capilares y empeora Vd/Vt, CO₂ y SpO₂.'],
+    thigh: ['T_H / T alta', 'Tiempo en Presión Alta (s)', 'Duración de la fase de CPAP alta (habitual 4,0–6,0 s). Alargarlo sube la Pmva pero reduce liberaciones/min (puede retener CO₂). Acortarlo mucho eleva la FR y reduce el tiempo de reclutamiento.'],
+    plow: ['P_L / P baja', 'Presión de Liberación (cmH₂O)', 'Nivel inferior al que cae el circuito durante T baja. En protocolo TCAV se programa en 0 cmH₂O para maximizar el pico de flujo espiratorio y barrer CO₂ antes de cortar la válvula.'],
+    tlow: ['T_L / T baja', 'Tiempo de Liberación (s)', 'Duración ultrabreve de la caída de presión (0,3–0,6 s). Si es demasiado largo (flujo llega a 0%), el alvéolo colapsa y el shunt vuelve a subir. Si es muy corto (>80% PEF), atrapa aire y retiene CO₂.'],
+    fio2: ['FiO₂', 'Fracción Inspirada de Oxígeno (%)', 'Porcentaje de O₂ entregado por el ventilador (21–100%). Con shunt intrapulmonar alto (75%), subir solo FiO₂ corrige poco la SpO₂ porque la sangre pasa por alvéolos cerrados; necesitas reclutar con P alta.'],
+    shunt_base: ['Qs/Qt', 'Shunt Inicial Reclutable (0–75%)', 'Define cuánto parénquima colapsado tiene el paciente al partir. A diferencia de X-Lung, aquí NO tienes que bajarlo a mano: al reclutar con P alta y T baja protector, el simulador lo reduce automáticamente.'],
+    compliance: ['C', 'Distensibilidad Pulmonar (mL/cmH₂O)', 'Volumen que entra por cada cmH₂O de presión. Normal: 60–80. En SDRA/neumonía cae a 22–32 ("pulmón rígido"), acortando τ = R×C y haciendo que el alvéolo colapse mucho más rápido al espirar.'],
+    resistance: ['R', 'Resistencia de la Vía Aérea (cmH₂O/L/s)', 'Fricción al paso del aire (TET + bronquios). Si R es alta (ej. EPOC/asma = 30–35), la constante de tiempo τ se alarga, el pulmón no alcanza a vaciarse en T baja y atrapa aire reteniendo CO₂.'],
+    thresh: ['UMBRAL', 'Umbral de Sobredistensión (cmH₂O)', 'Línea morada punteada en el gráfico de Presión. Por encima de esta P alta el pulmón deja de reclutar, aplasta los capilares perialveolares (Zona 1 de West), dispara Vd/Vt, retiene CO₂ y hace caer SpO₂ y PAM.'],
+    fixed_ruler: ['REGLA FIJA', 'Escala Real en Segundos (10–24 s)', 'Bloquea el eje horizontal a segundos reales (cero efecto acordeón). Si T baja mide 0,45 s, su ancho en píxeles permanece idéntico aunque muevas T alta de 1 s a 8 s.'],
+    anim_btn: ['TIEMPO REAL', 'Barrido a Velocidad Física (1 s = 1 s)', 'Activa el cursor vertical punteado moviéndose a velocidad real de reloj (1 segundo real = 1 segundo en la regla).'],
+    paw_curve: ['Paw(t)', 'Curva de Presión en Vía Aérea', 'Onda cuadrada entre P alta y P baja con la línea morada del umbral de sobredistensión. La curva se tiñe de morado cuando cruzas el umbral capilar.'],
+    flow_curve: ['V̇(t)', 'Curva de Flujo Inspiratorio/Espiratorio', 'Decaimiento exponencial regido por τ = R×C. El punto al final de la franja naranja indica el % de corte respecto al pico espiratorio (PEF): verde en 50–78% (TCAV), rojo si llega a 0% (colapso).'],
+    vol_curve: ['V(t)', 'Volumen sobre Referencia (mL)', 'Volumen alveolar V(t) = C × Palv(t). Cuando T baja corta precozmente, la curva morada NO cae a cero: la línea punteada muestra el volumen retenido/reclutado por Auto-PEEP.'],
+    trend_chart: ['TENDENCIA', 'Gráfico de Titulación en Clase', 'Registra cada cambio de P alta o tiempos en vivo: SpO₂ (verde), PaCO₂ (ámbar), Shunt (rojo) y Espacio Muerto Vd/Vt (morado), ideal para mostrar la curva de respuesta y el quiebre por sobredistensión.'],
+    pmean: ['Pmva', 'Presión Media Ideal de la Vía Aérea', 'Pmva = (P alta × T alta + P baja × T baja) / T ciclo. Determina el reclutamiento sostenido, la oxigenación y también la transmisión de presión al retorno venoso/ventrículo derecho.'],
+    rr_rel: ['FR lib.', 'Frecuencia de Liberaciones (/min)', 'Número de caídas por minuto: 60 / (T alta + T baja). Para bajar CO₂ en APRV se acorta T alta (suben liberaciones/min) sin alargar T baja a colapso.'],
+    pct_high: ['% P alta', 'Fracción del Ciclo en Presión Alta', 'En APRV clásico el pulmón pasa ≥80% del ciclo arriba. Si baja de 50% (T baja > T alta), se invierte la arquitectura y se pierde el reclutamiento sostenido.'],
+    vt_rel: ['Vt lib.', 'Volumen Liberado por Ciclo (mL)', 'Volumen que sale durante cada T baja: C × (Palv,alta − Palv,baja). Si es muy pequeño (<200 mL), domina el espacio muerto anatómico y sube la PaCO₂.'],
+    cut_pct: ['T-PEF%', 'Porcentaje de Corte Espiratorio', 'Flujo al cortar T baja dividido por el pico espiratorio: exp(−T baja / τ) × 100. Meta protectora TCAV en SDRA: 50–75%. Cerca de 0% implica vaciamiento completo y desreclutamiento.'],
+    palv_res: ['Palv,fin', 'Presión Alveolar Residual (PEEP Total)', 'Presión real dentro del alvéolo justo al terminar T baja. Aunque P baja esté en 0 cmH₂O, un T baja corto mantiene presión alveolar positiva (Auto-PEEP protectora).'],
+    bio_unit: ['ALVÉOLO + CAPILAR', 'Microcirculación Perialveolar en Vivo', 'Visualiza los 3 estados de Rodrigo: ① Alvéolos aplastados con sangre venosa azul sin oxigenar (Shunt); ② Alvéolos abiertos y capilar permeable oxigenando glóbulos rojos; ③ Alvéolos sobredistendidos morados aplastando el capilar (↑Vd/Vt).'],
+    status_diag: ['ESTADO', 'Diagnóstico Fisiológico Instantáneo', 'Resume automáticamente si el paciente está sub-reclutado, en zona óptima, desreclutando en T baja, reteniendo CO₂ o en sobredistensión capilar.'],
+    spo2: ['SpO₂ / PaFi', 'Saturación Arterial y PaO₂/FiO₂', 'Calculada mediante la ecuación cerrada de Shunt de Berggren + Fick (considerando caída de gasto cardíaco al sobredistender). Sube sola al reclutar y cae sola al sobrepasar el umbral.'],
+    paco2: ['PaCO₂ / EtCO₂', 'Presión Arterial de CO₂, pH y Gradiente', 'PaCO₂ = 0,863 × VCO₂ / VA. Cuando aumenta el espacio muerto (Vd/Vt) por sobredistensión o bajo Vt, la PaCO₂ sube y se abre el gradiente Δ(Pa−Et)CO₂.'],
+    shunt_eff: ['Qs/Qt', 'Shunt Intrapulmonar Efectivo (%)', 'Fracción de sangre que atraviesa alvéolos colapsados sin oxigenarse. Baja automáticamente al subir P alta con T baja protector y vuelve a subir si dejas colapsar el pulmón.'],
+    vd_vt: ['Vd/Vt', 'Espacio Muerto Fisiológico (%)', 'Porción de ventilación que no realiza intercambio gaseoso. Sube automáticamente al cruzar el umbral de sobredistensión (colapso capilar · Zona 1 de West) o cuando Vt cae por FR extrema.'],
+    pam_co: ['PAM / GC', 'Presión Arterial Media y Gasto Cardíaco', 'Presiones intratorácicas excesivas o sobredistensión comprimen la vena cava y aumentan la poscarga del ventrículo derecho (VD), reduciendo gasto cardíaco y PAM.'],
+    verdict: ['FISIOLOGÍA', 'Interpretación y Constante de Tiempo (τ)', 'Explica en tiempo real qué mecanismo domina ahora (reclutamiento, desreclutamiento, sobredistensión capilar o retención de CO₂) junto con la ecuación exacta τ = R × C.'],
+    demo_recr: ['DEMO 1', 'Reclutar sin tocar el Shunt', 'Sube P alta a 28 cmH₂O con T baja protector (0,25 s) en neumonía Shunt 75%: el shunt cae solo de 46% a 10% y SpO₂ sube a 99%.'],
+    demo_over: ['DEMO 2', 'Cruzar Umbral de Sobredistensión', 'Lleva P alta a 38 cmH₂O (>30): mira cómo el alvéolo morado aplasta el capilar, Vd/Vt salta a 60%, PaCO₂ sube a 57 y SpO₂ cae a 91%.'],
+    demo_col: ['DEMO 3', 'Desreclutamiento por T baja Largo', 'Mantiene P alta en 28 pero alarga T baja a 1,60 s (flujo llega a 1%): los alvéolos se vacían y colapsan, el shunt sube a 42% y SpO₂ cae a 87%.'],
+    demo_fr: ['DEMO 4', 'Frecuencia Extrema → Retiene CO₂', 'Pone T alta 0,7 s y T baja 0,20 s (67 rpm): el Vt útil cae, domina el espacio muerto (Vd/Vt 74%) y PaCO₂ se dispara por encima de 100 mmHg.']
+  };
+
+  // =========================================================================
+  // 2. ESTADO Y PRESETS
   // =========================================================================
   const state = {
-    skin: 'pb',       // 'pb' (Puritan Bennett 980 BiLevel) | 'ham' (Hamilton APRV)
-    pHigh: 16,        // cmH2O (12..40)
-    tHigh: 4.5,       // s (0.5..8.0)
-    pLow: 0,          // cmH2O (0..15)
-    tLow: 0.45,       // s (0.10..2.50)
-    fio2: 60,         // % (21..100)
-    shuntLvl: 75,     // 0 | 25 | 50 | 75
-    C: 28,            // mL/cmH2O (15..80)
-    R: 12,            // cmH2O/L/s (5..40)
-    thresh: 30,       // Umbral de sobredistensión en P alta (20..36 cmH2O)
-    windowSec: 16,    // Regla fija en segundos reales (10, 16, 20, 24)
+    skin: 'pb',
+    theme: 'grafito',
+    pHigh: 16,
+    tHigh: 4.5,
+    pLow: 0,
+    tLow: 0.45,
+    fio2: 60,
+    shuntLvl: 75,
+    C: 28,
+    R: 12,
+    thresh: 30,
+    windowSec: 16,
     playing: false,
     cursorSec: 0
   };
@@ -827,19 +1053,15 @@
     epoc:    { pHigh: 24, tHigh: 5.0, pLow: 0, tLow: 0.30, fio2: 40, shuntLvl: 25, C: 55, R: 32, thresh: 26 }
   };
 
-  const trendHistory = []; // [{ pHigh, spo2, paco2, shuntPct, vdPct }]
-
-  const lastGeom = {
-    plotWidthPx: 0,
-    pxPerSec: 0,
-    firstReleaseWidthPx: 0,
-    windowSec: 16
-  };
+  const trendHistory = [];
+  const lastGeom = { plotWidthPx: 0, pxPerSec: 0, firstReleaseWidthPx: 0, windowSec: 16 };
+  let bioPhase = 0;
+  let lastMetrics = null;
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const fmtEs = (val, dec) => val.toFixed(dec).replace('.', ',');
+  const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-  // Curva de disociación de oxihemoglobina (Hill aproximada de alta precisión)
   function satFromPaO2(pao2) {
     const p = Math.max(1, pao2);
     const p27 = Math.pow(p, 2.7);
@@ -852,10 +1074,9 @@
   }
 
   // =========================================================================
-  // 2. MOTOR FÍSICO RC + FISIOLOGÍA AUTOMÁTICA (MODELO RODRIGO EN APRV)
+  // 3. MOTOR FÍSICO RC + FISIOLOGÍA AUTOMÁTICA (MODELO RODRIGO EN APRV)
   // =========================================================================
   function solveAPRVPhysiology(s) {
-    // --- A) Mecánica monocompartimental RC periódica exacta ---
     const pHigh = s.pHigh;
     const pLow = Math.min(s.pLow, s.pHigh);
     const tHigh = Math.max(0.2, s.tHigh);
@@ -890,24 +1111,19 @@
     const volMax = C_mL * pAlvHigh;
     const volMin = C_mL * pAlvLow;
     const vtRelease = Math.max(0, volMax - volMin);
-    const veRelease = (vtRelease / 1000.0) * rr; // L/min totales por liberaciones
+    const veRelease = (vtRelease / 1000.0) * rr;
     const volMaxScale = Math.max(200, Math.ceil(Math.max(volMax, C_mL * pHigh) / 10) * 10);
 
-    // --- B) Reclutamiento automático y caída de shunt SIN truco manual ---
-    // Mapeo de nivel simple (0, 25, 50, 75%) a cortocircuito basal fisiológico Qs/Qt
+    // Reclutamiento automático y caída de shunt
     const baseShuntMap = { 0: 0.03, 25: 0.21, 50: 0.37, 75: 0.51 };
-    const recruitGainMap = { 0: 0.15, 25: 0.50, 50: 0.68, 75: 0.80 }; // 75% responde MEJOR al reclutamiento!
+    const recruitGainMap = { 0: 0.15, 25: 0.50, 50: 0.68, 75: 0.80 };
     const baseShunt = baseShuntMap[s.shuntLvl] ?? 0.37;
     const maxRecruitGain = recruitGainMap[s.shuntLvl] ?? 0.65;
 
-    // Presión de reclutamiento efectiva: entre 14 cmH2O y (umbral - 2) cmH2O
     const pOpen = 14.0;
     const pOpt = Math.max(pOpen + 4.0, s.thresh - 2.0);
     const fPress = Math.pow(clamp((pAlvHigh - pOpen) / (pOpt - pOpen), 0, 1), 0.9);
-
-    // Estabilidad por arquitectura APRV (% tiempo arriba) y corte de T baja (evita desreclutamiento)
     const fTimeHigh = clamp((pctHigh - 35.0) / 50.0, 0.20, 1.0);
-    // Si cutPct >= 45% o Palv,fin >= 8 cmH2O, el alvéolo queda abierto; si se vacía a 0% colapsa en cada ciclo!
     const stabFromCut = clamp(cutPct / 48.0, 0, 1);
     const stabFromPeep = clamp(pAlvLow / 9.0, 0, 1);
     const fStab = s.shuntLvl === 0 ? 1.0 : (0.25 + 0.75 * Math.max(stabFromCut, stabFromPeep));
@@ -915,27 +1131,20 @@
     const recruitFrac = clamp(fPress * fTimeHigh * fStab, 0, 1);
     const shuntRecruited = baseShunt * (1.0 - recruitFrac * maxRecruitGain);
 
-    // --- C) Sobredistensión automática al superar umbral (colapso capilar + ↑Vd/Vt + ↓GC + ↓SpO2) ---
+    // Sobredistensión por umbral -> colapso capilar + ↑Vd/Vt + ↓GC
     const excessHigh = Math.max(0, pAlvHigh - s.thresh);
     const excessTrap = Math.max(0, pAlvLow - 18.0) * 0.45;
     const overdistIdx = clamp((excessHigh + excessTrap) / 9.0, 0, 1.35);
 
-    // Hemodinamia (compresión vena cava / poscarga VD por presión intratorácica y sobredistensión)
     const coFactor = clamp(1.0 - Math.max(0, pMean - 22.0) * 0.015 - overdistIdx * 0.22, 0.58, 1.02);
     const pam = Math.round(78 * coFactor);
 
-    // Espacio muerto fisiológico (Vd/Vt):
-    // 1) Espacio muerto anatómico intubado (~105 mL, sube con flujo turbulento a FR muy altas >32 rpm)
-    // 2) Espacio muerto alveolar basal + colapso capilar perialveolar (Zona 1 de West) al sobredistender!
     const highRatePenalty = rr > 30 ? clamp((rr - 30) / 45.0, 0, 1) * 0.22 : 0;
     const vdAnatFrac = clamp(105.0 / Math.max(120.0, vtRelease), 0.14, 0.86);
     const vdAlvBase = 0.05 + (s.shuntLvl / 100.0) * 0.06 + (C_mL < 30 ? 0.02 : 0);
     const vdOverdist = 0.34 * Math.pow(overdistIdx, 1.05);
     const vdVt = clamp(vdAnatFrac + vdAlvBase + vdOverdist + highRatePenalty, 0.22, 0.89);
 
-    // --- D) Ventilación alveolar y PaCO2 / EtCO2 / pH ---
-    // En APRV la respiración espontánea suave en P alta + difusión cardiogénica aporta ~1,3 L/min
-    // cuando la arquitectura APRV es válida y no hay sobredistensión severa ni atrapamiento extremo
     const spontBonus = (pctHigh >= 70 && overdistIdx < 0.3 && rr <= 28) ? 1.35 : (pctHigh >= 60 && rr <= 35 ? 0.6 : 0.0);
     const effFlowMixing = rr > 35 ? clamp(1.0 - (rr - 35) / 58.0, 0.32, 1.0) : 1.0;
     const vco2 = 200.0;
@@ -945,25 +1154,19 @@
     const gradCO2 = Math.max(3.0, (vdVt - 0.22) * 42.0);
     const etco2 = Math.max(12.0, paco2 - gradCO2);
 
-    // --- E) Oxigenación arterial real (Ecuación de Shunt de Berggren + Fick) ---
-    // Al colapsar capilares perialveolares (overdistIdx > 0), la perfusión se desvía a zonas mal ventiladas
-    // y la caída del gasto cardíaco (coFactor) aumenta la extracción (CaO2 - CvO2), desaturando sin subir shunt a mano!
     const shuntEff = clamp(shuntRecruited + overdistIdx * 0.16, 0.02, 0.72);
     const fio2Frac = s.fio2 / 100.0;
     const pAO2 = Math.max(45.0, fio2Frac * 713.0 - paco2 / 0.8);
     const scO2 = satFromPaO2(pAO2) / 100.0;
     const hb = 12.0;
     const ccO2 = 1.34 * hb * scO2 + 0.0031 * pAO2;
-    const avDiff = 4.2 / coFactor; // CaO2 - CvO2 se ensancha cuando cae el gasto cardíaco!
-
-    // Ecuación cerrada exacta: CaO2 = CcO2 - (Qs/Qt / (1 - Qs/Qt)) * (CaO2 - CvO2)
+    const avDiff = 4.2 / coFactor;
     const caO2 = Math.max(4.5, ccO2 - (shuntEff / (1.0 - shuntEff)) * avDiff);
     const saO2Est = clamp((caO2 / (1.34 * hb + 0.0031 * 90)) * 100.0, 52.0, 99.5);
     const pao2 = Math.round(clamp(pao2FromSat(saO2Est), 28.0, Math.min(480.0, pAO2 - 8)));
     const spo2 = Math.round(clamp(satFromPaO2(pao2), 55, 99));
     const pafi = Math.round(pao2 / fio2Frac);
 
-    // Diagnóstico fisiológico principal
     let stateCode = 'ok';
     let stateLabel = '🟢 Zona óptima · Reclutado sin sobredistensión';
     if (overdistIdx >= 0.18) {
@@ -980,7 +1183,7 @@
       stateLabel = '🟠 Desreclutamiento en T baja (flujo llegó a 0%)';
     } else if (spo2 < 88) {
       stateCode = 'err';
-      stateLabel = '🔴 Hipoxemia · Pulmón sub-reclutado (subir P alta)';
+      stateLabel = '🔴 Hipoxemia · Sub-reclutado (subir P alta)';
     } else if (spo2 < 92 || paco2 > 50) {
       stateCode = 'warn';
       stateLabel = '🟡 Reclutamiento parcial · Ajustar P alta / tiempos';
@@ -1000,13 +1203,13 @@
   }
 
   // =========================================================================
-  // 3. CANVAS HD + REGLA FIJA EN SEGUNDOS REALES (CERO ACORDEÓN)
+  // 4. CANVAS HD + REGLA FIJA + ALVÉOLO Y CAPILAR PERIALVEOLAR VIVO
   // =========================================================================
   function prepCanvas(canvas) {
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    const w = Math.max(300, Math.round(rect.width || 960));
-    const h = Math.max(120, Math.round(rect.height || 140));
+    const w = Math.max(240, Math.round(rect.width || 600));
+    const h = Math.max(96, Math.round(rect.height || 118));
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -1019,22 +1222,25 @@
   function drawFixedTimeGrid(ctx, winSec, padL, padT, pw, ph) {
     const mapX = s => padL + (s / winSec) * pw;
     const majorStep = winSec >= 24 ? 4 : 2;
+    const colMajor = cssVar('--grid-major');
+    const colMinor = cssVar('--grid-minor');
+    const colMuted = cssVar('--muted');
     ctx.save();
-    ctx.font = '500 10.5px Inter, system-ui, sans-serif';
+    ctx.font = '500 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     for (let s = 0; s <= winSec; s += 1) {
       const x = mapX(s);
       const isMajor = (s % majorStep === 0);
       ctx.beginPath();
-      ctx.strokeStyle = isMajor ? 'rgba(255, 255, 255, 0.11)' : 'rgba(255, 255, 255, 0.04)';
-      ctx.lineWidth = isMajor ? 1 : 0.8;
+      ctx.strokeStyle = isMajor ? colMajor : colMinor;
+      ctx.lineWidth = isMajor ? 1 : 0.7;
       ctx.moveTo(x, padT);
       ctx.lineTo(x, padT + ph);
       ctx.stroke();
       if (isMajor) {
-        ctx.fillStyle = '#8B95A5';
-        ctx.fillText(`${s} s`, x, padT + ph + 4);
+        ctx.fillStyle = colMuted;
+        ctx.fillText(`${s}s`, x, padT + ph + 3);
       }
     }
     ctx.restore();
@@ -1049,7 +1255,7 @@
       lastGeom.firstReleaseWidthPx = m.tLow * pxPerSec;
     }
     ctx.save();
-    ctx.fillStyle = 'rgba(245, 158, 11, 0.10)';
+    ctx.fillStyle = cssVar('--low-bg');
     for (let k = 0; k * m.tCycle < m.winSec; k++) {
       const tStart = k * m.tCycle + m.tHigh;
       const tEnd = (k + 1) * m.tCycle;
@@ -1066,9 +1272,9 @@
     const x = padL + (state.cursorSec / winSec) * pw;
     ctx.save();
     ctx.beginPath();
-    ctx.setLineDash([5, 5]);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = cssVar('--fg');
+    ctx.lineWidth = 1.3;
     ctx.moveTo(x, padT);
     ctx.lineTo(x, padT + ph);
     ctx.stroke();
@@ -1078,7 +1284,7 @@
   function drawPressure(m) {
     const { ctx, w, h } = prepCanvas(document.getElementById('cv-paw'));
     ctx.clearRect(0, 0, w, h);
-    const padL = 48, padR = 16, padT = 16, padB = 21;
+    const padL = 40, padR = 12, padT = 14, padB = 18;
     const pw = w - padL - padR, ph = h - padT - padB;
     const yMax = Math.max(36, Math.ceil(Math.max(m.pHigh, state.thresh) / 5) * 5 + 4);
     const mapX = t => padL + (t / m.winSec) * pw;
@@ -1087,45 +1293,46 @@
     drawReleaseBands(ctx, m, padL, padT, pw, ph, true);
     drawFixedTimeGrid(ctx, m.winSec, padL, padT, pw, ph);
 
-    ctx.font = '500 10.5px Inter, system-ui, sans-serif';
+    ctx.font = '500 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     for (let p = 0; p <= yMax; p += 10) {
       const y = mapY(p);
       ctx.beginPath();
-      ctx.strokeStyle = p === 0 ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.06)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = p === 0 ? cssVar('--zero-line') : cssVar('--grid-minor');
       ctx.moveTo(padL, y);
       ctx.lineTo(padL + pw, y);
       ctx.stroke();
-      ctx.fillStyle = '#7C8798';
-      ctx.fillText(String(p), padL - 7, y);
+      ctx.fillStyle = cssVar('--muted');
+      ctx.fillText(String(p), padL - 6, y);
     }
 
-    // Línea de Umbral de Sobredistensión (visible en morado punteado!)
+    // Umbral sobredistensión
     const yTh = mapY(state.thresh);
+    const colOver = cssVar('--over');
     ctx.save();
     ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = m.overdistIdx >= 0.18 ? 'rgba(192, 132, 252, 0.92)' : 'rgba(192, 132, 252, 0.45)';
-    ctx.lineWidth = m.overdistIdx >= 0.18 ? 1.8 : 1.2;
+    ctx.strokeStyle = colOver;
+    ctx.globalAlpha = m.overdistIdx >= 0.18 ? 0.95 : 0.55;
+    ctx.lineWidth = m.overdistIdx >= 0.18 ? 1.8 : 1.1;
     ctx.beginPath();
     ctx.moveTo(padL, yTh);
     ctx.lineTo(padL + pw, yTh);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#D8B4FE';
-    ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = colOver;
+    ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(`Umbral sobredistensión: ${state.thresh} cmH₂O`, padL + pw - 6, yTh - 3);
+    ctx.fillText(`Umbral ${state.thresh}`, padL + pw - 4, yTh - 2);
     ctx.restore();
 
-    // Onda cuadrada de presión
+    // Curva cuadrada
     ctx.save();
     ctx.beginPath();
-    ctx.strokeStyle = m.overdistIdx >= 0.18 ? '#E879F9' : '#38BDF8';
+    ctx.strokeStyle = m.overdistIdx >= 0.18 ? colOver : cssVar('--high');
     ctx.lineWidth = 2.2;
-    ctx.lineJoin = 'miter';
     let started = false;
     for (let k = 0; k * m.tCycle < m.winSec; k++) {
       const t0 = k * m.tCycle;
@@ -1140,34 +1347,14 @@
       }
     }
     ctx.stroke();
-    ctx.restore();
 
-    // Etiquetas dinámicas sin solapamiento
-    const phLabel = state.skin === 'pb' ? 'P_H' : 'P alta';
-    const plLabel = state.skin === 'pb' ? 'P_L' : 'P baja';
-    const xH1 = mapX(0), xH2 = mapX(Math.min(m.winSec, m.tHigh));
-    ctx.save();
-    ctx.font = '600 11px Inter, system-ui, sans-serif';
+    // Etiqueta limpia P alta / T alta
+    const phLbl = state.skin === 'pb' ? 'P_H' : 'P alta';
+    ctx.font = '700 10.5px "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
-    ctx.fillStyle = m.overdistIdx >= 0.18 ? '#F0ABFC' : '#5EEAD4';
-    const yLbl = Math.max(padT + 12, mapY(m.pHigh) - 5);
-    if (xH2 - xH1 >= 150) {
-      ctx.fillText(`${phLabel} ${m.pHigh}`, xH1 + 5, yLbl);
-      ctx.fillStyle = '#E2E8F0';
-      ctx.textAlign = 'center';
-      ctx.fillText(`T alta: ${fmtEs(m.tHigh, 1)} s`, (xH1 + xH2) / 2, yLbl);
-    } else {
-      ctx.fillText(`${phLabel} ${m.pHigh} · ${fmtEs(m.tHigh, 1)} s`, xH1 + 4, yLbl);
-    }
-    if (m.tHigh < m.winSec) {
-      const xL1 = mapX(m.tHigh), xL2 = mapX(Math.min(m.winSec, m.tCycle));
-      const xMid = (xL1 + xL2) / 2;
-      ctx.fillStyle = '#FBBF24';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(`${plLabel} ${m.pLow}`, clamp(xMid, padL + 26, padL + pw - 26), Math.max(padT + 20, mapY(m.pLow) - 4));
-    }
+    ctx.fillStyle = m.overdistIdx >= 0.18 ? colOver : cssVar('--high');
+    ctx.fillText(`${phLbl} ${m.pHigh} · ${fmtEs(m.tHigh, 1)}s`, padL + 4, Math.max(padT + 11, mapY(m.pHigh) - 3));
     ctx.restore();
 
     drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
@@ -1176,7 +1363,7 @@
   function drawFlow(m) {
     const { ctx, w, h } = prepCanvas(document.getElementById('cv-flow'));
     ctx.clearRect(0, 0, w, h);
-    const padL = 48, padR = 16, padT = 12, padB = 21;
+    const padL = 40, padR = 12, padT = 10, padB = 18;
     const pw = w - padL - padR, ph = h - padT - padB;
     const fMax = m.flowMaxScale;
     const mapX = t => padL + (t / m.winSec) * pw;
@@ -1185,27 +1372,27 @@
     drawReleaseBands(ctx, m, padL, padT, pw, ph, false);
     drawFixedTimeGrid(ctx, m.winSec, padL, padT, pw, ph);
 
-    ctx.font = '500 10.5px Inter, system-ui, sans-serif';
+    ctx.font = '500 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     [fMax, 0, -fMax].forEach(tk => {
       const y = mapY(tk);
       ctx.beginPath();
-      ctx.strokeStyle = tk === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.06)';
+      ctx.strokeStyle = tk === 0 ? cssVar('--zero-line') : cssVar('--grid-minor');
       ctx.lineWidth = tk === 0 ? 1.2 : 1;
       ctx.moveTo(padL, y);
       ctx.lineTo(padL + pw, y);
       ctx.stroke();
-      ctx.fillStyle = tk === 0 ? '#CBD5E1' : '#7C8798';
-      ctx.fillText(String(tk), padL - 7, y);
+      ctx.fillStyle = tk === 0 ? cssVar('--fg-2') : cssVar('--muted');
+      ctx.fillText(String(tk), padL - 6, y);
     });
 
     ctx.save();
     ctx.beginPath();
-    ctx.strokeStyle = '#F97316';
-    ctx.lineWidth = 2.1;
+    ctx.strokeStyle = cssVar('--low');
+    ctx.lineWidth = 2.0;
     ctx.lineJoin = 'round';
-    const ptsPerSec = 26;
+    const ptsPerSec = 24;
     let firstPt = true;
     for (let k = 0; k * m.tCycle < m.winSec; k++) {
       const t0 = k * m.tCycle;
@@ -1230,15 +1417,14 @@
     }
     ctx.stroke();
 
-    // Punto de corte espiratorio en primer ciclo
     if (m.tCycle < m.winSec) {
       const xCut = mapX(m.tCycle), yCut = mapY(m.endExpFlow);
       ctx.beginPath();
-      ctx.arc(xCut, yCut, 4, 0, Math.PI * 2);
-      ctx.fillStyle = (m.cutPct >= 50 && m.cutPct <= 78) ? '#2DD4BF' : (m.cutPct <= 10 ? '#F87171' : '#F59E0B');
+      ctx.arc(xCut, yCut, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = (m.cutPct >= 50 && m.cutPct <= 78) ? cssVar('--ok') : (m.cutPct <= 10 ? cssVar('--err') : cssVar('--warn'));
       ctx.fill();
-      ctx.strokeStyle = '#080A0D';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = cssVar('--card-2');
+      ctx.lineWidth = 1.3;
       ctx.stroke();
     }
     ctx.restore();
@@ -1249,7 +1435,7 @@
   function drawVolume(m) {
     const { ctx, w, h } = prepCanvas(document.getElementById('cv-vol'));
     ctx.clearRect(0, 0, w, h);
-    const padL = 48, padR = 16, padT = 12, padB = 21;
+    const padL = 40, padR = 12, padT = 10, padB = 18;
     const pw = w - padL - padR, ph = h - padT - padB;
     const vMax = m.volMaxScale;
     const mapX = t => padL + (t / m.winSec) * pw;
@@ -1258,45 +1444,47 @@
     drawReleaseBands(ctx, m, padL, padT, pw, ph, false);
     drawFixedTimeGrid(ctx, m.winSec, padL, padT, pw, ph);
 
-    ctx.font = '500 10.5px Inter, system-ui, sans-serif';
+    ctx.font = '500 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     [0, vMax].forEach(tk => {
       const y = mapY(tk);
       ctx.beginPath();
-      ctx.strokeStyle = tk === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.06)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = tk === 0 ? cssVar('--zero-line') : cssVar('--grid-minor');
       ctx.moveTo(padL, y);
       ctx.lineTo(padL + pw, y);
       ctx.stroke();
-      ctx.fillStyle = tk === 0 ? '#CBD5E1' : '#A5B4FC';
-      ctx.fillText(String(tk), padL - 7, y);
+      ctx.fillStyle = tk === 0 ? cssVar('--fg-2') : cssVar('--vol');
+      ctx.fillText(String(tk), padL - 6, y);
     });
 
+    const colVol = cssVar('--vol');
     if (m.autoPeep >= 1.0 && m.volMin > 15) {
       const yRes = mapY(m.volMin);
       ctx.save();
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(129, 140, 248, 0.36)';
+      ctx.strokeStyle = colVol;
+      ctx.globalAlpha = 0.48;
       ctx.beginPath();
       ctx.moveTo(padL, yRes);
       ctx.lineTo(padL + pw, yRes);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#A5B4FC';
-      ctx.font = '600 10px Inter, system-ui, sans-serif';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colVol;
+      ctx.font = '600 9.5px "IBM Plex Mono", monospace';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(`Vol. retenido fin T baja: ${Math.round(m.volMin)} mL`, padL + pw - 6, yRes - 3);
+      ctx.fillText(`Retenido: ${Math.round(m.volMin)} mL`, padL + pw - 4, yRes - 2);
       ctx.restore();
     }
 
     ctx.save();
     ctx.beginPath();
-    ctx.strokeStyle = '#818CF8';
-    ctx.lineWidth = 2.1;
+    ctx.strokeStyle = colVol;
+    ctx.lineWidth = 2.0;
     ctx.lineJoin = 'round';
-    const ptsPerSec = 26;
+    const ptsPerSec = 24;
     let firstPt = true;
     for (let k = 0; k * m.tCycle < m.winSec; k++) {
       const t0 = k * m.tCycle;
@@ -1327,44 +1515,40 @@
   function drawTrend() {
     const { ctx, w, h } = prepCanvas(document.getElementById('cv-trend'));
     ctx.clearRect(0, 0, w, h);
-    const padL = 48, padR = 16, padT = 14, padB = 22;
+    const padL = 40, padR = 12, padT = 10, padB = 18;
     const pw = w - padL - padR, ph = h - padT - padB;
     const mapY = val => padT + ph - (clamp(val, 0, 100) / 100) * ph;
 
-    ctx.font = '500 10.5px Inter, system-ui, sans-serif';
+    ctx.font = '500 9.5px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    [0, 25, 50, 75, 100].forEach(tk => {
+    [0, 50, 100].forEach(tk => {
       const y = mapY(tk);
       ctx.beginPath();
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.strokeStyle = tk === 0 ? cssVar('--zero-line') : cssVar('--grid-minor');
       ctx.moveTo(padL, y);
       ctx.lineTo(padL + pw, y);
       ctx.stroke();
-      if (tk === 0 || tk === 50 || tk === 100) {
-        ctx.fillStyle = '#7C8798';
-        ctx.fillText(String(tk), padL - 7, y);
-      }
+      ctx.fillStyle = cssVar('--muted');
+      ctx.fillText(String(tk), padL - 6, y);
     });
 
     if (trendHistory.length < 2) {
-      ctx.fillStyle = '#8B95A5';
+      ctx.fillStyle = cssVar('--muted');
       ctx.textAlign = 'center';
-      ctx.font = '500 12px Inter, system-ui, sans-serif';
-      ctx.fillText('Mueve P alta, T baja o T alta para trazar en vivo SpO₂, PaCO₂, Shunt y Vd/Vt durante la clase', padL + pw / 2, padT + ph / 2);
+      ctx.font = '500 11px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Mueve P alta o pulsa una Prueba Rápida para ver la curva de titulación en vivo', padL + pw / 2, padT + ph / 2);
       return;
     }
 
     const n = trendHistory.length;
     const mapX = i => padL + (i / (n - 1)) * pw;
-
     const series = [
-      { key: 'spo2',     col: '#34D399' },
-      { key: 'paco2',    col: '#F59E0B' },
-      { key: 'shuntPct', col: '#F87171' },
-      { key: 'vdPct',    col: '#C084FC' }
+      { key: 'spo2',     col: cssVar('--ok') },
+      { key: 'paco2',    col: cssVar('--warn') },
+      { key: 'shuntPct', col: cssVar('--err') },
+      { key: 'vdPct',    col: cssVar('--over') }
     ];
-
     series.forEach(s => {
       ctx.beginPath();
       ctx.strokeStyle = s.col;
@@ -1377,20 +1561,156 @@
       ctx.stroke();
     });
 
-    // Etiquetas del eje X mostrando P alta en pasos clave
-    ctx.fillStyle = '#8B95A5';
+    ctx.fillStyle = cssVar('--muted');
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.font = '500 10px Inter, system-ui, sans-serif';
-    const step = Math.max(1, Math.floor(n / 7));
-    for (let i = 0; i < n; i += step) {
-      ctx.fillText(`P:${trendHistory[i].pHigh}`, mapX(i), padT + ph + 4);
-    }
-    ctx.fillText(`P:${trendHistory[n - 1].pHigh}`, mapX(n - 1), padT + ph + 4);
+    ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+    const step = Math.max(1, Math.floor(n / 6));
+    for (let i = 0; i < n; i += step) ctx.fillText(`P${trendHistory[i].pHigh}`, mapX(i), padT + ph + 3);
+    ctx.fillText(`P${trendHistory[n - 1].pHigh}`, mapX(n - 1), padT + ph + 3);
   }
 
   // =========================================================================
-  // 4. ACTUALIZACIÓN DE INTERFAZ Y TELEMETRÍA
+  // 5. UNIDAD ALVEOLOCAPILAR VIVA (SHUNT vs RECLUTAMIENTO vs COLAPSO CAPILAR)
+  // =========================================================================
+  function drawBioUnit(m) {
+    const { ctx, w, h } = prepCanvas(document.getElementById('cv-bio'));
+    ctx.clearRect(0, 0, w, h);
+
+    const openFrac = clamp(1.0 - m.shuntEff * 1.45, 0.14, 1.0);
+    const over = clamp(m.overdistIdx, 0, 1.2);
+    const breathe = Math.sin(bioPhase * 2.2) * (m.vtRelease / 950.0) * 3.5;
+
+    const colHigh = cssVar('--high');
+    const colErr  = cssVar('--err');
+    const colOver = cssVar('--over');
+    const colOk   = cssVar('--ok');
+    const colMuted = cssVar('--muted');
+
+    // Título micro-anotado arriba
+    ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = over >= 0.18 ? colOver : (m.shuntEff > 0.30 ? colErr : colOk);
+    const capStatus = over >= 0.18
+      ? 'ALVÉOLO SOBREDISTENDIDO → APLASTA CAPILAR'
+      : m.shuntEff > 0.30
+        ? 'ALVÉOLOS COLAPSADOS → SANGRE PASA SIN O₂ (SHUNT)'
+        : 'ALVÉOLOS RECLUTADOS + CAPILAR PERMEABLE (HEMATOSIS)';
+    ctx.fillText(capStatus, 8, 6);
+
+    // 3 alvéolos en racimo (superior ventilado, medio variable, inferior dependiente/shunt)
+    const cx = w * 0.50;
+    const baseY = h * 0.44;
+    const alvs = [
+      { x: cx - 54, y: baseY - 2, open: clamp(openFrac + 0.35, 0.45, 1.0), rBase: 26 },
+      { x: cx,      y: baseY - 8, open: clamp(openFrac + 0.10, 0.25, 1.0), rBase: 28 },
+      { x: cx + 54, y: baseY - 2, open: clamp(openFrac - 0.15, 0.16, 1.0), rBase: 26 }
+    ];
+
+    // Tráquea / bronquiolo superior
+    ctx.strokeStyle = colMuted;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, 20);
+    ctx.lineTo(cx, baseY - 34);
+    ctx.moveTo(cx, baseY - 34);
+    ctx.lineTo(alvs[0].x, alvs[0].y - 16);
+    ctx.moveTo(cx, baseY - 34);
+    ctx.lineTo(alvs[2].x, alvs[2].y - 16);
+    ctx.stroke();
+
+    // Dibujar alvéolos (colapsado rojo -> reclutado verde/cian -> sobredistendido morado!)
+    alvs.forEach(al => {
+      const rx = al.rBase * (0.52 + 0.50 * al.open + over * 0.28) + breathe * al.open;
+      const ry = al.rBase * (0.38 + 0.62 * al.open + over * 0.26) + breathe * al.open;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(al.x, al.y, rx, ry, 0, 0, Math.PI * 2);
+      if (over >= 0.18) {
+        ctx.fillStyle = 'rgba(192, 132, 252, 0.24)';
+        ctx.strokeStyle = colOver;
+      } else if (al.open < 0.48) {
+        ctx.fillStyle = 'rgba(248, 113, 113, 0.24)';
+        ctx.strokeStyle = colErr;
+      } else {
+        ctx.fillStyle = 'rgba(45, 212, 191, 0.19)';
+        ctx.strokeStyle = colHigh;
+      }
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+
+      // Etiqueta dentro del alvéolo
+      ctx.fillStyle = cssVar('--fg');
+      ctx.font = '700 9px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(over >= 0.18 ? '↑↑P' : (al.open < 0.48 ? 'COLAPSO' : 'O₂'), al.x, al.y);
+      ctx.restore();
+    });
+
+    // Capilar perialveolar debajo de los alvéolos: se ESTRECHA físicamente al sobredistender!
+    const capY = h * 0.80;
+    const capHalf = Math.max(2.5, 11.5 * (1.0 - over * 0.70));
+    const capLeft = 14, capRight = w - 14;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(capLeft, capY - 11);
+    ctx.quadraticCurveTo(cx, capY - capHalf, capRight, capY - 11);
+    ctx.lineTo(capRight, capY + 11);
+    ctx.quadraticCurveTo(cx, capY + capHalf, capLeft, capY + 11);
+    ctx.closePath();
+    ctx.fillStyle = over >= 0.18 ? 'rgba(192, 132, 252, 0.14)' : 'rgba(96, 165, 250, 0.14)';
+    ctx.fill();
+    ctx.strokeStyle = over >= 0.18 ? colOver : 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Glóbulos rojos animados circulando (azul venoso -> rojo arterial según SpO2; lentos/atascados si colapso capilar!)
+    const speed = Math.max(0.18, m.coFactor * (1.0 - over * 0.55));
+    const nRbc = 9;
+    for (let i = 0; i < nRbc; i++) {
+      const frac = ((bioPhase * 0.32 * speed) + i / nRbc) % 1.0;
+      const x = capLeft + 10 + frac * (capRight - capLeft - 20);
+      // En el centro el capilar se aplasta si hay sobredistensión
+      const pinch = Math.exp(-Math.pow((frac - 0.5) * 4.2, 2));
+      const rDot = Math.max(2.2, 4.6 - over * 2.2 * pinch);
+      const yOff = Math.sin(frac * Math.PI * 4 + i) * Math.max(0.5, capHalf - 4);
+      // Color: azul (#3B82F6) a la izquierda -> transición según SpO2 efectiva
+      const oxy = clamp((m.spo2 - 65) / 33.0, 0.05, 1.0) * smoothStep(0.25, 0.78, frac);
+      const rrC = Math.round(59 + oxy * (239 - 59));
+      const ggC = Math.round(130 - oxy * (130 - 68));
+      const bbC = Math.round(246 - oxy * (246 - 68));
+      ctx.beginPath();
+      ctx.arc(x, capY + yOff, rDot, 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(${rrC},${ggC},${bbC})`;
+      ctx.fill();
+    }
+
+    // Leyenda venosa -> arterial
+    ctx.font = '600 9px "IBM Plex Mono", monospace';
+    ctx.textBaseline = 'bottom';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#60A5FA';
+    ctx.fillText('Venosa', capLeft, h - 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = over >= 0.18 ? colOver : colMuted;
+    ctx.fillText(over >= 0.18 ? 'Capilar comprimido (↑Vd/Vt)' : 'Capilar perialveolar', cx, h - 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = m.spo2 >= 92 ? colOk : colErr;
+    ctx.fillText(`Arterial ${m.spo2}%`, capRight, h - 2);
+    ctx.restore();
+  }
+
+  function smoothStep(e0, e1, x) {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  // =========================================================================
+  // 6. ACTUALIZACIÓN INTEGRAL DE INTERFAZ
   // =========================================================================
   function recordTrendPoint(m) {
     const pt = {
@@ -1403,7 +1723,7 @@
     const last = trendHistory[trendHistory.length - 1];
     if (!last || last.pHigh !== pt.pHigh || last.spo2 !== pt.spo2 || last.paco2 !== pt.paco2 || last.shuntPct !== pt.shuntPct || last.vdPct !== pt.vdPct) {
       trendHistory.push(pt);
-      if (trendHistory.length > 48) trendHistory.shift();
+      if (trendHistory.length > 44) trendHistory.shift();
     }
   }
 
@@ -1413,15 +1733,16 @@
     document.getElementById('lbl-thigh').textContent = isPB ? 'T_H (T alta)' : 'T alta';
     document.getElementById('lbl-plow').textContent  = isPB ? 'P_L (P baja)' : 'P baja';
     document.getElementById('lbl-tlow').textContent  = isPB ? 'T_L (T baja)' : 'T baja';
-    document.getElementById('tag-phigh').textContent = isPB ? 'PB-980 BiLevel' : 'Hamilton APRV';
+    document.getElementById('pill-mode').textContent = isPB ? 'PB-980 BiLevel' : 'Hamilton APRV';
   }
 
   function render(pushTrend = true) {
     applySkinLabels();
     const m = solveAPRVPhysiology(state);
+    lastMetrics = m;
     if (pushTrend) recordTrendPoint(m);
 
-    // Valores de sliders
+    // Lecturas numéricas
     document.getElementById('val-phigh').textContent  = String(state.pHigh);
     document.getElementById('val-thigh').textContent  = fmtEs(state.tHigh, 1);
     document.getElementById('val-plow').textContent   = String(state.pLow);
@@ -1432,81 +1753,78 @@
     document.getElementById('val-thresh').textContent = String(state.thresh);
 
     document.getElementById('tag-shunt-lvl').textContent =
-      state.shuntLvl >= 75 ? 'Alto (75%)' : state.shuntLvl >= 50 ? 'Moderado' : state.shuntLvl >= 25 ? 'Leve' : 'Sano (0%)';
-    document.getElementById('tag-c').textContent = state.C < 32 ? 'Muy baja' : state.C < 48 ? 'Reducida' : 'Normal';
-    document.getElementById('tag-r').textContent = state.R >= 22 ? 'Obstructiva' : state.R >= 15 ? 'Elevada' : 'Normal';
+      state.shuntLvl >= 75 ? 'Shunt Alto (75%)' : state.shuntLvl >= 50 ? 'Shunt Mod. (50%)' : state.shuntLvl >= 25 ? 'Shunt Leve (25%)' : 'Sano (0%)';
+    document.getElementById('pill-tau').textContent = `τ ${fmtEs(m.tau, 2)} s`;
 
-    // Panel de Respuesta Fisiológica Automática
+    // Banner de estado
     const badge = document.getElementById('status-badge');
     badge.textContent = m.stateLabel;
-    badge.className = 'status-badge ' + (
+    badge.className = 'status-banner ' + (
       m.stateCode === 'ok' ? 'st-ok' : m.stateCode === 'warn' ? 'st-warn' : m.stateCode === 'over' ? 'st-over' : 'st-err'
     );
 
+    // Signos vitales automáticos
     const spo2El = document.getElementById('v-spo2');
     spo2El.textContent = `${m.spo2}%`;
-    spo2El.className = 'v-big ' + (m.spo2 >= 92 ? 'c-ok' : m.spo2 >= 88 ? 'c-warn' : 'c-err');
+    spo2El.className = 'vc-num ' + (m.spo2 >= 92 ? 'c-ok' : m.spo2 >= 88 ? 'c-warn' : 'c-err');
     document.getElementById('v-pafi').textContent = `PaFi ${m.pafi}`;
-    document.getElementById('v-pao2').textContent = `PaO₂: ${m.pao2} mmHg · FiO₂ ${state.fio2}%`;
+    document.getElementById('v-pao2').textContent = `PaO₂ ${m.pao2} · FiO₂ ${state.fio2}%`;
 
     const paco2El = document.getElementById('v-paco2');
-    paco2El.innerHTML = `${Math.round(m.paco2)} <span style="font-size:13px;font-weight:500;color:var(--muted);">mmHg</span>`;
-    paco2El.className = 'v-big ' + (m.paco2 <= 48 ? 'c-ok' : m.paco2 <= 58 ? 'c-warn' : 'c-err');
-    document.getElementById('v-etco2').textContent = `EtCO₂ ${Math.round(m.etco2)}`;
-    document.getElementById('v-ph').textContent = `pH: ${fmtEs(m.ph, 2)} · Δ(Pa−Et)CO₂: ${Math.round(m.gradCO2)}`;
+    paco2El.textContent = `${Math.round(m.paco2)}`;
+    paco2El.className = 'vc-num ' + (m.paco2 <= 48 ? 'c-ok' : m.paco2 <= 58 ? 'c-warn' : 'c-err');
+    document.getElementById('v-etco2').textContent = `Et ${Math.round(m.etco2)}`;
+    document.getElementById('v-ph').textContent = `pH ${fmtEs(m.ph, 2)} · ΔCO₂ ${Math.round(m.gradCO2)}`;
 
     const shuntPct = Math.round(m.shuntEff * 100);
     const shuntEl = document.getElementById('v-shunt');
     shuntEl.textContent = `${shuntPct}%`;
-    shuntEl.className = 'v-big ' + (shuntPct <= 18 ? 'c-ok' : shuntPct <= 32 ? 'c-warn' : 'c-err');
-    document.getElementById('v-shunt-base').textContent = `Nivel ${state.shuntLvl}%`;
+    shuntEl.className = 'vc-num ' + (shuntPct <= 18 ? 'c-ok' : shuntPct <= 32 ? 'c-warn' : 'c-err');
+    document.getElementById('v-shunt-base').textContent = `Base ${state.shuntLvl}%`;
     const barShunt = document.getElementById('bar-shunt');
     barShunt.style.width = `${clamp(shuntPct, 2, 100)}%`;
-    barShunt.style.background = shuntPct <= 18 ? 'var(--ok)' : shuntPct <= 32 ? 'var(--warn)' : 'var(--err)';
+    barShunt.style.background = shuntPct <= 18 ? cssVar('--ok') : shuntPct <= 32 ? cssVar('--warn') : cssVar('--err');
     document.getElementById('v-shunt-note').textContent =
-      m.overdistIdx >= 0.18
-        ? 'Sobredistensión desvía flujo y empeora hematosis'
-        : (state.shuntLvl > 0 && m.cutPct <= 12 && m.pAlvLow < 4)
-          ? 'T baja largo: desreclutamiento espiratorio'
-          : `Reclutado ${Math.round(m.recruitFrac * 100)}% del potencial`;
+      m.overdistIdx >= 0.18 ? 'Sobredistensión empeora Qs/Qt'
+        : (state.shuntLvl > 0 && m.cutPct <= 12 && m.pAlvLow < 4) ? 'Desreclutamiento en T baja'
+        : `Reclutado ${Math.round(m.recruitFrac * 100)}%`;
 
     const vdPct = Math.round(m.vdVt * 100);
     const vdEl = document.getElementById('v-vd');
     vdEl.textContent = `${vdPct}%`;
-    vdEl.className = 'v-big ' + (vdPct <= 42 ? 'c-ok' : vdPct <= 54 ? 'c-warn' : 'c-over');
-    document.getElementById('v-cap-lbl').textContent = m.overdistIdx >= 0.18 ? 'Colapso capilar!' : 'Capilar abierto';
+    vdEl.className = 'vc-num ' + (vdPct <= 42 ? 'c-ok' : vdPct <= 54 ? 'c-warn' : 'c-over');
+    document.getElementById('v-cap-lbl').textContent = m.overdistIdx >= 0.18 ? 'Colapso!' : 'Abierto';
     const barVd = document.getElementById('bar-vd');
     barVd.style.width = `${clamp(vdPct, 5, 100)}%`;
-    barVd.style.background = vdPct <= 42 ? 'var(--high)' : vdPct <= 54 ? 'var(--warn)' : 'var(--over)';
+    barVd.style.background = vdPct <= 42 ? cssVar('--high') : vdPct <= 54 ? cssVar('--warn') : cssVar('--over');
     document.getElementById('v-vd-note').textContent =
-      m.overdistIdx >= 0.18
-        ? `P alta > ${state.thresh}: capilares comprimidos`
-        : m.vtRelease < 220
-          ? 'Vt liberado muy bajo → domina Vd anatómico'
-          : 'Sin sobredistensión capilar';
+      m.overdistIdx >= 0.18 ? `P alta > ${state.thresh}: capilar aplastado`
+        : m.vtRelease < 220 ? 'Vt bajo → domina Vd anatómico'
+        : 'Perfusión capilar conservada';
 
     const pamEl = document.getElementById('v-pam');
-    pamEl.innerHTML = `${m.pam} <span style="font-size:13px;font-weight:500;color:var(--muted);">mmHg</span>`;
-    pamEl.className = 'v-big ' + (m.pam >= 68 ? 'c-ok' : m.pam >= 60 ? 'c-warn' : 'c-err');
+    pamEl.innerHTML = `${m.pam} <span style="font-size:0.74rem;font-weight:500;color:var(--muted);">mmHg</span>`;
+    pamEl.className = 'vc-num ' + (m.pam >= 68 ? 'c-ok' : m.pam >= 60 ? 'c-warn' : 'c-err');
     document.getElementById('v-rv-lbl').textContent = m.overdistIdx >= 0.35 ? 'Sobrecarga VD!' : 'VD estable';
     const coPct = Math.round(m.coFactor * 100);
     const barCo = document.getElementById('bar-co');
     barCo.style.width = `${clamp(coPct, 20, 100)}%`;
-    barCo.style.background = coPct >= 82 ? 'var(--ok)' : coPct >= 68 ? 'var(--warn)' : 'var(--err)';
-    document.getElementById('v-co-note').textContent = `Gasto cardíaco: ${coPct}% basal`;
+    barCo.style.background = coPct >= 82 ? cssVar('--ok') : coPct >= 68 ? cssVar('--warn') : cssVar('--err');
+    document.getElementById('v-co-note').textContent = `GC: ${coPct}% basal`;
 
-    // Gráficos
+    // Curvas + Alvéolo vivo
     drawPressure(m);
     drawFlow(m);
     drawVolume(m);
     drawTrend();
+    drawBioUnit(m);
 
     document.getElementById('lbl-pmeta').textContent =
-      `P media: ${fmtEs(m.pMean, 1)} cmH₂O · Regla fija: 0 a ${m.winSec} s (1 s = ${fmtEs(lastGeom.pxPerSec, 1)} px)`;
+      `Pmva ${fmtEs(m.pMean, 1)} cmH₂O · Regla fija 0–${m.winSec}s (1s=${fmtEs(lastGeom.pxPerSec, 1)}px)`;
     document.getElementById('lbl-fmeta').textContent =
-      `Escala dinámica: ±${m.flowMaxScale} L/min · Corte espiratorio: ${m.cutPct}% · Franja T baja: ${fmtEs(lastGeom.firstReleaseWidthPx, 1)} px fijos`;
+      `±${m.flowMaxScale} L/min · Corte ${m.cutPct}% · T baja ${fmtEs(lastGeom.firstReleaseWidthPx, 1)}px fijos`;
     document.getElementById('lbl-vmeta').textContent =
-      `V máx: ${Math.round(m.volMax)} mL · V fin T baja: ${Math.round(m.volMin)} mL · Vt liberado: ${Math.round(m.vtRelease)} mL`;
+      `Vmáx ${Math.round(m.volMax)} · Fin ${Math.round(m.volMin)} · Vt ${Math.round(m.vtRelease)} mL`;
 
     // 6 KPIs
     document.getElementById('kpi-pmean').textContent   = fmtEs(m.pMean, 1);
@@ -1516,31 +1834,94 @@
     document.getElementById('kpi-cut').textContent     = `${m.cutPct}%`;
     document.getElementById('kpi-palv').textContent    = fmtEs(m.pAlvLow, 1);
 
-    // Interpretación fisiológica viva
+    // Interpretación concisa en vivo
+    const vBox = document.getElementById('verdict-box');
+    const vTitle = document.getElementById('lv-title');
+    document.getElementById('lv-ve').textContent = `VE ${fmtEs(m.veRelease, 1)} · VA ${fmtEs(m.vaLmin, 1)} L/m`;
     let mainTxt = '';
     if (m.overdistIdx >= 0.18) {
-      mainTxt = `SOBREDISTENSIÓN ALVEOLAR (P alta ${m.pHigh} > umbral ${state.thresh} cmH₂O): ya no se abren más alvéolos; el exceso de presión comprime los capilares perialveolares (Zona 1 de West) y reduce el retorno venoso/gasto cardíaco (${coPct}%). El espacio muerto sube solo a ${vdPct}%, la PaCO₂ asciende a ${Math.round(m.paco2)} mmHg y la SpO₂ cae a ${m.spo2}% aunque P alta sea muy elevada.`;
-    } else if (m.tLow > m.tHigh) {
-      mainTxt = `Relación invertida no-APRV (${Math.round(m.pctHigh)}% en P alta): el pulmón pasa más tiempo en presión baja que en presión alta, impidiendo reclutamiento sostenido.`;
+      vBox.style.borderLeftColor = cssVar('--over');
+      vTitle.style.color = cssVar('--over');
+      vTitle.textContent = 'Sobredistensión capilar activa';
+      mainTxt = `P alta (${m.pHigh}) superó el umbral (${state.thresh}): el alvéolo ya no recluta más y comprime el capilar perialveolar → Vd/Vt sube a ${vdPct}%, PaCO₂ a ${Math.round(m.paco2)}, PAM cae a ${m.pam} y SpO₂ baja a ${m.spo2}%.`;
     } else if (m.paco2 >= 60) {
-      mainTxt = `RETENCIÓN DE CO₂ (PaCO₂ ${Math.round(m.paco2)} mmHg, pH ${fmtEs(m.ph, 2)}): por tiempos extremos (${fmtEs(m.rr, 1)} liberaciones/min) o resistencia elevada (R = ${m.R}, τ = ${fmtEs(m.tau, 2)} s), el volumen liberado (${Math.round(m.vtRelease)} mL) es insuficiente para lavar el espacio muerto (Vd/Vt ${vdPct}%).`;
+      vBox.style.borderLeftColor = cssVar('--err');
+      vTitle.style.color = cssVar('--err');
+      vTitle.textContent = 'Retención de CO₂ por tiempos / R';
+      mainTxt = `Con ${fmtEs(m.rr, 1)} rpm o R=${m.R} (τ=${fmtEs(m.tau, 2)} s), el Vt útil cae (${Math.round(m.vtRelease)} mL), domina el espacio muerto (${vdPct}%) y la PaCO₂ sube a ${Math.round(m.paco2)} mmHg.`;
     } else if (state.shuntLvl >= 25 && m.cutPct <= 12 && m.pAlvLow < 4) {
-      mainTxt = `DESRECLUTAMIENTO EN LIBERACIÓN: T baja (${fmtEs(m.tLow, 2)} s) deja caer el flujo espiratorio al ${m.cutPct}% (vaciamiento completo, Palv residual ${fmtEs(m.pAlvLow, 1)} cmH₂O). En un pulmón con shunt basal ${state.shuntLvl}%, los alvéolos colapsan cada ciclo, el shunt efectivo sube a ${shuntPct}% y la SpO₂ baja a ${m.spo2}%.`;
+      vBox.style.borderLeftColor = cssVar('--warn');
+      vTitle.style.color = cssVar('--warn');
+      vTitle.textContent = 'Desreclutamiento en liberación';
+      mainTxt = `T baja (${fmtEs(m.tLow, 2)} s) dejó caer el flujo al ${m.cutPct}% (vaciamiento total): los alvéolos colapsan cada ciclo, el shunt vuelve a ${shuntPct}% y SpO₂ cae a ${m.spo2}%.`;
     } else if (m.spo2 < 90) {
-      mainTxt = `PULMÓN SUB-RECLUTADO: con P alta = ${m.pHigh} cmH₂O (P media ${fmtEs(m.pMean, 1)} cmH₂O) todavía persiste un shunt efectivo alto (${shuntPct}%) y SpO₂ de ${m.spo2}%. Sube progresivamente P alta por debajo del umbral (${state.thresh} cmH₂O) con un T baja protector para ver bajar el shunt automáticamente.`;
+      vBox.style.borderLeftColor = cssVar('--err');
+      vTitle.style.color = cssVar('--err');
+      vTitle.textContent = 'Pulmón sub-reclutado (subir P alta)';
+      mainTxt = `Persiste shunt alto (${shuntPct}%) con SpO₂ ${m.spo2}%. Sube P alta bajo el umbral (${state.thresh}) con T baja protector para ver caer el shunt solo.`;
     } else {
-      mainTxt = `ZONA DE RECLUTAMIENTO EFECTIVO: P alta (${m.pHigh} cmH₂O, debajo del umbral ${state.thresh}) con corte espiratorio en ${m.cutPct}% mantiene presión alveolar residual de ${fmtEs(m.pAlvLow, 1)} cmH₂O. El shunt bajó automáticamente a ${shuntPct}%, SpO₂ mejoró a ${m.spo2}% (PaFi ${m.pafi}) con espacio muerto controlado (${vdPct}%).`;
+      vBox.style.borderLeftColor = cssVar('--ok');
+      vTitle.style.color = cssVar('--ok');
+      vTitle.textContent = 'Reclutamiento óptimo en APRV';
+      mainTxt = `P alta (${m.pHigh} < ${state.thresh}) y corte ${m.cutPct}% mantienen Palv residual de ${fmtEs(m.pAlvLow, 1)} cmH₂O: shunt bajó solo a ${shuntPct}% y SpO₂ subió a ${m.spo2}% con Vd/Vt controlado (${vdPct}%).`;
     }
-
     document.getElementById('interp-main').textContent = mainTxt;
-    document.getElementById('interp-gas').textContent =
-      `Ventilación por liberaciones: ${fmtEs(m.veRelease, 1)} L/min · Ventilación alveolar efectiva (VA): ${fmtEs(m.vaLmin, 1)} L/min tras descontar Vd/Vt (${vdPct}%). PaCO₂ ${Math.round(m.paco2)} mmHg · EtCO₂ ${Math.round(m.etco2)} mmHg (gradiente ${Math.round(m.gradCO2)} mmHg).`;
     document.getElementById('interp-tau').textContent =
-      `Constante de tiempo: τ = R × C = ${m.R} × ${fmtEs(m.C_L, 3)} = ${fmtEs(m.tau, 2)} s · Corte flujo = exp(−T baja/τ) = exp(−${fmtEs(m.tLow, 2)}/${fmtEs(m.tau, 2)}) = ${m.cutPct}%.`;
+      `τ = R×C = ${m.R}×${fmtEs(m.C_L, 3)} = ${fmtEs(m.tau, 2)}s · exp(−${fmtEs(m.tLow, 2)}/${fmtEs(m.tau, 2)}) = ${m.cutPct}%`;
   }
 
   // =========================================================================
-  // 5. ENLACES DE CONTROLES
+  // 7. MOTOR DE VENTANA EMERGENTE AL MOUSE (SIGUIENDO EL CURSOR)
+  // =========================================================================
+  const pop = document.getElementById('hover-popover');
+  const hpSigla = document.getElementById('hp-sigla');
+  const hpTitle = document.getElementById('hp-title');
+  const hpBody  = document.getElementById('hp-body');
+  let activeTipEl = null;
+
+  function positionPopover(e) {
+    const pad = 14;
+    const rect = pop.getBoundingClientRect();
+    let x = e.clientX + 14;
+    let y = e.clientY + 14;
+    if (x + rect.width + pad > window.innerWidth) x = Math.max(pad, e.clientX - rect.width - 14);
+    if (y + rect.height + pad > window.innerHeight) y = Math.max(pad, e.clientY - rect.height - 14);
+    pop.style.left = `${x}px`;
+    pop.style.top = `${y}px`;
+  }
+
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest('[data-tip]');
+    if (!el) return;
+    const key = el.dataset.tip;
+    const data = TIPS[key];
+    if (!data) return;
+    activeTipEl = el;
+    hpSigla.textContent = data[0];
+    hpTitle.textContent = data[1];
+    hpBody.textContent  = data[2];
+    pop.classList.add('show');
+    pop.setAttribute('aria-hidden', 'false');
+    positionPopover(e);
+  });
+
+  document.addEventListener('mousemove', e => {
+    if (!activeTipEl) return;
+    positionPopover(e);
+  });
+
+  document.addEventListener('mouseout', e => {
+    if (!activeTipEl) return;
+    const rel = e.relatedTarget ? e.relatedTarget.closest('[data-tip]') : null;
+    if (rel !== activeTipEl) {
+      activeTipEl = null;
+      pop.classList.remove('show');
+      pop.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  // =========================================================================
+  // 8. ENLACES DE CONTROLES + ANIMACIÓN SUAVE DEL ALVÉOLO Y CURSOR
   // =========================================================================
   const sliderIds = {
     pHigh: 'in-phigh', tHigh: 'in-thigh', pLow: 'in-plow', tLow: 'in-tlow',
@@ -1589,6 +1970,23 @@
     });
   });
 
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.theme = btn.dataset.theme;
+      document.documentElement.dataset.theme = state.theme;
+      document.querySelectorAll('.theme-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
+      render(false);
+    });
+  });
+
+  document.querySelectorAll('.fs-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.documentElement.dataset.fs = btn.dataset.fs;
+      document.querySelectorAll('.fs-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
+      render(false);
+    });
+  });
+
   document.querySelectorAll('.preset-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const c = CASES[btn.dataset.case];
@@ -1600,10 +1998,7 @@
 
   document.querySelectorAll('.demo-btn[data-preset]').forEach(btn => {
     btn.addEventListener('click', () => {
-      try {
-        applyPresetObj(JSON.parse(btn.dataset.preset), false);
-        document.querySelector('.vitals-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (_) {}
+      try { applyPresetObj(JSON.parse(btn.dataset.preset), false); } catch (_) {}
     });
   });
 
@@ -1622,33 +2017,36 @@
   });
 
   const btnAnim = document.getElementById('btn-anim');
-  let rafId = null, lastTs = 0;
-  function tick(ts) {
-    if (!state.playing) return;
-    const dt = Math.min(0.05, (ts - lastTs) / 1000.0);
-    lastTs = ts;
-    state.cursorSec = (state.cursorSec + dt) % state.windowSec;
-    render(false);
-    rafId = requestAnimationFrame(tick);
-  }
   btnAnim.addEventListener('click', () => {
     state.playing = !state.playing;
     btnAnim.dataset.playing = state.playing ? 'true' : 'false';
-    btnAnim.textContent = state.playing ? '⏸ Pausar' : '▶ Animar ciclo';
-    if (state.playing) {
-      lastTs = performance.now();
-      rafId = requestAnimationFrame(tick);
-    } else if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-      render(false);
-    }
+    btnAnim.textContent = state.playing ? '⏸ Pausar' : '▶ Animar';
+    render(false);
   });
 
+  // Bucle suave: anima glóbulos rojos en el capilar perialveolar siempre + cursor si playing=true
+  let lastFrameTs = performance.now();
+  function animLoop(ts) {
+    const dt = Math.min(0.05, (ts - lastFrameTs) / 1000.0);
+    lastFrameTs = ts;
+    bioPhase += dt;
+    if (lastMetrics) drawBioUnit(lastMetrics);
+    if (state.playing) {
+      state.cursorSec = (state.cursorSec + dt) % state.windowSec;
+      if (lastMetrics) {
+        drawPressure(lastMetrics);
+        drawFlow(lastMetrics);
+        drawVolume(lastMetrics);
+      }
+    }
+    requestAnimationFrame(animLoop);
+  }
+
   window.addEventListener('resize', () => render(false));
-  window.APRV_BECA = { state, solveAPRVPhysiology, render, lastGeom };
+  window.APRV_BECA = { state, solveAPRVPhysiology, render, lastGeom, TIPS };
 
   render(true);
+  requestAnimationFrame(animLoop);
 })();
 </script>
 </body>
