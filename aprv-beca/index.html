@@ -640,6 +640,218 @@
       padding: 2px 4px;
     }
 
+    /* =========================================================================
+       EFECTO SPOTLIGHT LLAMATIVO Y LENTO (4,5 s PARA QUE EL CEREBRO PROCESE)
+       ========================================================================= */
+    .spot-target {
+      position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .spot-active {
+      z-index: 30;
+      animation: spotlightSlow 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .spot-ok   { --spot-col: var(--ok);   --spot-glow: rgba(52, 211, 153, 0.52);  --spot-tint: rgba(52, 211, 153, 0.14); }
+    .spot-err  { --spot-col: var(--err);  --spot-glow: rgba(248, 113, 113, 0.56); --spot-tint: rgba(248, 113, 113, 0.15); }
+    .spot-warn { --spot-col: var(--warn); --spot-glow: rgba(245, 158, 11, 0.52);  --spot-tint: rgba(245, 158, 11, 0.15); }
+    .spot-over { --spot-col: var(--over); --spot-glow: rgba(192, 132, 252, 0.60); --spot-tint: rgba(192, 132, 252, 0.17); }
+    .spot-info { --spot-col: var(--high); --spot-glow: rgba(45, 212, 191, 0.50);  --spot-tint: rgba(45, 212, 191, 0.14); }
+
+    @keyframes spotlightSlow {
+      0% {
+        transform: scale(1.0);
+        border-color: var(--spot-col);
+        box-shadow: 0 0 0 0px var(--spot-col), 0 0 0px 0px var(--spot-glow);
+      }
+      7% {
+        transform: scale(1.062);
+        border-color: var(--spot-col);
+        background-color: var(--spot-tint);
+        box-shadow: 0 0 0 3.5px var(--spot-col), 0 0 32px 6px var(--spot-glow);
+      }
+      24% {
+        transform: scale(1.042);
+        border-color: var(--spot-col);
+        background-color: var(--spot-tint);
+        box-shadow: 0 0 0 3px var(--spot-col), 0 0 22px 4px var(--spot-glow);
+      }
+      44% {
+        transform: scale(1.054);
+        border-color: var(--spot-col);
+        background-color: var(--spot-tint);
+        box-shadow: 0 0 0 3.5px var(--spot-col), 0 0 28px 5px var(--spot-glow);
+      }
+      72% {
+        transform: scale(1.024);
+        border-color: var(--spot-col);
+        box-shadow: 0 0 0 2px var(--spot-col), 0 0 14px 2px var(--spot-glow);
+      }
+      100% {
+        transform: scale(1.0);
+        box-shadow: none;
+      }
+    }
+
+    /* Curvas grandes escalan más suave (1.018) para no salirse de los bordes */
+    .chart-block.spot-active, .bio-wrap.spot-active {
+      animation: spotlightSlowSoft 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      border-radius: 9px;
+    }
+    @keyframes spotlightSlowSoft {
+      0%   { transform: scale(1.0);   box-shadow: 0 0 0 0px var(--spot-col); }
+      8%   { transform: scale(1.018); box-shadow: 0 0 0 3px var(--spot-col), 0 0 28px 4px var(--spot-glow); }
+      45%  { transform: scale(1.015); box-shadow: 0 0 0 3px var(--spot-col), 0 0 24px 3px var(--spot-glow); }
+      74%  { transform: scale(1.008); box-shadow: 0 0 0 1.8px var(--spot-col), 0 0 12px 1px var(--spot-glow); }
+      100% { transform: scale(1.0);   box-shadow: none; }
+    }
+
+    .spot-delta {
+      position: absolute;
+      top: -9px;
+      right: 6px;
+      z-index: 40;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--spot-col);
+      color: #060709;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      pointer-events: none;
+      animation: deltaFadeSlow 4.5s ease forwards;
+      white-space: nowrap;
+    }
+    @keyframes deltaFadeSlow {
+      0%   { opacity: 0; transform: translateY(4px) scale(0.85); }
+      8%   { opacity: 1; transform: translateY(0) scale(1.08); }
+      75%  { opacity: 1; transform: translateY(0) scale(1.0); }
+      100% { opacity: 0; transform: translateY(-4px) scale(0.95); }
+    }
+
+    /* Chips de salidas en el cuadro fijo de veredicto */
+    .cascade-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 2px 0;
+    }
+    .c-chip {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    .c-chip.ok   { border-color: var(--ok);   background: var(--ok-bg);   color: var(--ok); }
+    .c-chip.err  { border-color: var(--err);  background: var(--err-bg);  color: var(--err); }
+    .c-chip.warn { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+    .c-chip.over { border-color: var(--over); background: var(--over-bg); color: var(--over); }
+    .c-chip.info { border-color: var(--high); background: var(--high-bg); color: var(--high); }
+
+    /* =========================================================================
+       VENTANA EMERGENTE DINÁMICA DE CASCADA DE CAMBIOS (CON BARRA LENTA 6,5 s)
+       ========================================================================= */
+    #change-popup {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translate(-50%, 24px);
+      z-index: 9500;
+      width: min(640px, calc(100vw - 24px));
+      background: var(--pop-bg);
+      border: 2px solid var(--high);
+      border-radius: 12px;
+      padding: 11px 14px 13px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 28px rgba(45, 212, 191, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+      overflow: hidden;
+    }
+    #change-popup.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+    .cp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .cp-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .cp-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--high-bg);
+      border: 1px solid var(--high);
+      color: var(--high);
+    }
+    .cp-close {
+      appearance: none;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cp-close:hover { color: var(--fg); border-color: var(--high); }
+    .cp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .cp-chips .c-chip { font-size: 0.72rem; padding: 3px 8px; }
+    .cp-where {
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--fg-2);
+    }
+    .cp-where strong { color: var(--fg); }
+    .cp-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3.5px;
+      width: 100%;
+      background: var(--high);
+      transform-origin: left center;
+    }
+    #change-popup.running .cp-progress {
+      animation: cpCountdown 6.8s linear forwards;
+    }
+    #change-popup:hover .cp-progress {
+      animation-play-state: paused;
+    }
+    @keyframes cpCountdown {
+      from { transform: scaleX(1); }
+      to   { transform: scaleX(0); }
+    }
+
     /* RESPONSIVE */
     @media (max-width: 1140px) {
       .cockpit { grid-template-columns: 270px minmax(0, 1fr); }
@@ -680,6 +892,8 @@
           <button type="button" class="seg-btn fs-btn" data-fs="md" data-active="true">A</button>
           <button type="button" class="seg-btn fs-btn" data-fs="lg" data-active="false">A+</button>
         </div>
+
+        <button id="btn-popup-toggle" type="button" class="seg-btn" data-active="true" data-tip="popup_toggle" style="border:1px solid var(--high);background:var(--high-bg);color:var(--high);padding:4px 9px;">🔔 Avisos: ON</button>
       </div>
     </header>
 
@@ -828,7 +1042,7 @@
         </div>
 
         <div class="charts-stack">
-          <div class="chart-block" data-tip="paw_curve">
+          <div id="blk-paw" class="chart-block spot-target" data-tip="paw_curve">
             <div class="chart-label">
               <span>Presión (cmH₂O)</span>
               <span class="chart-meta" id="lbl-pmeta">P media: 14,5 cmH₂O · Regla fija: 0 a 16 s</span>
@@ -836,7 +1050,7 @@
             <div class="canvas-wrap"><canvas id="cv-paw"></canvas></div>
           </div>
 
-          <div class="chart-block" data-tip="flow_curve">
+          <div id="blk-flow" class="chart-block spot-target" data-tip="flow_curve">
             <div class="chart-label">
               <span>Flujo (L/min)</span>
               <span class="chart-meta" id="lbl-fmeta">±60 L/min · Corte espiratorio</span>
@@ -844,7 +1058,7 @@
             <div class="canvas-wrap flow-wrap"><canvas id="cv-flow"></canvas></div>
           </div>
 
-          <div class="chart-block" data-tip="vol_curve">
+          <div id="blk-vol" class="chart-block spot-target" data-tip="vol_curve">
             <div class="chart-label">
               <span>Volumen sobre referencia (mL)</span>
               <span class="chart-meta" id="lbl-vmeta">V máx · V fin T baja · Vt</span>
@@ -863,32 +1077,32 @@
 
         <!-- 6 KPIs COMPACTOS DEBAJO DE LAS CURVAS -->
         <div class="kpi-strip">
-          <div class="kpi-mini" data-tip="pmean">
+          <div id="kc-pmean" class="kpi-mini spot-target" data-tip="pmean">
             <span class="km-lbl">Pmva ideal</span>
             <span class="km-val" id="kpi-pmean">14,5</span>
             <span class="km-sub">cmH₂O</span>
           </div>
-          <div class="kpi-mini" data-tip="rr_rel">
+          <div id="kc-rr" class="kpi-mini spot-target" data-tip="rr_rel">
             <span class="km-lbl">Liberac./min</span>
             <span class="km-val" id="kpi-rr">12,1</span>
             <span class="km-sub">rpm</span>
           </div>
-          <div class="kpi-mini" data-tip="pct_high">
+          <div id="kc-pcthigh" class="kpi-mini spot-target" data-tip="pct_high">
             <span class="km-lbl">% en P alta</span>
             <span class="km-val" id="kpi-pcthigh">91%</span>
             <span class="km-sub">ciclo</span>
           </div>
-          <div class="kpi-mini" data-tip="vt_rel">
+          <div id="kc-vt" class="kpi-mini spot-target" data-tip="vt_rel">
             <span class="km-lbl">Vt liberado</span>
             <span class="km-val" id="kpi-vt">331</span>
             <span class="km-sub">mL</span>
           </div>
-          <div class="kpi-mini" data-tip="cut_pct">
+          <div id="kc-cut" class="kpi-mini spot-target" data-tip="cut_pct">
             <span class="km-lbl">Corte PEF</span>
             <span class="km-val" id="kpi-cut">26%</span>
             <span class="km-sub">final/pico</span>
           </div>
-          <div class="kpi-mini" data-tip="palv_res">
+          <div id="kc-palv" class="kpi-mini spot-target" data-tip="palv_res">
             <span class="km-lbl">Palv residual</span>
             <span class="km-val" id="kpi-palv">4,2</span>
             <span class="km-sub">cmH₂O</span>
@@ -908,39 +1122,39 @@
         <div class="status-banner st-err" id="status-badge" data-tip="status_diag">🔴 Hipoxemia · Sub-reclutado</div>
 
         <!-- CANVAS ANATÓMICO VIVO: ALVÉOLOS + CAPILAR PERIALVEOLAR + GR -->
-        <div class="bio-wrap" data-tip="bio_unit">
+        <div id="bio-box" class="bio-wrap spot-target" data-tip="bio_unit">
           <canvas id="cv-bio"></canvas>
         </div>
 
         <!-- SIGNOS VITALES Y GASES DE RETORNO AUTOMÁTICO -->
         <div class="vitals-2col">
-          <div class="vital-card" data-tip="spo2">
+          <div id="vc-spo2" class="vital-card spot-target" data-tip="spo2">
             <div class="vc-top"><span>SpO₂</span><span class="mono" id="v-pafi">PaFi 80</span></div>
             <div class="vc-num c-err" id="v-spo2">83%</div>
             <div class="vc-sub" id="v-pao2">PaO₂ 48 · FiO₂ 60%</div>
           </div>
 
-          <div class="vital-card" data-tip="paco2">
+          <div id="vc-paco2" class="vital-card spot-target" data-tip="paco2">
             <div class="vc-top"><span>PaCO₂ · pH</span><span class="mono" id="v-etco2">Et 44</span></div>
             <div class="vc-num" id="v-paco2">57</div>
             <div class="vc-sub" id="v-ph">pH 7,27 · ΔCO₂ 13</div>
           </div>
 
-          <div class="vital-card" data-tip="shunt_eff">
+          <div id="vc-shunt" class="vital-card spot-target" data-tip="shunt_eff">
             <div class="vc-top"><span>Shunt (Qs/Qt)</span><span class="mono" id="v-shunt-base">Base 75%</span></div>
             <div class="vc-num c-err" id="v-shunt">46%</div>
             <div class="bar-bg"><div class="bar-fill" id="bar-shunt" style="width:46%;background:var(--err);"></div></div>
             <div class="vc-sub" id="v-shunt-note">Baja solo al reclutar</div>
           </div>
 
-          <div class="vital-card" data-tip="vd_vt">
+          <div id="vc-vd" class="vital-card spot-target" data-tip="vd_vt">
             <div class="vc-top"><span>Vd/Vt</span><span class="mono" id="v-cap-lbl">Capilar OK</span></div>
             <div class="vc-num" id="v-vd">43%</div>
             <div class="bar-bg"><div class="bar-fill" id="bar-vd" style="width:43%;background:var(--high);"></div></div>
             <div class="vc-sub" id="v-vd-note">Sube al sobredistender</div>
           </div>
 
-          <div class="vital-card full" data-tip="pam_co">
+          <div id="vc-pam" class="vital-card full spot-target" data-tip="pam_co">
             <div class="vc-top"><span>Hemodinamia (PAM · Gasto Cardíaco)</span><span class="mono" id="v-rv-lbl">VD estable</span></div>
             <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
               <div class="vc-num c-ok" id="v-pam">78 <span style="font-size:0.74rem;font-weight:500;color:var(--muted);">mmHg</span></div>
@@ -950,11 +1164,14 @@
           </div>
         </div>
 
-        <!-- EXPLICACIÓN FISIOLÓGICA EN VIVO + FÓRMULA -->
+        <!-- CUADRO FIJO: QUÉ CAMBIÓ, SALIDAS EN CASCADA Y FÓRMULA -->
         <div class="live-verdict" id="verdict-box" data-tip="verdict">
           <div class="lv-head">
             <span id="lv-title">Qué está ocurriendo ahora</span>
             <span class="mono" style="font-size:0.68rem;" id="lv-ve">VE 4,0 L/min</span>
+          </div>
+          <div class="cascade-chips" id="fixed-cascade-chips">
+            <span class="c-chip info">Mueve una perilla para ver salidas en cascada</span>
           </div>
           <p class="lv-txt" id="interp-main"></p>
           <div class="lv-form" id="interp-tau"></div>
@@ -977,6 +1194,20 @@
     <div class="hp-body" id="hp-body"></div>
   </div>
 
+  <!-- VENTANA EMERGENTE DINÁMICA DE CASCADA DE CAMBIOS (SE PAUSA AL PASAR EL MOUSE ENCIMA) -->
+  <div id="change-popup" role="status" aria-live="polite">
+    <div class="cp-head">
+      <div class="cp-title">
+        <span class="cp-badge" id="cp-badge">CAMBIO</span>
+        <span id="cp-action">Moviste P_H (P alta)</span>
+      </div>
+      <button type="button" class="cp-close" id="cp-close" aria-label="Cerrar aviso">×</button>
+    </div>
+    <div class="cp-chips" id="cp-chips"></div>
+    <div class="cp-where" id="cp-where"></div>
+    <div class="cp-progress" id="cp-progress"></div>
+  </div>
+
 <script>
 (() => {
   'use strict';
@@ -989,6 +1220,7 @@
     skin_vent: ['PB-980 / HAM', 'Nomenclatura del Ventilador', 'Alterna las etiquetas exactas entre Puritan Bennett 980 (BiLevel: P_H, T_H, P_L, T_L) y Hamilton (APRV / DuoPAP: P alta, T alta, P baja, T baja) para practicar con el equipo de tu UCI.'],
     theme_pick: ['ESTÉTICA', 'Grafito UCI ↔ Pergamino Jade', 'Cambia entre modo oscuro de monitor clínico (Grafito UCI) y tu paleta editorial clara de descanso visual (Pergamino con Jade y Ocre).'],
     font_size: ['A / A+', 'Tamaño de Letra', 'Aumenta la legibilidad de textos y números sin desarmar ni mover la disposición en 3 columnas paralelas.'],
+    popup_toggle: ['AVISOS', 'Ventana Emergente de Salidas en Cascada', 'Activa o desactiva la ventana emergente que aparece al mover una perilla mostrando qué salidas cambiaron y dónde mirarlas (el cuadro fijo y los brillos lentos de 4,5 s siguen siempre activos).'],
     presets: ['CASOS', 'Escenarios Clínicos de la Beca', 'Carga pacientes listos: desde neumonía multifocal con shunt 75% saturando ~83% hasta pulmón sano (sobredistiende rápido) o EPOC con resistencia alta y atrapamiento aéreo.'],
     phigh: ['P_H / P alta', 'Presión Alta (cmH₂O)', 'Presión superior sostenida que recluta alvéolos y gobierna la oxigenación. Al subirla baja el shunt automáticamente hasta el umbral de sobredistensión; pasada esa línea aplasta capilares y empeora Vd/Vt, CO₂ y SpO₂.'],
     thigh: ['T_H / T alta', 'Tiempo en Presión Alta (s)', 'Duración de la fase de CPAP alta (habitual 4,0–6,0 s). Alargarlo sube la Pmva pero reduce liberaciones/min (puede retener CO₂). Acortarlo mucho eleva la FR y reduce el tiempo de reclutamiento.'],
@@ -1921,14 +2153,255 @@
   });
 
   // =========================================================================
-  // 8. ENLACES DE CONTROLES + ANIMACIÓN SUAVE DEL ALVÉOLO Y CURSOR
+  // 8. MOTOR DE SPOTLIGHT LENTO (4,5 s) + DOBLE AVISO DE SALIDAS (FIJO + EMERGENTE)
+  // =========================================================================
+  let popupEnabled = true;
+  let popupTimer = null;
+  let popupHovering = false;
+  let popupRemainingMs = 6800;
+  let popupStartTs = 0;
+
+  const changePopup = document.getElementById('change-popup');
+  const cpBadge = document.getElementById('cp-badge');
+  const cpAction = document.getElementById('cp-action');
+  const cpChips = document.getElementById('cp-chips');
+  const cpWhere = document.getElementById('cp-where');
+  const cpProgress = document.getElementById('cp-progress');
+  const fixedChips = document.getElementById('fixed-cascade-chips');
+
+  const spotTimers = new Map();
+  function triggerSpotlight(elId, tone = 'info', deltaTxt = '') {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (spotTimers.has(elId)) clearTimeout(spotTimers.get(elId));
+    el.classList.remove('spot-active', 'spot-ok', 'spot-err', 'spot-warn', 'spot-over', 'spot-info');
+    el.querySelectorAll('.spot-delta').forEach(n => n.remove());
+    void el.offsetWidth; // reflow para reiniciar animación de 4,5 s limpiamente
+    el.classList.add('spot-active', `spot-${tone}`);
+    if (deltaTxt) {
+      const b = document.createElement('span');
+      b.className = 'spot-delta';
+      b.textContent = deltaTxt;
+      el.appendChild(b);
+    }
+    spotTimers.set(elId, setTimeout(() => {
+      el.classList.remove('spot-active', 'spot-ok', 'spot-err', 'spot-warn', 'spot-over', 'spot-info');
+      el.querySelectorAll('.spot-delta').forEach(n => n.remove());
+    }, 4550));
+  }
+
+  function hideChangePopup() {
+    clearTimeout(popupTimer);
+    popupTimer = null;
+    changePopup.classList.remove('show', 'running');
+  }
+
+  function schedulePopupHide(ms) {
+    clearTimeout(popupTimer);
+    popupRemainingMs = ms;
+    popupStartTs = performance.now();
+    popupTimer = setTimeout(() => {
+      if (!popupHovering) hideChangePopup();
+    }, ms);
+  }
+
+  changePopup.addEventListener('mouseenter', () => {
+    popupHovering = true;
+    clearTimeout(popupTimer);
+    popupRemainingMs = Math.max(1200, popupRemainingMs - (performance.now() - popupStartTs));
+  });
+  changePopup.addEventListener('mouseleave', () => {
+    popupHovering = false;
+    if (changePopup.classList.contains('show')) schedulePopupHide(popupRemainingMs);
+  });
+  document.getElementById('cp-close').addEventListener('click', hideChangePopup);
+
+  const btnPopupToggle = document.getElementById('btn-popup-toggle');
+  btnPopupToggle.addEventListener('click', () => {
+    popupEnabled = !popupEnabled;
+    btnPopupToggle.dataset.active = popupEnabled ? 'true' : 'false';
+    btnPopupToggle.textContent = popupEnabled ? '🔔 Avisos: ON' : '🔕 Avisos: OFF';
+    btnPopupToggle.style.borderColor = popupEnabled ? 'var(--high)' : 'var(--border)';
+    btnPopupToggle.style.background = popupEnabled ? 'var(--high-bg)' : 'var(--card-2)';
+    btnPopupToggle.style.color = popupEnabled ? 'var(--high)' : 'var(--muted)';
+    if (!popupEnabled) hideChangePopup();
+  });
+
+  function fmtDelta(val, unit = '', dec = 0) {
+    const sign = val > 0 ? '↑ +' : '↓ −';
+    const abs = Math.abs(val);
+    const num = dec > 0 ? fmtEs(abs, dec) : String(Math.round(abs));
+    return `${sign}${num}${unit}`;
+  }
+
+  function announceCascade(actionTitle, badgeTxt, prevM, nextM, changedKey = '') {
+    if (!prevM || !nextM) return;
+
+    const chips = []; // { txt, tone }
+    const where = [];
+    let mainTone = 'info';
+
+    const dSpo2  = nextM.spo2 - prevM.spo2;
+    const dShunt = Math.round(nextM.shuntEff * 100) - Math.round(prevM.shuntEff * 100);
+    const dVd    = Math.round(nextM.vdVt * 100) - Math.round(prevM.vdVt * 100);
+    const dCo2   = Math.round(nextM.paco2) - Math.round(prevM.paco2);
+    const dPam   = nextM.pam - prevM.pam;
+    const dPmean = nextM.pMean - prevM.pMean;
+    const dRr    = nextM.rr - prevM.rr;
+    const dVt    = Math.round(nextM.vtRelease) - Math.round(prevM.vtRelease);
+    const dCut   = nextM.cutPct - prevM.cutPct;
+    const dPalv  = nextM.pAlvLow - prevM.pAlvLow;
+
+    // 1) SpO2
+    if (Math.abs(dSpo2) >= 1) {
+      const tone = dSpo2 > 0 ? 'ok' : 'err';
+      triggerSpotlight('vc-spo2', tone, fmtDelta(dSpo2, '%'));
+      chips.push({ txt: `${dSpo2 > 0 ? '↑' : '↓'} SpO₂ ${prevM.spo2}%→${nextM.spo2}%`, tone });
+      where.push('SpO₂');
+    }
+
+    // 2) Shunt
+    if (Math.abs(dShunt) >= 2) {
+      const tone = dShunt < 0 ? 'ok' : 'err';
+      triggerSpotlight('vc-shunt', tone, fmtDelta(dShunt, '%'));
+      chips.push({ txt: `${dShunt < 0 ? '↓' : '↑'} Shunt ${Math.round(prevM.shuntEff*100)}%→${Math.round(nextM.shuntEff*100)}%`, tone });
+      where.push('Shunt');
+    }
+
+    // 3) Espacio muerto Vd/Vt (morado si sobredistensión!)
+    if (Math.abs(dVd) >= 2) {
+      const tone = dVd > 0 ? (nextM.overdistIdx >= 0.18 ? 'over' : 'warn') : 'ok';
+      triggerSpotlight('vc-vd', tone, fmtDelta(dVd, '%'));
+      chips.push({ txt: `${dVd > 0 ? '↑' : '↓'} Vd/Vt ${Math.round(prevM.vdVt*100)}%→${Math.round(nextM.vdVt*100)}%`, tone });
+      where.push('Vd/Vt');
+    }
+
+    // 4) PaCO2
+    if (Math.abs(dCo2) >= 2) {
+      const tone = dCo2 > 0 ? 'err' : 'ok';
+      triggerSpotlight('vc-paco2', tone, fmtDelta(dCo2, ''));
+      chips.push({ txt: `${dCo2 > 0 ? '↑' : '↓'} PaCO₂ ${Math.round(prevM.paco2)}→${Math.round(nextM.paco2)}`, tone });
+      where.push('PaCO₂');
+    }
+
+    // 5) PAM / Hemodinamia
+    if (Math.abs(dPam) >= 3) {
+      const tone = dPam < 0 ? 'err' : 'ok';
+      triggerSpotlight('vc-pam', tone, fmtDelta(dPam, ''));
+      chips.push({ txt: `${dPam < 0 ? '↓' : '↑'} PAM ${prevM.pam}→${nextM.pam}`, tone });
+      where.push('PAM/VD');
+    }
+
+    // 6) Curvas y Unidad Alvéolo-Capilar
+    if (nextM.overdistIdx >= 0.18 && (prevM.overdistIdx < 0.18 || nextM.overdistIdx > prevM.overdistIdx + 0.05)) {
+      mainTone = 'over';
+      triggerSpotlight('blk-paw', 'over', `> Umbral ${state.thresh}`);
+      triggerSpotlight('bio-box', 'over', 'Capilar aplastado');
+      where.unshift('Curva Presión (cruzó umbral morado)', 'Alvéolo-Capilar (comprimido)');
+    } else if (changedKey === 'pHigh' || changedKey === 'pLow' || changedKey === 'thresh' || Math.abs(dPmean) >= 0.8) {
+      triggerSpotlight('blk-paw', 'info', fmtDelta(dPmean, ' Pmva', 1));
+      if (Math.abs(dShunt) >= 3 || Math.abs(dVd) >= 3) {
+        triggerSpotlight('bio-box', dShunt < 0 ? 'ok' : 'warn', dShunt < 0 ? 'Alvéolos abiertos' : 'Cambio capilar');
+      }
+      where.unshift('Curva Presión');
+    }
+
+    if (changedKey === 'tLow' || changedKey === 'R' || changedKey === 'C' || Math.abs(dCut) >= 5) {
+      const cutTone = nextM.cutPct <= 10 ? 'err' : (nextM.cutPct >= 50 && nextM.cutPct <= 78 ? 'ok' : 'warn');
+      triggerSpotlight('blk-flow', cutTone, `Corte ${nextM.cutPct}%`);
+      triggerSpotlight('kc-cut', cutTone, fmtDelta(dCut, '%'));
+      if (!where.includes('Curva Flujo')) where.unshift('Curva Flujo (corte espiratorio)');
+    }
+
+    if (Math.abs(dVt) >= 25 || Math.abs(dPalv) >= 1.2) {
+      const volTone = nextM.volMin < prevM.volMin - 60 && nextM.cutPct <= 15 ? 'warn' : 'info';
+      triggerSpotlight('blk-vol', volTone, fmtDelta(dVt, ' mL'));
+      triggerSpotlight('kc-vt', 'info', fmtDelta(dVt, ''));
+      if (Math.abs(dPalv) >= 1.2) triggerSpotlight('kc-palv', dPalv > 0 ? 'ok' : 'warn', fmtDelta(dPalv, '', 1));
+    }
+
+    if (Math.abs(dPmean) >= 0.8) triggerSpotlight('kc-pmean', 'info', fmtDelta(dPmean, '', 1));
+    if (Math.abs(dRr) >= 1.0)    triggerSpotlight('kc-rr', nextM.rr > 35 ? 'err' : 'info', fmtDelta(dRr, '', 1));
+
+    // Si no hubo chips de gases (ej. cambio puramente mecánico), añadir chips mecánicos
+    if (chips.length === 0) {
+      if (Math.abs(dPmean) >= 0.3) chips.push({ txt: `${dPmean > 0 ? '↑' : '↓'} Pmva ${fmtEs(prevM.pMean,1)}→${fmtEs(nextM.pMean,1)}`, tone: 'info' });
+      if (Math.abs(dCut) >= 2)     chips.push({ txt: `${dCut > 0 ? '↑' : '↓'} Corte ${prevM.cutPct}%→${nextM.cutPct}%`, tone: 'warn' });
+      if (Math.abs(dVt) >= 10)     chips.push({ txt: `${dVt > 0 ? '↑' : '↓'} Vt ${Math.round(prevM.vtRelease)}→${Math.round(nextM.vtRelease)} mL`, tone: 'info' });
+      if (Math.abs(dRr) >= 0.5)    chips.push({ txt: `${dRr > 0 ? '↑' : '↓'} FR ${fmtEs(prevM.rr,1)}→${fmtEs(nextM.rr,1)} rpm`, tone: 'info' });
+    }
+    if (chips.length === 0) return;
+
+    // Determinar tono dominante del borde del aviso
+    if (mainTone === 'info') {
+      if (nextM.stateCode === 'over') mainTone = 'over';
+      else if (dSpo2 <= -3 || dCo2 >= 6 || dShunt >= 8) mainTone = 'err';
+      else if (dSpo2 >= 3 || dShunt <= -8 || dCo2 <= -5) mainTone = 'ok';
+      else if (nextM.stateCode === 'warn') mainTone = 'warn';
+    }
+
+    // A) ACTUALIZAR CUADRO FIJO (columna derecha)
+    fixedChips.innerHTML = chips.slice(0, 5).map(c => `<span class="c-chip ${c.tone}">${c.txt}</span>`).join('');
+
+    // B) MOSTRAR VENTANA EMERGENTE DINÁMICA (si Avisos ON)
+    if (popupEnabled) {
+      const colMap = { ok: 'var(--ok)', err: 'var(--err)', warn: 'var(--warn)', over: 'var(--over)', info: 'var(--high)' };
+      const col = colMap[mainTone] || 'var(--high)';
+      changePopup.style.borderColor = col;
+      cpBadge.style.borderColor = col;
+      cpBadge.style.color = col;
+      cpProgress.style.background = col;
+      cpBadge.textContent = badgeTxt;
+      cpAction.textContent = actionTitle;
+      cpChips.innerHTML = chips.map(c => `<span class="c-chip ${c.tone}">${c.txt}</span>`).join('');
+
+      const uniqWhere = [...new Set(where)].slice(0, 5);
+      const guideTxt = uniqWhere.length
+        ? `<strong>Dónde mirar (brillo lento 4,5 s):</strong> ${uniqWhere.join(' · ')}.`
+        : '<strong>Observa las tarjetas resaltadas con brillo lento (4,5 s).</strong>';
+      cpWhere.innerHTML = `${guideTxt} <span style="opacity:0.75;">(Pasa el mouse aquí para pausar)</span>`;
+
+      changePopup.classList.remove('running');
+      void changePopup.offsetWidth;
+      changePopup.classList.add('show', 'running');
+      schedulePopupHide(6800);
+    }
+  }
+
+  // =========================================================================
+  // 9. ENLACES DE CONTROLES + CAPTURA INTELIGENTE ANTES/DESPUÉS + ANIMACIÓN
   // =========================================================================
   const sliderIds = {
     pHigh: 'in-phigh', tHigh: 'in-thigh', pLow: 'in-plow', tLow: 'in-tlow',
     fio2: 'in-fio2', C: 'in-c', R: 'in-r', thresh: 'in-thresh'
   };
 
-  function applyPresetObj(p, resetTrend = false) {
+  function getParamLabel(key) {
+    const pb = state.skin === 'pb';
+    const map = {
+      pHigh: pb ? 'P_H (P alta)' : 'P alta',
+      tHigh: pb ? 'T_H (T alta)' : 'T alta',
+      pLow:  pb ? 'P_L (P baja)' : 'P baja',
+      tLow:  pb ? 'T_L (T baja)' : 'T baja',
+      fio2:  'FiO₂',
+      C:     'Distensibilidad (C)',
+      R:     'Resistencia (R)',
+      thresh:'Umbral Sobredistensión'
+    };
+    return map[key] || key;
+  }
+
+  function formatParamVal(key, v) {
+    if (key === 'tHigh') return `${fmtEs(v, 1)} s`;
+    if (key === 'tLow')  return `${fmtEs(v, 2)} s`;
+    if (key === 'fio2')  return `${v}%`;
+    if (key === 'C')     return `${v} mL/cmH₂O`;
+    if (key === 'R')     return `${v} cmH₂O/L/s`;
+    return `${v} cmH₂O`;
+  }
+
+  function applyPresetObj(p, resetTrend = false, label = '', badge = 'ESCENARIO') {
+    const prevM = lastMetrics ? { ...lastMetrics } : solveAPRVPhysiology(state);
     Object.keys(p).forEach(k => {
       if (k in state) {
         state[k] = Number(p[k]);
@@ -1938,10 +2411,23 @@
     document.querySelectorAll('.shunt-btn').forEach(b => b.dataset.active = (Number(b.dataset.shunt) === state.shuntLvl) ? 'true' : 'false');
     if (resetTrend) trendHistory.length = 0;
     render(true);
+    if (label) announceCascade(label, badge, prevM, lastMetrics, 'preset');
   }
 
+  // Captura el estado ANTES de empezar a arrastrar un slider y dispara el spotlight al terminar el gesto (200 ms)
+  let dragTimer = null;
+  let dragOrigin = null;
+
   Object.entries(sliderIds).forEach(([key, id]) => {
-    document.getElementById(id).addEventListener('input', e => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', e => {
+      if (!dragOrigin || dragOrigin.key !== key) {
+        dragOrigin = {
+          key,
+          val: state[key],
+          metrics: lastMetrics ? { ...lastMetrics } : solveAPRVPhysiology(state)
+        };
+      }
       state[key] = Number(e.target.value);
       if (key === 'pHigh' && state.pLow > state.pHigh) {
         state.pLow = state.pHigh;
@@ -1951,14 +2437,32 @@
         document.getElementById('in-phigh').value = String(state.pHigh);
       }
       render(true);
+
+      clearTimeout(dragTimer);
+      dragTimer = setTimeout(() => {
+        if (!dragOrigin) return;
+        const fromV = dragOrigin.val;
+        const toV = state[key];
+        if (fromV !== toV) {
+          const verb = toV > fromV ? 'Subiste' : 'Bajaste';
+          const title = `${verb} ${getParamLabel(key)}: ${formatParamVal(key, fromV)} → ${formatParamVal(key, toV)}`;
+          announceCascade(title, getParamLabel(key).split(' ')[0].toUpperCase(), dragOrigin.metrics, lastMetrics, key);
+        }
+        dragOrigin = null;
+      }, 210);
     });
   });
 
   document.querySelectorAll('.shunt-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      const prevShunt = state.shuntLvl;
+      const prevM = lastMetrics ? { ...lastMetrics } : solveAPRVPhysiology(state);
       state.shuntLvl = Number(btn.dataset.shunt);
       document.querySelectorAll('.shunt-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
       render(true);
+      if (prevShunt !== state.shuntLvl) {
+        announceCascade(`Cambiaste Shunt inicial: ${prevShunt}% → ${state.shuntLvl}%`, 'SHUNT', prevM, lastMetrics, 'shunt');
+      }
     });
   });
 
@@ -1992,13 +2496,15 @@
       const c = CASES[btn.dataset.case];
       if (!c) return;
       document.querySelectorAll('.preset-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
-      applyPresetObj(c, true);
+      applyPresetObj(c, true, `Paciente cargado: ${btn.textContent.trim()}`, 'PACIENTE');
     });
   });
 
   document.querySelectorAll('.demo-btn[data-preset]').forEach(btn => {
     btn.addEventListener('click', () => {
-      try { applyPresetObj(JSON.parse(btn.dataset.preset), false); } catch (_) {}
+      try {
+        applyPresetObj(JSON.parse(btn.dataset.preset), false, `Prueba aplicada: ${btn.textContent.trim()}`, 'DEMO BECA');
+      } catch (_) {}
     });
   });
 
@@ -2043,7 +2549,7 @@
   }
 
   window.addEventListener('resize', () => render(false));
-  window.APRV_BECA = { state, solveAPRVPhysiology, render, lastGeom, TIPS };
+  window.APRV_BECA = { state, solveAPRVPhysiology, render, lastGeom, TIPS, triggerSpotlight };
 
   render(true);
   requestAnimationFrame(animLoop);
