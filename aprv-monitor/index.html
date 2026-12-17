@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor Ventilatorio APRV · Modelo RC Exacto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060709;
+      --card: #0D0F12;
+      --border: #1E232B;
+      --border-btn: #2A303C;
+      --fg: #F8FAFC;
+      --muted: #8B95A5;
+      --high: #2DD4BF;
+      --high-line: #38BDF8;
+      --low: #F59E0B;
+      --flow-line: #F97316;
+      --track: #1C212B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding: 12px 18px 16px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* BLOQUE SUPERIOR: 4 tarjetas APRV */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* BLOQUE MEDIO: 2 tarjetas C y R al 50% */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: #2B3340;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .t-high { color: var(--high); }
+    .t-low  { color: var(--low); }
+    .t-mech { color: var(--fg); }
+
+    .card-val {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    /* Sliders oscuros minimalistas con thumb circular blanco */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--track);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #0D0F12;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.65);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #0D0F12;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.65);
+      cursor: pointer;
+    }
+
+    /* BLOQUE INFERIOR: Monitor ventilatorio */
+    .monitor-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .mon-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mon-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mon-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--fg);
+      letter-spacing: -0.01em;
+    }
+
+    .mon-legend {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .leg-sq {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .sq-high { background: var(--high); }
+    .sq-low  { background: var(--low); }
+
+    .mon-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .telemetry-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      background: #090B0E;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+    }
+    .telemetry-strip strong {
+      color: var(--fg);
+      font-weight: 600;
+    }
+    .telemetry-strip .c-high { color: var(--high); }
+    .telemetry-strip .c-low  { color: var(--low); }
+
+    .btn-anim {
+      background: #12161D;
+      color: var(--fg);
+      border: 1px solid var(--border-btn);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-anim:hover {
+      background: #191F29;
+      border-color: #3D4759;
+    }
+    .btn-anim[data-playing="true"] {
+      border-color: var(--high);
+      color: var(--high);
+    }
+
+    /* Canvas stack */
+    .charts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chart-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #CBD5E1;
+      padding-left: 2px;
+    }
+    .chart-meta {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 170px;
+      background: #080A0D;
+      border: 1px solid #181C24;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .canvas-wrap.flow-wrap {
+      height: 185px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (max-width: 820px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      body { padding: 12px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .card-val { font-size: 25px; }
+      .telemetry-strip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+
+    <!-- BLOQUE SUPERIOR: 4 PARÁMETROS APRV -->
+    <section class="grid-4" aria-label="Parámetros APRV">
+      <div class="card">
+        <div class="card-title t-high">P alta</div>
+        <div class="card-val" id="val-phigh">20</div>
+        <div class="card-sub">cmH2O · Presión superior</div>
+        <input id="in-phigh" type="range" min="10" max="40" step="1" value="20" aria-label="P alta" />
+      </div>
+
+      <div class="card">
+        <div class="card-title t-high">T alta</div>
+        <div class="card-val" id="val-thigh">5,0</div>
+        <div class="card-sub">s · Tiempo en presión alta</div>
+        <input id="in-thigh" type="range" min="0.5" max="8.0" step="0.1" value="5.0" aria-label="T alta" />
+      </div>
+
+      <div class="card">
+        <div class="card-title t-low">P baja</div>
+        <div class="card-val" id="val-plow">0</div>
+        <div class="card-sub">cmH2O · Presión de liberación</div>
+        <input id="in-plow" type="range" min="0" max="15" step="1" value="0" aria-label="P baja" />
+      </div>
+
+      <div class="card">
+        <div class="card-title t-low">T baja</div>
+        <div class="card-val" id="val-tlow">0,30</div>
+        <div class="card-sub">s · Duración de liberación</div>
+        <input id="in-tlow" type="range" min="0.10" max="2.50" step="0.05" value="0.30" aria-label="T baja" />
+      </div>
+    </section>
+
+    <!-- BLOQUE MEDIO: MECÁNICA PULMONAR (C y R) -->
+    <section class="grid-2" aria-label="Mecánica pulmonar">
+      <div class="card">
+        <div class="card-title t-mech">Distensibilidad (C)</div>
+        <div class="card-val" id="val-c">30</div>
+        <div class="card-sub">mL/cmH2O</div>
+        <input id="in-c" type="range" min="10" max="100" step="1" value="30" aria-label="Distensibilidad C" />
+      </div>
+
+      <div class="card">
+        <div class="card-title t-mech">Resistencia (R)</div>
+        <div class="card-val" id="val-r">35</div>
+        <div class="card-sub">cmH2O/L/s</div>
+        <input id="in-r" type="range" min="3" max="50" step="1" value="35" aria-label="Resistencia R" />
+      </div>
+    </section>
+
+    <!-- BLOQUE INFERIOR: MONITOR VENTILATORIO -->
+    <section class="monitor-card" aria-label="Monitor ventilatorio">
+      <div class="mon-header">
+        <div class="mon-title-wrap">
+          <div class="mon-title">Monitor ventilatorio</div>
+          <div class="mon-legend">
+            <span class="leg-item"><span class="leg-sq sq-high"></span>Fase de presión alta</span>
+            <span class="leg-item"><span class="leg-sq sq-low"></span>Liberación de presión</span>
+          </div>
+        </div>
+
+        <div class="mon-controls">
+          <div class="telemetry-strip" id="telemetry-strip">
+            <span>τ = <strong id="m-tau">1,05 s</strong></span>
+            <span>PEF = <strong class="c-low" id="m-pef">-34 L/min</strong></span>
+            <span>Corte = <strong class="c-high" id="m-cut">75%</strong></span>
+            <span>P<sub>alv,fin</sub> = <strong id="m-palv">15,0 cmH2O</strong></span>
+          </div>
+          <button id="btn-anim" class="btn-anim" type="button" data-playing="false">▶ Animar ciclo</button>
+        </div>
+      </div>
+
+      <div class="charts-stack">
+        <!-- GRÁFICO SUPERIOR: PRESIÓN -->
+        <div class="chart-block">
+          <div class="chart-label">
+            <span>Presión (cmH2O)</span>
+            <span class="chart-meta" id="lbl-pmeta">P media: 18,9 cmH2O · Ciclo: 5,30 s</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cv-paw"></canvas>
+          </div>
+        </div>
+
+        <!-- GRÁFICO INFERIOR: FLUJO -->
+        <div class="chart-block">
+          <div class="chart-label">
+            <span>Flujo (L/min)</span>
+            <span class="chart-meta" id="lbl-fmeta">Escala dinámica: ±60 L/min · Fin T baja: -25,6 L/min</span>
+          </div>
+          <div class="canvas-wrap flow-wrap">
+            <canvas id="cv-flow"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. ESTADO DEL SIMULADOR (valores iniciales fieles a la especificación)
+  // =========================================================================
+  const state = {
+    pHigh: 20,   // cmH2O (10..40)
+    tHigh: 5.0,  // s (0.5..8.0)
+    pLow: 0,     // cmH2O (0..15)
+    tLow: 0.30,  // s (0.10..2.50)
+    C: 30,       // mL/cmH2O (10..100)
+    R: 35,       // cmH2O/L/s (3..50)
+    playing: false,
+    cursorFrac: 0 // 0..1 dentro de la ventana fija visible (mantiene continuidad al mover sliders)
+  };
+
+  // =========================================================================
+  // 2. MOTOR FÍSICO MONOCOMPARTIMENTAL RC PERIÓDICO (ANALÍTICO EXACTO)
+  // =========================================================================
+  function solvePeriodicRC(s) {
+    const pHigh = s.pHigh;
+    const pLow = Math.min(s.pLow, s.pHigh);
+    const tHigh = Math.max(0.1, s.tHigh);
+    const tLow = Math.max(0.05, s.tLow);
+    const C_L = s.C / 1000.0;            // L/cmH2O
+    const R = Math.max(1.0, s.R);        // cmH2O/L/s
+    const tau = R * C_L;                 // segundos
+
+    const a = Math.exp(-tHigh / tau);
+    const b = Math.exp(-tLow / tau);
+    const denom = Math.max(1e-9, 1.0 - a * b);
+
+    // Resolución analítica exacta en estado estacionario periódico:
+    // P_alv_high: presión alveolar alcanzada al final de T_alta
+    // P_alv_low : presión alveolar residual (Auto-PEEP total real) al final de T_baja
+    const pAlvHigh = (pHigh * (1.0 - a) + pLow * (1.0 - b) * a) / denom;
+    const pAlvLow  = pLow + (pAlvHigh - pLow) * b;
+
+    const peakInspFlow = ((pHigh - pAlvLow) / R) * 60.0;     // L/min (+)
+    const peakExpFlow  = -((pAlvHigh - pLow) / R) * 60.0;    // L/min (-)
+    const endExpFlow   = peakExpFlow * b;                    // L/min (-) justo al corte de T_baja
+    const cutPct       = Math.round(b * 100);                // % del PEF al terminar T_baja
+
+    const peakAbs = Math.max(Math.abs(peakInspFlow), Math.abs(peakExpFlow));
+    const flowMaxScale = Math.max(60, Math.ceil(peakAbs));
+
+    const tCycle = tHigh + tLow;
+    const pMean = (pHigh * tHigh + pLow * tLow) / tCycle;
+    const winSec = Math.max(9.5, tCycle * 1.75); // Ventana estable (~1.8 ciclos a 5 s) que no salta al mover T alta
+
+    return {
+      pHigh, pLow, tHigh, tLow, C_L, R, tau, a, b,
+      pAlvHigh, pAlvLow,
+      peakInspFlow, peakExpFlow, endExpFlow, cutPct,
+      peakAbs, flowMaxScale, tCycle, pMean, winSec
+    };
+  }
+
+  function sampleCycle(t, m) {
+    const tc = ((t % m.tCycle) + m.tCycle) % m.tCycle;
+    if (tc < m.tHigh) {
+      return {
+        phase: 'high',
+        paw: m.pHigh,
+        flow: ((m.pHigh - m.pAlvLow) / m.R) * Math.exp(-tc / m.tau) * 60.0
+      };
+    }
+    const tRel = tc - m.tHigh;
+    return {
+      phase: 'low',
+      paw: m.pLow,
+      flow: -((m.pAlvHigh - m.pLow) / m.R) * Math.exp(-tRel / m.tau) * 60.0
+    };
+  }
+
+  // Formato numérico español con coma decimal
+  const fmtEs = (val, dec) => val.toFixed(dec).replace('.', ',');
+
+  // =========================================================================
+  // 3. UTILIDADES CANVAS HD (devicePixelRatio)
+  // =========================================================================
+  function prepCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.round(rect.width || 900));
+    const h = Math.max(150, Math.round(rect.height || 205));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawReleaseBands(ctx, m, padL, padT, pw, ph) {
+    const mapX = t => padL + (t / m.winSec) * pw;
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.085)';
+    for (let k = 0; k * m.tCycle < m.winSec; k++) {
+      const tStart = k * m.tCycle + m.tHigh;
+      const tEnd   = Math.min(m.winSec, (k + 1) * m.tCycle);
+      if (tStart < m.winSec) {
+        const x1 = mapX(tStart);
+        const x2 = mapX(tEnd);
+        ctx.fillRect(x1, padT, Math.max(1.5, x2 - x1), ph);
+      }
+    }
+  }
+
+  function drawSweepCursor(ctx, padL, padT, pw, ph) {
+    if (!state.playing) return;
+    const x = padL + state.cursorFrac * pw;
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.4;
+    ctx.moveTo(x, padT);
+    ctx.lineTo(x, padT + ph);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 4. GRÁFICO SUPERIOR: PRESIÓN (cmH2O)
+  // =========================================================================
+  function drawPressure(m) {
+    const { ctx, w, h } = prepCanvas(document.getElementById('cv-paw'));
+    ctx.fillStyle = '#080A0D';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 46, padR = 16, padT = 22, padB = 22;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+
+    const pMax = m.pHigh > 32 ? Math.ceil((m.pHigh + 5) / 5) * 5 : 35;
+    const mapX = t => padL + (t / m.winSec) * pw;
+    const mapY = p => padT + ph - (Math.max(0, Math.min(pMax, p)) / pMax) * ph;
+
+    // 1) Franja ámbar traslúcida durante Liberación (T baja)
+    drawReleaseBands(ctx, m, padL, padT, pw, ph);
+
+    // 2) Grilla horizontal tenue + marcas eje Y (0, 10, 20, 30...)
+    const ticks = [0, 10, 20, 30];
+    if (pMax >= 40) ticks.push(40);
+    ctx.font = '500 11px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ticks.forEach(tk => {
+      const y = mapY(tk);
+      ctx.beginPath();
+      ctx.strokeStyle = tk === 0 ? '#272E3B' : 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + pw, y);
+      ctx.stroke();
+      ctx.fillStyle = '#7C8798';
+      ctx.fillText(String(tk), padL - 8, y);
+    });
+
+    // Grilla vertical sutil cada 1 s
+    const stepS = m.winSec > 10 ? 2 : 1;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let ts = 0; ts <= m.winSec + 0.001; ts += stepS) {
+      const x = mapX(ts);
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, padT + ph);
+      ctx.stroke();
+      ctx.fillStyle = '#5E6878';
+      ctx.fillText(`${ts}s`, x, padT + ph + 5);
+    }
+
+    // 3) Trazo escalón exacto (onda cuadrada limpia turquesa/cian)
+    ctx.save();
+    ctx.beginPath();
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'miter';
+
+    const yH = mapY(m.pHigh);
+    const yL = mapY(m.pLow);
+    ctx.moveTo(mapX(0), yH);
+    for (let k = 0; k * m.tCycle < m.winSec; k++) {
+      const t0 = k * m.tCycle;
+      const tDrop = Math.min(m.winSec, t0 + m.tHigh);
+      const tRise = Math.min(m.winSec, (k + 1) * m.tCycle);
+      ctx.lineTo(mapX(tDrop), yH);
+      if (tDrop < m.winSec) {
+        ctx.lineTo(mapX(tDrop), yL);
+        ctx.lineTo(mapX(tRise), yL);
+        if (tRise < m.winSec) {
+          ctx.lineTo(mapX(tRise), yH);
+        }
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 4) Etiquetas dinámicas directamente sobre el gráfico
+    const xDrop1 = mapX(m.tHigh);
+    const xRise1 = mapX(Math.min(m.winSec, m.tCycle));
+    const xHighMid = mapX(m.tHigh * 0.5);
+
+    ctx.font = '600 12px Inter, system-ui, sans-serif';
+    ctx.textBaseline = 'bottom';
+
+    // Encima del escalón superior izquierdo: "P alta XX"
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#2DD4BF';
+    ctx.fillText(`P alta ${m.pHigh}`, padL + 8, Math.max(padT + 13, yH - 6));
+
+    // Centrado sobre la meseta superior: "T alta: X,X s"
+    if (xDrop1 - padL > 110) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillText(`T alta: ${fmtEs(m.tHigh, 1)} s`, xHighMid, Math.max(padT + 13, yH - 6));
+    }
+
+    // Cerca de la línea inferior / transición: "P baja X"
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#F59E0B';
+    const pLowLabelX = Math.max(padL + 64, xDrop1 - 8);
+    ctx.fillText(`P baja ${m.pLow}`, pLowLabelX, Math.min(padT + ph - 3, yL - 4));
+
+    // En la zona de liberación: indicador "↔ T baja"
+    const relCenterX = (xDrop1 + xRise1) * 0.5;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#F59E0B';
+    ctx.font = '600 11.5px Inter, system-ui, sans-serif';
+    const clampedRelX = Math.min(padL + pw - 32, Math.max(padL + 32, relCenterX));
+    ctx.fillText('↔ T baja', clampedRelX, padT + 6);
+
+    // 5) Cursor de barrido punteado sincronizado
+    drawSweepCursor(ctx, padL, padT, pw, ph);
+  }
+
+  // =========================================================================
+  // 5. GRÁFICO INFERIOR: FLUJO (L/min) CON AUTO-ESCALA DINÁMICA Y FLECHA ↓
+  // =========================================================================
+  function drawFlow(m) {
+    const { ctx, w, h } = prepCanvas(document.getElementById('cv-flow'));
+    ctx.fillStyle = '#080A0D';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 46, padR = 16, padT = 16, padB = 22;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+
+    const fMax = m.flowMaxScale; // >= 60, auto-escalado dinámico
+    const mapX = t => padL + (t / m.winSec) * pw;
+    const mapY = f => padT + ph * 0.5 - (f / fMax) * (ph * 0.44);
+
+    // 1) Franja ámbar traslúcida durante Liberación (T baja)
+    drawReleaseBands(ctx, m, padL, padT, pw, ph);
+
+    // 2) Grilla horizontal simétrica (fMax, 0, -fMax + intermedias)
+    const yTicks = [fMax, Math.round(fMax / 2), 0, -Math.round(fMax / 2), -fMax];
+    ctx.font = '500 11px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    yTicks.forEach(tk => {
+      const y = mapY(tk);
+      ctx.beginPath();
+      ctx.strokeStyle = tk === 0 ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.055)';
+      ctx.lineWidth = tk === 0 ? 1.2 : 1;
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + pw, y);
+      ctx.stroke();
+      if (tk === fMax || tk === 0 || tk === -fMax) {
+        ctx.fillStyle = tk === 0 ? '#CBD5E1' : '#7C8798';
+        ctx.fillText(String(tk), padL - 8, y);
+      }
+    });
+
+    // Grilla vertical sutil cada 1 s
+    const stepS = m.winSec > 10 ? 2 : 1;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let ts = 0; ts <= m.winSec + 0.001; ts += stepS) {
+      const x = mapX(ts);
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, padT + ph);
+      ctx.stroke();
+      ctx.fillStyle = '#5E6878';
+      ctx.fillText(`${ts}s`, x, padT + ph + 5);
+    }
+
+    // 3) Curva de Flujo exacta con transiciones verticales nítidas al inicio y corte de T baja
+    ctx.save();
+    ctx.beginPath();
+    ctx.strokeStyle = '#F97316';
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+
+    const subSteps = 280;
+    let firstPt = true;
+    for (let k = 0; k * m.tCycle < m.winSec; k++) {
+      const t0 = k * m.tCycle;
+      const tHighEnd = Math.min(m.winSec, t0 + m.tHigh);
+      const tLowEnd  = Math.min(m.winSec, (k + 1) * m.tCycle);
+
+      // Fase T_alta: decaimiento inspiratorio positivo
+      const nH = Math.max(8, Math.round(((tHighEnd - t0) / m.winSec) * subSteps));
+      for (let i = 0; i <= nH; i++) {
+        const dt = (i / nH) * (tHighEnd - t0);
+        const fl = ((m.pHigh - m.pAlvLow) / m.R) * Math.exp(-dt / m.tau) * 60.0;
+        const x = mapX(t0 + dt), y = mapY(fl);
+        if (firstPt) { ctx.moveTo(x, y); firstPt = false; }
+        else ctx.lineTo(x, y);
+      }
+
+      // Fase T_baja: caída vertical brusca al pico negativo (PEFR), subida exponencial y corte vertical TCAV!
+      if (tHighEnd < m.winSec) {
+        const nL = Math.max(10, Math.round(((tLowEnd - tHighEnd) / m.winSec) * subSteps));
+        for (let i = 0; i <= nL; i++) {
+          const dt = (i / nL) * (tLowEnd - tHighEnd);
+          const fl = -((m.pAlvHigh - m.pLow) / m.R) * Math.exp(-dt / m.tau) * 60.0;
+          ctx.lineTo(mapX(tHighEnd + dt), mapY(fl));
+        }
+        // Si termina T_baja dentro de la ventana, sube verticalmente al siguiente inicio de T_alta
+        if (tLowEnd < m.winSec) {
+          ctx.lineTo(mapX(tLowEnd), mapY(m.peakInspFlow));
+        }
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 4) Indicador visual didáctico en el pico espiratorio negativo del primer T_baja:
+    //    círculo oscuro con borde gris claro y flecha blanca ↓ señalando el PEFR
+    if (m.tHigh < m.winSec && Math.abs(m.peakExpFlow) > 1) {
+      const xPeak = mapX(m.tHigh);
+      const yPeak = mapY(m.peakExpFlow);
+      const bx = Math.max(padL + 16, xPeak - 16);
+      const by = Math.min(padT + ph - 14, Math.max(padT + 14, yPeak - 4));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(bx, by, 10.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0D1016';
+      ctx.fill();
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Flecha blanca ↓ dentro del círculo
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 12px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('↓', bx, by + 0.5);
+
+      // Punto de corte TCAV al final de T_baja
+      if (m.tCycle < m.winSec) {
+        const xCut = mapX(m.tCycle);
+        const yCut = mapY(m.endExpFlow);
+        ctx.beginPath();
+        ctx.arc(xCut, yCut, 4, 0, Math.PI * 2);
+        ctx.fillStyle = m.cutPct >= 50 && m.cutPct <= 78 ? '#2DD4BF' : '#F59E0B';
+        ctx.fill();
+        ctx.strokeStyle = '#080A0D';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 5) Cursor de barrido punteado sincronizado
+    drawSweepCursor(ctx, padL, padT, pw, ph);
+  }
+
+  // =========================================================================
+  // 6. ACTUALIZACIÓN DE LECTURAS Y RENDER PRINCIPAL
+  // =========================================================================
+  function render() {
+    const m = solvePeriodicRC(state);
+
+    // Actualizar lecturas numéricas de las 6 tarjetas
+    document.getElementById('val-phigh').textContent = String(state.pHigh);
+    document.getElementById('val-thigh').textContent = fmtEs(state.tHigh, 1);
+    document.getElementById('val-plow').textContent  = String(state.pLow);
+    document.getElementById('val-tlow').textContent  = fmtEs(state.tLow, 2);
+    document.getElementById('val-c').textContent     = String(state.C);
+    document.getElementById('val-r').textContent     = String(state.R);
+
+    // Telemetría exacta
+    document.getElementById('m-tau').textContent  = `${fmtEs(m.tau, 2)} s`;
+    document.getElementById('m-pef').textContent  = `${Math.round(m.peakExpFlow)} L/min`;
+    document.getElementById('m-cut').textContent  = `${m.cutPct}% PEF`;
+    document.getElementById('m-palv').textContent = `${fmtEs(m.pAlvLow, 1)} cmH2O`;
+
+    document.getElementById('lbl-pmeta').textContent =
+      `P media: ${fmtEs(m.pMean, 1)} cmH2O · Ciclo: ${fmtEs(m.tCycle, 2)} s · Auto-PEEP: ${fmtEs(Math.max(0, m.pAlvLow - m.pLow), 1)} cmH2O`;
+    document.getElementById('lbl-fmeta').textContent =
+      `Escala dinámica: ±${m.flowMaxScale} L/min · Fin T baja: ${fmtEs(m.endExpFlow, 1)} L/min (${m.cutPct}% PEF)`;
+
+    drawPressure(m);
+    drawFlow(m);
+  }
+
+  // =========================================================================
+  // 7. ENLACES DE SLIDERS + BUCLE DE ANIMACIÓN A 60 FPS SIN SALTOS
+  // =========================================================================
+  function bindSlider(id, key, parseFn) {
+    const el = document.getElementById(id);
+    el.addEventListener('input', e => {
+      state[key] = parseFn(e.target.value);
+      // Asegurar que P_baja nunca supere P_alta visualmente
+      if (key === 'pHigh' && state.pLow > state.pHigh) {
+        state.pLow = state.pHigh;
+        document.getElementById('in-plow').value = String(state.pLow);
+      } else if (key === 'pLow' && state.pLow > state.pHigh) {
+        state.pHigh = state.pLow;
+        document.getElementById('in-phigh').value = String(state.pHigh);
+      }
+      render();
+    });
+  }
+
+  bindSlider('in-phigh', 'pHigh', Number);
+  bindSlider('in-thigh', 'tHigh', Number);
+  bindSlider('in-plow',  'pLow',  Number);
+  bindSlider('in-tlow',  'tLow',  Number);
+  bindSlider('in-c',     'C',     Number);
+  bindSlider('in-r',     'R',     Number);
+
+  const btnAnim = document.getElementById('btn-anim');
+  let rafId = null;
+  let lastTs = 0;
+
+  function tick(ts) {
+    if (!state.playing) return;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000.0);
+    lastTs = ts;
+    const m = solvePeriodicRC(state);
+    // Avance en segundos reales dentro de la ventana actual (sin reiniciar al mover sliders!)
+    state.cursorFrac = (state.cursorFrac + dt / m.winSec) % 1.0;
+    render();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  btnAnim.addEventListener('click', () => {
+    state.playing = !state.playing;
+    btnAnim.dataset.playing = state.playing ? 'true' : 'false';
+    btnAnim.textContent = state.playing ? '⏸ Pausar' : '▶ Animar ciclo';
+    if (state.playing) {
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(tick);
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      render();
+    }
+  });
+
+  window.addEventListener('resize', render);
+
+  // Exponer motor para verificación automatizada si se requiere
+  window.APRV_RC = { state, solvePeriodicRC, render };
+
+  render();
+})();
+</script>
+</body>
+</html>

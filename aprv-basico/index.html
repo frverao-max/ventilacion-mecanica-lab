@@ -466,10 +466,22 @@
         </div>
       </div>
 
-      <!-- STAGE 3: 4 KNOBS CURVE + LIVE CYCLE CALCULATOR -->
-      <div id="stage-l3" class="hidden space-y-3">
-        <div class="h-[310px] rounded-xl border border-[var(--card-border)] overflow-hidden" data-tip="paw_curve">
-          <canvas id="canvas-l3"></canvas>
+      <!-- STAGE 3: 4 KNOBS STATIONARY RC PRESSURE + FLOW CURVES + LIVE CYCLE CALCULATOR -->
+      <div id="stage-l3" class="hidden space-y-2.5">
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-0.5">
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-[var(--primary)]">■ Fase P alta</span>
+              <span class="font-bold text-[var(--warning)]">■ Liberación (T baja)</span>
+            </div>
+            <a href="https://frverao-max.github.io/ventilacion-mecanica-lab/aprv-monitor/" target="_blank" rel="noopener" class="text-xs font-bold text-[var(--primary)] no-underline hover:underline">Abrir Monitor RC 1:1 ↗</a>
+          </div>
+          <div class="h-[155px] rounded-lg border border-[var(--card-border)] overflow-hidden" data-tip="paw_curve">
+            <canvas id="canvas-l3"></canvas>
+          </div>
+          <div class="h-[155px] rounded-lg border border-[var(--card-border)] overflow-hidden" data-tip="flow_curve">
+            <canvas id="canvas-l3-flow"></canvas>
+          </div>
         </div>
 
         <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 space-y-2" data-tip="cycle_calc">
@@ -1639,70 +1651,167 @@
   }
 
   // =========================================================================
-  // STEP 3: 4 KNOBS + ANNOTATED CURVE + LIVE CYCLE CALCULATOR
+  // STEP 3: 4 KNOBS STATIONARY RC PRESSURE + FLOW + LIVE CYCLE CALCULATOR
+  // (Zero scrolling / zero jump when dragging T alta — smooth dotted cursor!)
   // =========================================================================
   function renderLevel3() {
-    const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l3'));
     const tc = getColors(), fs = fontScale();
-    ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
-    const padL = 46, padR = 16, padT = 26, padB = 34, pw = w - padL - padR, ph = h - padT - padB;
-    const winSec = 11.5;
-    const mapY = p => padT + ph - (Math.max(0, Math.min(38, p)) / 38) * ph;
-
     const cyc = st.l3Th + st.l3Tl;
-    const pLow = Math.min(st.l3Pl, st.l3Ph - 4);
-    const shift = st.t % cyc;
+    const pLow = Math.min(st.l3Pl, st.l3Ph - 2);
+    const winSec = Math.max(10.0, cyc * 1.65); // Ventana estable que nunca salta al mover T alta
+    const sweepFrac = (st.t / winSec) % 1.0;
 
-    for (let px = 0; px <= pw; px += 3) {
-      const sec = (px / pw) * winSec + shift;
-      const inHigh = (sec % cyc) < st.l3Th;
-      ctx.fillStyle = inHigh ? tc.c1 : tc.warning;
-      ctx.globalAlpha = inHigh ? 0.08 : 0.20;
-      ctx.fillRect(padL + px, padT, 3.5, ph);
+    // Modelo RC monocompartimental periódico exacto (C=35 mL/cmH2O, R=13 cmH2O/L/s -> Tau=0.455 s)
+    const C_L = 0.035, R = 13.0, tau = C_L * R;
+    const a = Math.exp(-st.l3Th / tau);
+    const b = Math.exp(-st.l3Tl / tau);
+    const pAlvHigh = (st.l3Ph * (1 - a) + pLow * (1 - b) * a) / Math.max(1e-9, 1 - a * b);
+    const pAlvLow  = pLow + (pAlvHigh - pLow) * b;
+    const peakInsp = ((st.l3Ph - pAlvLow) / R) * 60;
+    const peakExp  = -((pAlvHigh - pLow) / R) * 60;
+    const flowMax  = Math.max(60, Math.ceil(Math.max(Math.abs(peakInsp), Math.abs(peakExp))));
+
+    // ---------- TOP CANVAS: STATIONARY PRESSURE (Paw) ----------
+    {
+      const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l3'));
+      ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
+      const padL = 44, padR = 14, padT = 22, padB = 20, pw = w - padL - padR, ph = h - padT - padB;
+      const pMax = st.l3Ph > 32 ? 40 : 36;
+      const mapX = s => padL + (s / winSec) * pw;
+      const mapY = p => padT + ph - (Math.max(0, Math.min(pMax, p)) / pMax) * ph;
+
+      // Franjas ámbar traslúcidas durante cada Liberación (T baja)
+      ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.14;
+      for (let k = 0; k * cyc < winSec; k++) {
+        const tS = k * cyc + st.l3Th, tE = Math.min(winSec, (k + 1) * cyc);
+        if (tS < winSec) ctx.fillRect(mapX(tS), padT, Math.max(2, mapX(tE) - mapX(tS)), ph);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
+      ctx.font = `${Math.round(10.5 * fs)}px ui-monospace, monospace`; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [0, 10, 20, 30].forEach(tk => {
+        const yy = mapY(tk);
+        ctx.strokeStyle = tc.border; ctx.globalAlpha = 0.30; ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillText(tk, padL - 6, yy);
+      });
+
+      // Eje X en segundos fijos
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      const stepS = winSec > 11 ? 2 : 1;
+      for (let ts = 0; ts <= winSec + 0.01; ts += stepS) {
+        ctx.fillStyle = tc.muted; ctx.fillText(`${ts}s`, mapX(ts), padT + ph + 4);
+      }
+
+      // Curva Paw estacionaria (con ondas suaves espontáneas opcionales)
+      ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 2.6;
+      for (let px = 0; px <= pw; px += 2) {
+        const sec = (px / pw) * winSec;
+        const inC = sec % cyc;
+        let pVal = inC < st.l3Th ? st.l3Ph : pLow;
+        if (st.l3Spont && inC < st.l3Th && inC > 0.25 && inC < st.l3Th - 0.15) {
+          pVal += Math.sin(inC * 2.6) * 1.1;
+        }
+        px === 0 ? ctx.moveTo(padL + px, mapY(pVal)) : ctx.lineTo(padL + px, mapY(pVal));
+      }
+      ctx.stroke();
+
+      // P media punteada
+      const pmean = (st.l3Ph * st.l3Th + pLow * st.l3Tl) / cyc;
+      ctx.beginPath(); ctx.strokeStyle = tc.success; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      ctx.moveTo(padL, mapY(pmean)); ctx.lineTo(padL + pw, mapY(pmean)); ctx.stroke(); ctx.setLineDash([]);
+
+      // Etiquetas directas y estables (nunca saltan!)
+      const yH = mapY(st.l3Ph), yL = mapY(pLow);
+      const xDrop = mapX(Math.min(winSec, st.l3Th));
+      const xRise = mapX(Math.min(winSec, cyc));
+      ctx.font = `bold ${Math.round(11 * fs)}px sans-serif`; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = tc.c1; ctx.textAlign = 'left';
+      ctx.fillText(`P alta ${st.l3Ph} cmH₂O`, padL + 6, Math.max(padT + 13, yH - 4));
+      if (xDrop - padL > 110) {
+        ctx.fillStyle = tc.fg; ctx.textAlign = 'center';
+        ctx.fillText(`T alta: ${st.l3Th.toFixed(1).replace('.', ',')} s`, (padL + xDrop) * 0.5, Math.max(padT + 13, yH - 4));
+      }
+      ctx.fillStyle = tc.warning; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('↔ T baja', Math.min(padL + pw - 28, (xDrop + xRise) * 0.5), padT + 4);
+      ctx.fillStyle = tc.c5; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`P baja ${pLow}`, Math.max(padL + 65, xDrop - 6), Math.min(padT + ph - 2, yL - 3));
+
+      // Cursor de barrido punteado sincronizado (suave, sin mover la curva)
+      const cx = padL + sweepFrac * pw;
+      ctx.beginPath(); ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.7; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+      ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
 
-    ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
-    ctx.font = `${Math.round(11 * fs)}px ui-monospace, monospace`; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    [0, 10, 20, 30].forEach(tk => {
-      const yy = mapY(tk);
-      ctx.strokeStyle = tc.border; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
-      ctx.globalAlpha = 1; ctx.fillText(tk, padL - 6, yy);
-    });
+    // ---------- BOTTOM CANVAS: STATIONARY EXACT RC FLOW (L/min) ----------
+    {
+      const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l3-flow'));
+      ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
+      const padL = 44, padR = 14, padT = 16, padB = 20, pw = w - padL - padR, ph = h - padT - padB;
+      const mapX = s => padL + (s / winSec) * pw;
+      const mapY = f => padT + ph * 0.5 - (f / flowMax) * (ph * 0.43);
 
-    ctx.beginPath();
-    for (let px = 0; px <= pw; px += 2) {
-      const sec = (px / pw) * winSec + shift;
-      const inC = sec % cyc;
-      let pVal = inC < st.l3Th ? st.l3Ph : pLow;
-      if (st.l3Spont && inC < st.l3Th) pVal += Math.sin(sec * 2.8) * 1.4;
-      if (px === 0) ctx.moveTo(padL + px, mapY(0));
-      ctx.lineTo(padL + px, mapY(pVal));
+      // Franjas ámbar sincronizadas con el gráfico de presión
+      ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.14;
+      for (let k = 0; k * cyc < winSec; k++) {
+        const tS = k * cyc + st.l3Th, tE = Math.min(winSec, (k + 1) * cyc);
+        if (tS < winSec) ctx.fillRect(mapX(tS), padT, Math.max(2, mapX(tE) - mapX(tS)), ph);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
+      ctx.font = `${Math.round(10.5 * fs)}px ui-monospace, monospace`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [flowMax, 0, -flowMax].forEach(tk => {
+        const yy = mapY(tk);
+        ctx.strokeStyle = tc.border; ctx.globalAlpha = tk === 0 ? 0.65 : 0.30;
+        ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillStyle = tc.muted; ctx.fillText(String(tk), padL - 6, yy);
+      });
+
+      ctx.font = `bold ${Math.round(10.5 * fs)}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = tc.warning; ctx.fillText(`Flujo (L/min) · Pico ${Math.round(peakExp)} L/m`, padL + 6, padT + 3);
+
+      // Trazo exponencial RC exacto
+      ctx.beginPath(); ctx.strokeStyle = tc.warning; ctx.lineWidth = 2.4;
+      let started = false;
+      for (let k = 0; k * cyc < winSec; k++) {
+        const t0 = k * cyc;
+        const tH = Math.min(winSec, t0 + st.l3Th);
+        const tL = Math.min(winSec, (k + 1) * cyc);
+        for (let i = 0; i <= 28; i++) {
+          const dt = (i / 28) * (tH - t0);
+          const fl = ((st.l3Ph - pAlvLow) / R) * Math.exp(-dt / tau) * 60;
+          const x = mapX(t0 + dt), y = mapY(fl);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        if (tH < winSec) {
+          for (let i = 0; i <= 18; i++) {
+            const dt = (i / 18) * (tL - tH);
+            const fl = -((pAlvHigh - pLow) / R) * Math.exp(-dt / tau) * 60;
+            ctx.lineTo(mapX(tH + dt), mapY(fl));
+          }
+          if (tL < winSec) ctx.lineTo(mapX(tL), mapY(peakInsp));
+        }
+      }
+      ctx.stroke();
+
+      // Círculo didáctico con flecha ↓ en el pico espiratorio negativo
+      if (st.l3Th < winSec) {
+        const bx = Math.max(padL + 14, mapX(st.l3Th) - 14);
+        const by = Math.min(padT + ph - 12, Math.max(padT + 14, mapY(peakExp) - 2));
+        ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2);
+        ctx.fillStyle = tc.card; ctx.fill(); ctx.strokeStyle = tc.muted; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.fillStyle = tc.fg; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('↓', bx, by + 0.5);
+      }
+
+      // Cursor de barrido punteado sincronizado
+      const cx = padL + sweepFrac * pw;
+      ctx.beginPath(); ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.7; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+      ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     }
-    ctx.lineTo(padL + pw, mapY(0)); ctx.closePath();
-    ctx.fillStyle = tc.c1; ctx.globalAlpha = 0.14; ctx.fill(); ctx.globalAlpha = 1;
-
-    ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 3;
-    for (let px = 0; px <= pw; px += 2) {
-      const sec = (px / pw) * winSec + shift;
-      const inC = sec % cyc;
-      let pVal = inC < st.l3Th ? st.l3Ph : pLow;
-      if (st.l3Spont && inC < st.l3Th) pVal += Math.sin(sec * 2.8) * 1.4;
-      px === 0 ? ctx.moveTo(padL + px, mapY(pVal)) : ctx.lineTo(padL + px, mapY(pVal));
-    }
-    ctx.stroke();
 
     const pmean = (st.l3Ph * st.l3Th + pLow * st.l3Tl) / cyc;
-    ctx.beginPath(); ctx.strokeStyle = tc.success; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.8;
-    ctx.moveTo(padL, mapY(pmean)); ctx.lineTo(padL + pw, mapY(pmean)); ctx.stroke(); ctx.setLineDash([]);
-
-    const yH = mapY(st.l3Ph), yL = mapY(pLow);
-    ctx.font = `bold ${Math.round(11 * fs)}px sans-serif`; ctx.textAlign = 'left';
-    ctx.fillStyle = tc.c1; ctx.fillText(`1. P alta = ${st.l3Ph} cmH₂O (expande el pulmón)`, padL + 8, Math.max(padT + 14, yH - 12));
-    ctx.fillStyle = tc.success; ctx.fillText(`2. T alta = ${st.l3Th.toFixed(1)} s · P media ≈ ${pmean.toFixed(1)} cmH₂O`, padL + 8, Math.min(padT + ph - 32, mapY(pmean) + 16));
-    ctx.fillStyle = tc.warning; ctx.fillText(`4. T baja = ${st.l3Tl.toFixed(2)} s (franja amarilla = liberación CO₂)`, padL + 8, padT + ph + 16);
-    ctx.fillStyle = tc.c5; ctx.textAlign = 'right'; ctx.fillText(`3. P baja = ${pLow}`, padL + pw - 8, Math.max(padT + 16, yL - 10));
-
     const relRate = 60.0 / cyc;
     const pctHigh = (st.l3Th / cyc) * 100;
     document.getElementById('l3-calc-summary').textContent = `P alta ${st.l3Ph} · P baja ${pLow} · T alta ${st.l3Th.toFixed(1)}s · T baja ${st.l3Tl.toFixed(2)}s`;
@@ -1714,8 +1823,8 @@
     document.getElementById('calc-pct-f').textContent = `${st.l3Th.toFixed(1)} / ${cyc.toFixed(2)}`;
     document.getElementById('calc-pm').textContent = `${pmean.toFixed(2)}`;
 
-    const endPct = Math.round(Math.exp(-st.l3Tl / 0.45) * 100);
-    const vRel = (st.l3Ph - pLow) * 26 * (1 - Math.exp(-st.l3Tl / 0.45));
+    const endPct = Math.round(b * 100);
+    const vRel = (st.l3Ph - pLow) * 26 * (1 - b);
     const ve = (vRel / 1000) * relRate + (st.l3Spont ? 2.1 : 0);
     const co2 = Math.min(88, Math.max(24, Math.round(190 / Math.max(2.0, ve * 0.65))));
     const spo2 = Math.min(99, Math.max(82, Math.round(77 + pmean * 0.85 - (endPct < 48 ? 8 : 0))));
