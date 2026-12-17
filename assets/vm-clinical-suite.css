@@ -6,49 +6,36 @@
    ========================================================================== */
 
 :root {
-  --vcs-bg: rgba(11, 15, 22, 0.94);
-  --vcs-card: rgba(17, 23, 34, 0.96);
-  --vcs-border: rgba(148, 163, 184, 0.24);
-  --vcs-fg: #f1f5f9;
-  --vcs-muted: #94a3b8;
-  --vcs-accent: #2dd4bf;
-  --vcs-amber: #f59e0b;
-  --vcs-red: #f43f5e;
+  --vcs-bg: var(--card, rgba(11, 15, 22, 0.96));
+  --vcs-card: var(--card, rgba(17, 23, 34, 0.98));
+  --vcs-border: var(--border, rgba(148, 163, 184, 0.28));
+  --vcs-fg: var(--foreground, #f1f5f9);
+  --vcs-muted: var(--muted-foreground, #94a3b8);
+  --vcs-accent: var(--primary, #2dd4bf);
+  --vcs-amber: var(--warning, #f59e0b);
+  --vcs-red: var(--error, #f43f5e);
   --vcs-purple: #c084fc;
-  --vcs-green: #34d399;
-  --vcs-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
-}
-
-html.light {
-  --vcs-bg: rgba(248, 250, 252, 0.96);
-  --vcs-card: rgba(255, 255, 255, 0.98);
-  --vcs-border: rgba(15, 23, 42, 0.16);
-  --vcs-fg: #0f172a;
-  --vcs-muted: #475569;
-  --vcs-accent: #0d9488;
-  --vcs-amber: #d97706;
-  --vcs-red: #e11d48;
-  --vcs-purple: #7c3aed;
-  --vcs-green: #059669;
-  --vcs-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+  --vcs-green: var(--success, #34d399);
+  --vcs-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
 }
 
 /* 1) BOTTOM CLINICAL BEZEL BAR (PB-980 / Hamilton Bezel Keys) */
 #vcs-bezel {
   position: fixed;
-  bottom: 10px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 9400;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 5px 8px;
-  max-width: calc(100vw - 24px);
+  max-width: calc(100vw - 16px);
   overflow-x: auto;
   scrollbar-width: none;
   background: var(--vcs-bg);
-  border: 1px solid var(--vcs-border);
+  border: 1.5px solid var(--vcs-border);
   border-radius: 12px;
   box-shadow: var(--vcs-shadow);
   backdrop-filter: blur(12px);
@@ -57,6 +44,18 @@ html.light {
   color: var(--vcs-fg);
 }
 #vcs-bezel::-webkit-scrollbar { display: none; }
+
+@media (max-width: 920px) {
+  #vcs-bezel {
+    flex-wrap: wrap;
+    padding: 4px 6px;
+    gap: 4px;
+    width: calc(100vw - 16px);
+  }
+  #vcs-bezel .vcs-sep { display: none; }
+  #vcs-bezel .vcs-btn { padding: 4px 7px; font-size: 10.5px; }
+  body.vcs-enabled { padding-bottom: 86px !important; }
+}
 
 .vcs-sep {
   width: 1px;
@@ -73,7 +72,7 @@ html.light {
   padding: 5px 9px;
   border-radius: 8px;
   border: 1px solid var(--vcs-border);
-  background: rgba(148, 163, 184, 0.08);
+  background: rgba(148, 163, 184, 0.10);
   color: var(--vcs-fg);
   font-size: 11.5px;
   font-weight: 700;
@@ -119,23 +118,26 @@ html.light {
   50% { box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.05); }
 }
 
-/* 2) LIVE FLOATING ALARM BANNER (Top Center, Zero Layout Shift) */
+/* 2) LIVE FLOATING ALARM BANNER (Docked cleanly above bottom bezel — NEVER occludes header!) */
 #vcs-alarm-banner {
   position: fixed;
-  top: 8px;
+  bottom: 50px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 9600;
+  z-index: 9550;
   display: none;
   align-items: center;
-  gap: 10px;
-  padding: 6px 12px;
-  border-radius: 10px;
+  gap: 8px;
+  padding: 4px 11px;
+  border-radius: 999px;
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   box-shadow: var(--vcs-shadow);
-  max-width: calc(100vw - 28px);
+  max-width: calc(100vw - 24px);
+}
+@media (max-width: 920px) {
+  #vcs-alarm-banner { bottom: 78px; font-size: 10.5px; }
 }
 #vcs-alarm-banner.show { display: flex; }
 #vcs-alarm-banner.sev-high {
@@ -149,12 +151,12 @@ html.light {
   border: 1px solid #fcd34d;
 }
 #vcs-alarm-banner .vcs-al-act {
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.45);
   background: rgba(0,0,0,0.22);
   color: #fff;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   cursor: pointer;
 }

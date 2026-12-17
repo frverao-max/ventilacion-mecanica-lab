@@ -77,15 +77,41 @@
       font-size: 26px;
       font-weight: 700;
       line-height: 1.1;
-      color: #FFFFFF;
+      color: var(--foreground, var(--fg));
       font-variant-numeric: tabular-nums;
       margin-top: 1px;
     }
 
     .card-sub {
       font-size: 11.5px;
-      color: var(--muted);
+      color: var(--muted-foreground, var(--muted));
       margin-bottom: 7px;
+    }
+
+    .mon-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .mon-topbar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--foreground, var(--fg));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mon-topbar .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     input[type="range"] {
@@ -226,20 +252,17 @@
     .btn-anim:hover { background: #191F29; border-color: #3D4759; }
     .btn-anim[data-playing="true"] { border-color: var(--high); color: var(--high); }
 
-    /* BARRA COMPACTA DE TELEMETRÍA CLÍNICA VIVA (82px FIJOS — 0px SALTO EN CURVAS) */
+    /* BARRA COMPACTA DE TELEMETRÍA CLÍNICA VIVA */
     .telemetry-bar {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
-      background: #080A0D;
+      background: var(--content, #080A0D);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 11px;
-      height: 82px;
-      min-height: 82px;
-      max-height: 82px;
+      padding: 8px 11px;
+      min-height: 78px;
       align-content: center;
-      overflow: hidden;
       font-variant-numeric: tabular-nums;
     }
     .tel-item {
@@ -251,21 +274,21 @@
     .tel-lbl {
       font-size: 10.5px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--muted-foreground, var(--muted));
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
     .tel-val {
       font-size: 13px;
       font-weight: 700;
-      color: var(--fg);
+      color: var(--foreground, var(--fg));
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .tel-note {
       font-size: 11px;
-      color: var(--muted);
+      color: var(--muted-foreground, var(--muted));
       line-height: 1.25;
     }
     .c-ok   { color: var(--high) !important; }
@@ -291,7 +314,7 @@
       justify-content: space-between;
       font-size: 12px;
       font-weight: 600;
-      color: #CBD5E1;
+      color: var(--foreground, #CBD5E1);
       padding-left: 2px;
       gap: 8px;
       flex-wrap: wrap;
@@ -299,7 +322,7 @@
     .chart-meta {
       font-size: 11.5px;
       font-weight: 500;
-      color: var(--muted);
+      color: var(--muted-foreground, var(--muted));
       font-variant-numeric: tabular-nums;
     }
 
@@ -339,20 +362,20 @@
     .kpi-lbl {
       font-size: 12px;
       font-weight: 500;
-      color: var(--muted);
+      color: var(--muted-foreground, var(--muted));
       line-height: 1.25;
     }
     .kpi-val {
       font-size: 26px;
       font-weight: 700;
-      color: #FFFFFF;
+      color: var(--foreground, #FFFFFF);
       line-height: 1.08;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
     }
     .kpi-sub {
       font-size: 11.5px;
-      color: var(--muted);
+      color: var(--muted-foreground, var(--muted));
       line-height: 1.2;
     }
 
@@ -370,19 +393,19 @@
     .interp-title {
       font-size: 15px;
       font-weight: 700;
-      color: #FFFFFF;
+      color: var(--foreground, #FFFFFF);
       letter-spacing: -0.01em;
     }
     .interp-p {
       font-size: 13.5px;
       line-height: 1.5;
-      color: #CBD5E1;
+      color: var(--foreground, #CBD5E1);
       font-variant-numeric: tabular-nums;
     }
     .interp-formula {
       font-size: 12.5px;
       line-height: 1.45;
-      color: var(--muted);
+      color: var(--muted-foreground, var(--muted));
       font-variant-numeric: tabular-nums;
     }
 
@@ -497,6 +520,12 @@
 </head>
 <body>
   <main class="app">
+    <header class="mon-topbar">
+      <div class="mon-topbar-title">
+        <span>📈 Monitor Ventilatorio APRV · Regla Fija RC (Segundos Reales)</span>
+      </div>
+      <div class="top-controls"></div>
+    </header>
 
     <!-- BLOQUE SUPERIOR: 4 PARÁMETROS APRV -->
     <section class="grid-4" aria-label="Parámetros APRV">

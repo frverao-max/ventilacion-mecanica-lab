@@ -956,10 +956,12 @@
       .cockpit { grid-template-columns: 270px minmax(0, 1fr); }
       .col-right { grid-column: span 2; }
     }
-    @media (max-width: 760px) {
+    @media (max-width: 860px) {
       .cockpit { grid-template-columns: 1fr; }
       .col-right { grid-column: auto; }
       .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .live-change-bar { height: auto !important; min-height: 36px; flex-wrap: wrap; padding: 6px 10px; }
+      .lcb-pill { white-space: normal !important; }
     }
   </style>
   <link rel="stylesheet" href="../assets/vm-design-system.css" />

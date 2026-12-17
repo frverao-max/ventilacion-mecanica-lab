@@ -175,8 +175,8 @@
         <button class="seg-btn fs-btn px-2 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="xl" data-active="false">A++</button>
       </div>
       <button id="btn-guide" class="seg-btn px-2 py-1 text-xs font-bold rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-active="true" data-tip="guide">💡 Guía: ON</button>
-      <button id="btn-insp-hold" class="px-2 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer" data-tip="hold_insp">Pausa Insp.</button>
-      <button id="btn-exp-hold" class="px-2 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer" data-tip="hold_exp">Pausa Esp.</button>
+      <button id="btn-insp-hold" class="hidden" data-tip="hold_insp">Pausa Insp.</button>
+      <button id="btn-exp-hold" class="hidden" data-tip="hold_exp">Pausa Esp.</button>
       <button id="btn-pause" class="px-2 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tip="pause">⏸</button>
       <button id="btn-theme" class="px-2 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tip="theme">☀/☾</button>
     </div>
@@ -396,12 +396,12 @@
 
       <!-- TOP: INTERACTIVE 60FPS LIVING LUNG + FLOWING BLOOD CELLS (FIXED HEADER HEIGHT — 0px JUMP!) -->
       <div id="panel-lung" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col relative">
-        <div class="flex flex-col gap-1 px-1 pb-1.5 h-[44px] min-h-[44px] max-h-[44px] justify-center shrink-0 overflow-hidden">
+        <div class="flex flex-col gap-1 px-1 pb-1.5 min-h-[48px] justify-center shrink-0">
           <div class="flex items-center justify-between gap-2 min-w-0">
             <span id="lung-stage-title" class="text-xs font-bold whitespace-nowrap" data-tip="lung_stage">Pulmón Vivo y Microcirculación</span>
             <span id="alv-state-pill" class="px-2 py-0.5 rounded-full text-[0.72rem] font-mono font-bold border border-[var(--border)] bg-[var(--content)] whitespace-nowrap truncate" data-tip="lung_stage">Colapso basal</span>
           </div>
-          <div class="flex items-center gap-3 text-[0.72rem] text-[var(--muted-foreground)] whitespace-nowrap overflow-hidden">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[0.72rem] leading-snug text-[var(--muted-foreground)]">
             <span data-tip="shunt"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--venous)"></span>Venosa (sin O₂)</span>
             <span data-tip="spo2"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--arterial)"></span>Oxigenada</span>
             <span data-tip="vdvt"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--warning)"></span>Zona 1 / CO₂</span>
@@ -533,7 +533,7 @@
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-xs font-bold" data-tip="gas_panel">Gasometría</span>
             <select id="sel-gas-color" class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded px-1.5 py-0.5 text-[0.72rem] font-medium cursor-pointer" data-tip="gas_color_mode">
-              <option value="color" selected>Con alerta de colores</option>
+              <option value="color" selected>Alerta color</option>
               <option value="plain">Sin colores</option>
             </select>
           </div>

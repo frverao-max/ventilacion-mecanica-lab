@@ -1047,10 +1047,10 @@
     });
 
     // Etiqueta PA central en AMBAS unidades con fondo semitransparente de alto contraste
-    ctx.fillStyle = 'rgba(7, 9, 12, 0.78)';
+    ctx.fillStyle = 'rgba(7, 9, 12, 0.88)';
     ctx.strokeStyle = m.westZone === 1 ? colOver : colHigh;
-    ctx.lineWidth = 1.1;
-    roundRect(ctx, cx - 76, cy - 26, 152, 56, 8);
+    ctx.lineWidth = 1.2;
+    roundRect(ctx, cx - 78, cy - 27, 156, 58, 8);
     ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = '#FFFFFF';
@@ -1062,8 +1062,8 @@
     ctx.fillStyle = m.westZone === 1 ? colOver : colHigh;
     ctx.fillText(`(${fmtEs(m.pA_mm, 1)} mmHg)`, cx, cy + 6);
     ctx.font = '600 9px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = colMuted;
-    ctx.fillText('Presión dentro del alvéolo', cx, cy + 20);
+    ctx.fillStyle = '#E2E8F0';
+    ctx.fillText('Presión dentro del alvéolo', cx, cy + 21);
     ctx.restore();
 
     // 3) RED CAPILAR PERIALVEOLAR QUE ATRAPA AL ALVÉOLO (Arteriola Pa izq -> 4 arcos envolventes -> Vénula Pv der)

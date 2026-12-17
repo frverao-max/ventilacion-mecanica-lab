@@ -944,6 +944,7 @@
   // --------------------------------------------------------------------------
   function buildUI() {
     if (document.getElementById('vcs-bezel')) return;
+    try { if (window.self !== window.top) return; } catch (_) {}
     document.body.classList.add('vcs-enabled');
     const isAprv = S.adapter && S.adapter.kind === 'aprv';
 
@@ -970,8 +971,6 @@
       <button type="button" class="vcs-btn" id="vcs-btn-alarms" title="Límites de alarmas reales PB-980 / Hamilton">🚨 Alarmas <span class="vcs-badge">OK</span></button>
       <button type="button" class="vcs-btn" id="vcs-btn-sst" title="Calibración pre-uso SST PB-980 / Hamilton">🔧 SST</button>
       <button type="button" class="vcs-btn" id="vcs-btn-cases" title="Casos clínicos guiados con evolución temporal y evaluación OSCE">🏥 Casos OSCE <span class="vcs-badge">6</span></button>
-      <span class="vcs-sep"></span>
-      <button type="button" class="vcs-btn" id="vcs-btn-reset" title="Restablecer simulador a valores iniciales">↺</button>
     `;
     document.body.appendChild(bezel);
 

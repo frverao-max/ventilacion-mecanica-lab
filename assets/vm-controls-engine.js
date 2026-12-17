@@ -765,7 +765,12 @@
 
   function injectHeaderSwitchers() {
     if (document.getElementById('vm-pers-trigger')) return;
+    try { if (window.self !== window.top) return; } catch (_) {}
     setTimeout(captureVariableBaseline, 180);
+
+    // Hide duplicate native Reset button (e.g. index.html #btn-reset) so #vm-reset-btn is the single clean Reset
+    const nativeReset = document.getElementById('btn-reset');
+    if (nativeReset) nativeReset.style.display = 'none';
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -814,9 +819,9 @@
       header.appendChild(resetBtn);
       header.appendChild(btn);
     } else {
-      btn.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9990;';
-      resetBtn.style.cssText = 'position:fixed;bottom:14px;left:144px;z-index:9990;';
-      audioBtn.style.cssText = 'position:fixed;bottom:48px;left:14px;z-index:9990;';
+      btn.style.cssText = 'position:fixed;top:10px;right:14px;z-index:9990;';
+      resetBtn.style.cssText = 'position:fixed;top:10px;right:134px;z-index:9990;';
+      audioBtn.style.cssText = 'position:fixed;top:10px;right:240px;z-index:9990;';
       document.body.appendChild(btn);
       document.body.appendChild(resetBtn);
       document.body.appendChild(audioBtn);

@@ -130,41 +130,41 @@
   <div class="max-w-[1480px] mx-auto px-3 py-3 space-y-3">
 
     <!-- TOP BAR -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs shrink-0">
             VM
           </div>
           <div class="min-w-0">
-            <h1 class="text-base font-semibold leading-tight tracking-tight truncate">Simulador de Ventilación Mecánica v2.0</h1>
-            <p class="text-xs text-[var(--muted-foreground)] truncate">6 Modos (VCV/PCV/PRVC/PSV/CPAP/APRV) · Pes/PL · MAP/CO · Poder Mecánico · Pasa el mouse sobre cualquier sigla</p>
+            <h1 class="text-sm font-semibold leading-tight tracking-tight truncate">Simulador de Ventilación Mecánica v2.0</h1>
+            <p class="text-[11px] text-[var(--muted-foreground)] truncate">6 Modos (VCV/PCV/PRVC/PSV/CPAP/APRV) · Pes/PL · MAP/CO · Poder Mecánico</p>
           </div>
         </div>
 
         <!-- 6 Mode Selector -->
         <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Modos ventilatorios">
-          <button class="mode-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="VCV" data-active="true" data-tip="mode_vcv">A/C VCV</button>
-          <button class="mode-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="PCV" data-active="false" data-tip="mode_pcv">A/C PCV</button>
-          <button class="mode-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="PRVC" data-active="false" data-tip="mode_prvc">PRVC</button>
-          <button class="mode-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="PSV" data-active="false" data-tip="mode_psv">PSV</button>
-          <button class="mode-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="CPAP" data-active="false" data-tip="mode_cpap">CPAP</button>
-          <button class="mode-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="APRV" data-active="false" data-tip="mode_aprv">APRV</button>
+          <button class="mode-btn px-2 py-1 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="VCV" data-active="true" data-tip="mode_vcv">A/C VCV</button>
+          <button class="mode-btn px-2 py-1 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="PCV" data-active="false" data-tip="mode_pcv">A/C PCV</button>
+          <button class="mode-btn px-2 py-1 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="PRVC" data-active="false" data-tip="mode_prvc">PRVC</button>
+          <button class="mode-btn px-2 py-1 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="PSV" data-active="false" data-tip="mode_psv">PSV</button>
+          <button class="mode-btn px-2 py-1 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="CPAP" data-active="false" data-tip="mode_cpap">CPAP</button>
+          <button class="mode-btn px-2 py-1 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-mode="APRV" data-active="false" data-tip="mode_aprv">APRV</button>
         </div>
 
         <!-- Maneuver & Transport Controls -->
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1">
           <div class="flex items-center gap-0.5 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)]" data-tip="font_size" role="group" aria-label="Tamaño de letra">
-            <button class="fs-btn px-2 py-1 text-xs font-bold rounded cursor-pointer" data-fs="md" data-active="true">A</button>
-            <button class="fs-btn px-2 py-1 text-xs font-bold rounded cursor-pointer" data-fs="lg" data-active="false">A+</button>
-            <button class="fs-btn px-2 py-1 text-xs font-bold rounded cursor-pointer" data-fs="xl" data-active="false">A++</button>
+            <button class="fs-btn px-1.5 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="md" data-active="true">A</button>
+            <button class="fs-btn px-1.5 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="lg" data-active="false">A+</button>
+            <button class="fs-btn px-1.5 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="xl" data-active="false">A++</button>
           </div>
-          <button id="btn-pause" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_pause">⏸ Pausar</button>
-          <button id="btn-insp-hold" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_insp_hold">Hold Insp.</button>
-          <button id="btn-exp-hold" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_exp_hold">Hold Esp.</button>
-          <button id="btn-fluid" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_fluid">💧 Bolo 500 mL</button>
-          <button id="btn-theme" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_theme">☀/☾ Tema</button>
-          <button id="btn-reset" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_reset">↺ Reset</button>
+          <button id="btn-pause" class="px-2 py-1 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_pause">⏸ Pausar</button>
+          <button id="btn-insp-hold" class="hidden" data-tip="btn_insp_hold">Hold Insp.</button>
+          <button id="btn-exp-hold" class="hidden" data-tip="btn_exp_hold">Hold Esp.</button>
+          <button id="btn-fluid" class="px-2 py-1 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_fluid">💧 Bolo</button>
+          <button id="btn-theme" class="px-2 py-1 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer" data-tip="btn_theme">☀/☾</button>
+          <button id="btn-reset" class="hidden" data-tip="btn_reset">↺ Reset</button>
         </div>
       </div>
 
