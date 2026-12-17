@@ -964,6 +964,8 @@
       <button type="button" class="vcs-btn" id="vcs-btn-alarms" title="Límites de alarmas reales PB-980 / Hamilton">🚨 Alarmas <span class="vcs-badge">OK</span></button>
       <button type="button" class="vcs-btn" id="vcs-btn-sst" title="Calibración pre-uso SST PB-980 / Hamilton">🔧 SST</button>
       <button type="button" class="vcs-btn" id="vcs-btn-cases" title="Casos clínicos guiados con evolución temporal y evaluación OSCE">🏥 Casos OSCE <span class="vcs-badge">6</span></button>
+      <span class="vcs-sep"></span>
+      <button type="button" class="vcs-btn" id="vcs-btn-reset" title="Restablecer simulador a valores iniciales">↺</button>
     `;
     document.body.appendChild(bezel);
 
@@ -1033,6 +1035,10 @@
     document.getElementById('vcs-btn-alarms').addEventListener('click', () => openModal('alarms'));
     document.getElementById('vcs-btn-sst').addEventListener('click', () => openModal('sst'));
     document.getElementById('vcs-btn-cases').addEventListener('click', () => openModal('cases'));
+    document.getElementById('vcs-btn-reset')?.addEventListener('click', () => {
+      if (typeof window.__VM_RESET_SIM === 'function') window.__VM_RESET_SIM();
+      else window.location.reload();
+    });
 
     // Wire Asynchrony Dock
     dock.querySelectorAll('#vcs-async-chips .vcs-chip').forEach(btn => {

@@ -672,6 +672,25 @@
     panel.querySelectorAll('[data-vmp-font]').forEach(b => b.addEventListener('click', () => setFontPair(b.dataset.vmpFont)));
     panel.querySelectorAll('[data-vmp-fs]').forEach(b => b.addEventListener('click', () => setFontSize(b.dataset.vmpFs)));
     panel.querySelectorAll('[data-vmp-ctrl]').forEach(b => b.addEventListener('click', () => setControlStyle(b.dataset.vmpCtrl)));
+
+    const resetVisWrap = document.createElement('div');
+    resetVisWrap.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;';
+    resetVisWrap.innerHTML = '<button type="button" id="vmp-reset-visual" class="vm-pers-btn vm-reset-btn" style="font-size:0.7rem !important;">↺ Restablecer estética</button>';
+    panel.appendChild(resetVisWrap);
+    resetVisWrap.querySelector('#vmp-reset-visual')?.addEventListener('click', () => {
+      setVisualStyle('linen_jade', true);
+      setFontPair('editorial');
+      setFontSize('md');
+      setControlStyle('fillbar');
+    });
+  }
+
+  function performSimulatorReset() {
+    if (typeof window.__VM_RESET_SIM === 'function') {
+      window.__VM_RESET_SIM();
+      return;
+    }
+    window.location.reload();
   }
 
   function injectHeaderSwitchers() {
@@ -684,11 +703,20 @@
     btn.title = 'Personalizar colores, tipografía, tamaño de letra y 10 estilos de controles';
     btn.innerHTML = '🎨 Personalizar ▾';
 
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.id = 'vm-reset-btn';
+    resetBtn.className = 'vm-pers-btn vm-reset-btn';
+    resetBtn.title = 'Restablecer parámetros del ventilador, curvas, asincronías y caso a valores iniciales';
+    resetBtn.innerHTML = '↺ Restablecer';
+    resetBtn.addEventListener('click', performSimulatorReset);
+
     const btnTheme = document.getElementById('btn-theme');
     const topControls = document.querySelector('.top-controls, .hdr-actions, .bar-right, .monitor-controls, .monitor-actions');
     const header = document.querySelector('header');
 
     if (btnTheme) {
+      btnTheme.insertAdjacentElement('beforebegin', resetBtn);
       btnTheme.insertAdjacentElement('beforebegin', btn);
       btnTheme.addEventListener('click', () => {
         setTimeout(() => {
@@ -697,12 +725,16 @@
         }, 0);
       });
     } else if (topControls) {
+      topControls.appendChild(resetBtn);
       topControls.appendChild(btn);
     } else if (header) {
+      header.appendChild(resetBtn);
       header.appendChild(btn);
     } else {
       btn.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9990;';
+      resetBtn.style.cssText = 'position:fixed;bottom:14px;left:144px;z-index:9990;';
       document.body.appendChild(btn);
+      document.body.appendChild(resetBtn);
     }
 
     buildPersonalizationPanel(btn);

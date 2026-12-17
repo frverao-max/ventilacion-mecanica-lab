@@ -603,6 +603,14 @@ button, select, input:not([type="range"]), .seg-btn, .tab-btn, .pill-btn {
   background: var(--primary) !important;
   color: var(--primary-foreground) !important;
 }
+.vm-reset-btn {
+  border-color: var(--warning, #d97706) !important;
+  white-space: nowrap !important;
+}
+.vm-reset-btn:hover {
+  background: color-mix(in srgb, var(--warning, #d97706) 18%, var(--content)) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning, #d97706) 30%, transparent);
+}
 
 #vm-pers-panel {
   position: fixed;
