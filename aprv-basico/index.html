@@ -198,20 +198,23 @@
           <div class="knob-card space-y-1.5" id="card-l2-gate" data-tip="tlow">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold text-[var(--warning)]">T baja · Liberación</span>
-              <span class="font-mono font-extrabold text-sm text-[var(--warning)]"><span id="l2-v-gate">0.50</span> s</span>
+              <span class="font-mono font-extrabold text-sm text-[var(--warning)]"><span id="l2-v-gate">0.25</span> s</span>
             </div>
-            <input id="l2-in-gate" type="range" min="0.20" max="1.30" step="0.05" value="0.50" class="w-full" />
-            <div class="text-xs text-[var(--muted-foreground)] leading-snug"><strong>¿Qué responde?</strong> ¿Cuánto tiempo suelto la presión para que salga CO₂? (En SDRA prueba subir a <strong>1.10 s</strong>).</div>
+            <input id="l2-in-gate" type="range" min="0.10" max="1.50" step="0.05" value="0.25" class="w-full" />
+            <div class="text-xs text-[var(--muted-foreground)] leading-snug"><strong>¿Qué responde?</strong> ¿Cuánto tiempo permito vaciarse? (En SDRA prueba <strong>0.15 s</strong> vs <strong>0.30 s</strong> vs <strong>1.20 s</strong>).</div>
           </div>
 
           <button id="btn-release-now" class="w-full py-2 px-3 rounded-lg bg-[var(--warning)] text-black font-bold text-xs cursor-pointer hover:opacity-90 flex items-center justify-center gap-1.5" data-tip="release_phase">
             ⚡ Ver Fase de Liberación ahora
           </button>
 
-          <div class="bg-[var(--content)] border-l-4 border-[var(--warning)] rounded-r-lg p-2.5 text-xs space-y-1" data-tip="release_phase">
-            <div class="font-bold text-[var(--warning)]">¿Qué es la "Fase de Liberación"?</div>
-            <p class="text-[var(--foreground)] leading-relaxed">
-              Es una <strong>espiración ultrabreve</strong>: la válvula se abre ~0.5 s, la presión cae y el aire sale rápido botando <strong>CO₂</strong>. Antes de que el alvéolo se aplaste, vuelve a subir a <strong>P alta</strong>.
+          <div class="bg-[var(--content)] border-l-4 border-[var(--warning)] rounded-r-lg p-2.5 text-xs space-y-1.5" data-tip="release_phase">
+            <div class="font-bold text-[var(--warning)]">¿Qué ocurre en la Zona Ámbar (Liberación)?</div>
+            <p class="text-[var(--foreground)] leading-snug">
+              <strong>Retroceso elástico controlado:</strong> el ventilador baja <strong>P<sub>aw</sub> a 0</strong> en el tubo, pero dentro del alvéolo <strong>P<sub>alv</sub> NO llega a 0</strong> (cae lento según <code>τ = R×C</code>).
+            </p>
+            <p class="text-[var(--muted-foreground)] leading-snug">
+              <strong>Bajar volumen (◯→○→◯) ≠ colapsar (◯→·→◯).</strong> Al volver a P alta, la expansión es <strong>progresiva</strong> (<code>Flujo = (P<sub>aw</sub>−P<sub>alv</sub>)/R</code>): no recibe un golpe 0→28, salvo que alargues T baja.
             </p>
           </div>
         </div>
@@ -683,7 +686,7 @@
   const st = {
     lvl: 1, running: true, slowMo: false, t: 0,
     l1State: 'sano', l1Topic: 'que_es',
-    l2Sick: false, l2High: 28, l2Gate: 0.50,
+    l2Sick: false, l2High: 28, l2Gate: 0.25,
     l3Ph: 28, l3Th: 5.0, l3Tl: 0.50, l3Pl: 0, l3Spont: true,
     l4Tau: 0.62, l4Pef: 60, l4Name: 'SDRA rígido', l4Tl: 0.40,
     l5Danger: 'psili', l5Pmus: 18, l5Obs: 75, l5Ph: 32,
@@ -1600,12 +1603,41 @@
     const cycA = tHigh + st.l2Gate;
     const ta = st.t % cycA;
     const inRel = ta >= tHigh;
-    const relFrac = inRel ? Math.exp(-(ta - tHigh) / 0.45) : 1.0;
-    const endPct = Math.round(Math.exp(-st.l2Gate / 0.45) * 100);
-    const highBoost = (st.l2High - 14) / 20 * 0.14;
-    const aprvSc = 0.88 + highBoost + (inRel ? (relFrac - 1.0) * 0.24 : Math.sin(st.t * 2.2) * 0.015);
+
+    // Modelo RC continuo real (SDRA: C=30, R=10 -> tau=0.30s; Sano: tau=0.55s)
+    const tau = st.l2Sick ? 0.30 : 0.55;
+    const aExp = Math.exp(-tHigh / tau);
+    const bExp = Math.exp(-st.l2Gate / tau);
+    const palvHigh = (st.l2High * (1 - aExp)) / Math.max(1e-6, 1 - aExp * bExp);
+    const palvLow = palvHigh * bExp;
+    const dpAlv = Math.max(0, palvHigh - palvLow);
+
+    // Evaluador continuo de Paw (con rampa real Rise Time 0.14s) y Palv (exponencial suave, 0 saltos!)
+    const evalStep2 = (timeSec) => {
+      const m = ((timeSec % cycA) + cycA) % cycA;
+      if (m < tHigh) {
+        const riseT = 0.14;
+        const paw = m < riseT ? st.l2High * (m / riseT) : st.l2High;
+        const palv = st.l2High - (st.l2High - palvLow) * Math.exp(-m / tau);
+        return { paw, palv, rel: false };
+      }
+      const tr = m - tHigh;
+      const dropT = 0.04;
+      const paw = tr < dropT ? st.l2High * (1 - tr / dropT) : 0;
+      const palv = palvHigh * Math.exp(-tr / tau);
+      return { paw, palv, rel: true };
+    };
+
+    const cur2 = evalStep2(st.t);
+    const palvFrac = Math.max(0, Math.min(1, cur2.palv / Math.max(12, st.l2High)));
+    const endPct = Math.round(bExp * 100);
+    const highBoost = (st.l2High - 14) / 20 * 0.12;
+    // Escala pulmonar y diafragma guiados por Palv continua (CERO salto violento en 1 frame!)
+    const swingAmp = st.l2Sick ? 0.14 : 0.10;
+    const aprvSc = 0.89 + highBoost - (1 - palvFrac) * swingAmp + (inRel ? 0 : Math.sin(st.t * 2.2) * 0.012);
+    const diaphPos = 0.12 + palvFrac * 0.24 + (inRel ? 0 : Math.sin(st.t * 2.2) * 0.05);
     const aprvCollapse = (st.l2Sick && endPct < 48)
-      ? Math.min(1, (inRel ? (1 - relFrac) * 1.15 : 0.35) * ((50 - endPct) / 30))
+      ? Math.min(1, Math.max(0, (0.58 - palvFrac) * 1.45) * ((50 - endPct) / 28))
       : 0;
     const aprvStress = st.l2High >= 31 ? (st.l2High - 29) / 6 : 0;
 
@@ -1617,9 +1649,11 @@
     }
     const pctHigh = Math.round((tHigh / cycA) * 100);
     document.getElementById('l2-aprv-txt').textContent = (st.l2Sick && endPct < 48)
-      ? '⚠ Liberación muy larga: la malla basal alcanzó a colapsar'
-      : `${pctHigh}% del ciclo abierto · liberación corta (${st.l2Gate.toFixed(2)} s)`;
-    document.getElementById('stage-pill').textContent = inRel ? '⚡ EN LIBERACIÓN (sale CO₂)' : `✓ En P alta (${pctHigh}% ciclo)`;
+      ? `⚠ Palv cae a ${palvLow.toFixed(1)} cmH₂O (ΔP ${dpAlv.toFixed(1)}) → bases colapsan`
+      : `Palv suave: ${palvHigh.toFixed(0)} → ${palvLow.toFixed(1)} cmH₂O (ΔP real ${dpAlv.toFixed(1)} · ◯→○→◯)`;
+    document.getElementById('stage-pill').textContent = inRel
+      ? `⚡ LIBERACIÓN · Palv ${cur2.palv.toFixed(1)} cmH₂O`
+      : `✓ En P alta (${pctHigh}% ciclo · Palv ${cur2.palv.toFixed(1)})`;
 
     {
       const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l2-aprv'));
@@ -1627,7 +1661,7 @@
       ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
       const cx = w * 0.5, cy = h * 0.59;
       const rx = Math.min(w * 0.37, 74) * aprvSc, ry = Math.min(h * 0.32, 58) * aprvSc;
-      drawMuscularDiaphragm(ctx, cx, cy + ry * 0.85, rx * 1.15, inRel ? 0.1 : 0.35 + Math.sin(st.t * 2.2) * 0.12, false);
+      drawMuscularDiaphragm(ctx, cx, cy + ry * 0.85, rx * 1.15, diaphPos, false);
       drawHexMeshInsideLung(ctx, cx - 5, cy, -1, rx, ry, { basalCollapse: aprvCollapse, stress: aprvStress, hexR: 8.5, t: st.t });
       drawHexMeshInsideLung(ctx, cx + 5, cy, 1, rx, ry, { basalCollapse: aprvCollapse, stress: aprvStress, hexR: 8.5, t: st.t });
       drawAnatomicalAirway(ctx, cx, 36, cy - ry * 0.36, rx, {
@@ -1640,13 +1674,14 @@
     const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l2'));
     const tc = getColors(), fs = fontScale();
     ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
-    const padL = 38, padR = 12, padT = 24, padB = 18, pw = w - padL - padR, ph = h - padT - padB;
+    const padL = 38, padR = 12, padT = 26, padB = 18, pw = w - padL - padR, ph = h - padT - padB;
     const winSec = 11.0;
     const mapY = p => padT + ph - (Math.max(0, Math.min(36, p)) / 36) * ph;
 
+    // Franja ámbar/café de T baja (zona de liberación)
     for (let px = 0; px <= pw; px += 3) {
       const s = (px / pw) * winSec + st.t;
-      if ((s % cycA) >= tHigh) {
+      if ((((s % cycA) + cycA) % cycA) >= tHigh) {
         ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.22;
         ctx.fillRect(padL + px, padT, 3.5, ph);
       }
@@ -1654,30 +1689,49 @@
     ctx.globalAlpha = 1;
 
     ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
-    ctx.font = `bold ${Math.round(11 * fs)}px sans-serif`; ctx.textAlign = 'left';
-    const leg1 = `━━ APRV (arriba ${pctHigh}%)`;
-    ctx.fillStyle = tc.c1; ctx.fillText(leg1, padL + 4, 14);
+    ctx.font = `bold ${Math.round(10.5 * fs)}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const leg1 = `━━ Paw circuito (${pctHigh}% arriba)`;
+    ctx.fillStyle = tc.c1; ctx.fillText(leg1, padL + 4, 13);
     const leg1W = ctx.measureText(leg1).width;
-    ctx.fillStyle = tc.warning; ctx.fillText('█ Fase de Liberación (cae para botar CO₂)', padL + leg1W + 14, 14, Math.max(80, pw - leg1W - 18));
+    const leg2 = `┄┄ Palv real alvéolo (${palvHigh.toFixed(0)}→${palvLow.toFixed(1)} cmH₂O)`;
+    ctx.fillStyle = tc.error; ctx.fillText(leg2, padL + leg1W + 12, 13);
+    const leg2W = ctx.measureText(leg2).width;
+    ctx.fillStyle = tc.warning; ctx.fillText(`█ T baja ${st.l2Gate.toFixed(2)}s`, padL + leg1W + leg2W + 24, 13, Math.max(60, pw - leg1W - leg2W - 28));
 
     ctx.font = `${Math.round(10 * fs)}px ui-monospace, monospace`; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     [0, 15, 30].forEach(tk => ctx.fillText(tk, padL - 5, mapY(tk)));
 
-    ctx.beginPath(); ctx.strokeStyle = tc.muted; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+    // 1. Curva tenue convencional de referencia
+    ctx.beginPath(); ctx.strokeStyle = tc.muted; ctx.globalAlpha = 0.45; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.3;
     for (let px = 0; px <= pw; px += 2) {
       const s = (px / pw) * winSec + st.t;
-      const val = (s % 4.0) < 1.0 ? 22 : 6;
+      const val = (((s % 4.0) + 4.0) % 4.0) < 1.0 ? 22 : 6;
       px === 0 ? ctx.moveTo(padL + px, mapY(val)) : ctx.lineTo(padL + px, mapY(val));
+    }
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+
+    // 2. Curva Paw del ventilador (con rampa suave de Rise Time al volver a P alta)
+    ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 2.4;
+    for (let px = 0; px <= pw; px += 2) {
+      const s = (px / pw) * winSec + st.t;
+      const pt = evalStep2(s);
+      px === 0 ? ctx.moveTo(padL + px, mapY(pt.paw)) : ctx.lineTo(padL + px, mapY(pt.paw));
+    }
+    ctx.stroke();
+
+    // 3. Curva Palv REAL dentro del alvéolo (exponencial suave — demuestra que NO cae a 0 ni golpea!)
+    ctx.beginPath(); ctx.strokeStyle = tc.error; ctx.setLineDash([6, 3]); ctx.lineWidth = 2.4;
+    for (let px = 0; px <= pw; px += 2) {
+      const s = (px / pw) * winSec + st.t;
+      const pt = evalStep2(s);
+      px === 0 ? ctx.moveTo(padL + px, mapY(pt.palv)) : ctx.lineTo(padL + px, mapY(pt.palv));
     }
     ctx.stroke(); ctx.setLineDash([]);
 
-    ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 2.8;
-    for (let px = 0; px <= pw; px += 2) {
-      const s = (px / pw) * winSec + st.t;
-      const val = (s % cycA) < tHigh ? st.l2High : 0;
-      px === 0 ? ctx.moveTo(padL + px, mapY(val)) : ctx.lineTo(padL + px, mapY(val));
-    }
-    ctx.stroke();
+    // Nivel residual Palv mínimo
+    ctx.beginPath(); ctx.strokeStyle = tc.error; ctx.globalAlpha = 0.35; ctx.setLineDash([2, 4]); ctx.lineWidth = 1.2;
+    ctx.moveTo(padL, mapY(palvLow)); ctx.lineTo(padL + pw, mapY(palvLow)); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
 
     const spo2 = st.l2Sick
       ? Math.min(99, Math.max(82, Math.round(78 + (st.l2High - 12) * 1.0 - (endPct < 48 ? 10 : 0))))
@@ -1692,11 +1746,11 @@
     if (!st.l2Sick) {
       setVerdict('Pulmón Sano', '--success', 'Sano: ambos modos mantienen abierto el pulmón', `En pulmón sano el surfactante evita el colapso incluso en VM clásica. Toca "2° SDRA (Colapsa)" a la izquierda para ver la gran diferencia con APRV.`);
     } else if (endPct < 48) {
-      setVerdict('Colapso basal', '--error', 'Liberación demasiado larga (colapso)', `En SDRA con T baja en ${st.l2Gate.toFixed(2)} s salió demasiado aire (${endPct}% PEF): las bases rojas se aplastan en cada ciclo. Acórtala hacia 0.40–0.50 s.`);
+      setVerdict('Colapso basal', '--error', 'Liberación demasiado larga (colapso)', `En SDRA (τ=0.30 s) con T baja en ${st.l2Gate.toFixed(2)} s, Palv cae hasta ${palvLow.toFixed(1)} cmH₂O (${endPct}% PEF): las bases colapsan (◯→·→◯). Acórtala hacia 0.15–0.20 s.`);
     } else if (st.l2High >= 31) {
       setVerdict('Presión alta', '--warning', 'Ojo: P alta excesiva', `Mantener ${st.l2High} cmH₂O sostiene buen O₂ (${spo2}%), pero aprieta el retorno venoso (MAP baja a ${map} mmHg).`);
     } else {
-      setVerdict('Estable', '--success', 'SDRA abierto + Liberación segura', `El pulmón pasa ${pctHigh}% del ciclo abierto en ${st.l2High} cmH₂O y solo libera ${st.l2Gate.toFixed(2)} s (corte ${endPct}% PEF) para eliminar CO₂.`);
+      setVerdict('Estable', '--success', 'SDRA abierto + Liberación controlada', `Aunque Paw baja a 0, Palv solo baja suave de ${palvHigh.toFixed(0)} a ${palvLow.toFixed(1)} cmH₂O (ΔP real ${dpAlv.toFixed(1)}, ${endPct}% PEF): el alvéolo pierde poco volumen sin colapsar (◯→○→◯).`);
     }
   }
 
