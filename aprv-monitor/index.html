@@ -380,6 +380,85 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* BLOQUE 6: EJERCICIOS DE APRENDIZAJE + DISCLAIMER */
+    .ex-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ex-item {
+      border-top: 1px solid #171B22;
+      padding-top: 11px;
+    }
+    .ex-item:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+    .ex-item summary {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: #F1F5F9;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .ex-item summary::-webkit-details-marker { display: none; }
+    .ex-arrow {
+      font-size: 11px;
+      color: #CBD5E1;
+      transition: transform 0.15s ease;
+      display: inline-block;
+    }
+    .ex-item:not([open]) .ex-arrow { transform: rotate(-90deg); }
+    .ex-body {
+      margin-top: 7px;
+      padding-left: 19px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ex-body p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #B4C0D0;
+    }
+    .ex-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .ex-btn {
+      appearance: none;
+      background: #11151C;
+      border: 1px solid #262E3B;
+      border-radius: 6px;
+      color: #CBD5E1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .ex-btn:hover {
+      background: #171E28;
+      border-color: var(--high);
+      color: #FFFFFF;
+    }
+    .model-disclaimer {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #7D8796;
+      padding: 2px 4px 6px;
+    }
+
     @media (max-width: 1020px) {
       .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
@@ -571,6 +650,59 @@
       <p class="interp-p" id="interp-ve"></p>
       <p class="interp-formula" id="interp-tau"></p>
     </section>
+
+    <!-- BLOQUE 6: EJERCICIOS DE APRENDIZAJE -->
+    <section class="ex-card" aria-label="Ejercicios de aprendizaje">
+      <div class="interp-title">Ejercicios de aprendizaje</div>
+
+      <details class="ex-item" open>
+        <summary><span class="ex-arrow">▼</span> 1. ¿Qué ocurre si aumento P alta de 28 a 32?</summary>
+        <div class="ex-body">
+          <p>Aumenta la presión media y el volumen del modelo. Puede favorecer la oxigenación si existe pulmón reclutable, pero también aumenta el riesgo de sobredistensión.</p>
+          <div class="ex-actions">
+            <button type="button" class="ex-btn" data-preset='{"pHigh":28,"tHigh":5.0,"pLow":0,"tLow":0.50,"C":35,"R":15}'>Cargar base (P alta 28)</button>
+            <button type="button" class="ex-btn" data-preset='{"pHigh":32,"tHigh":5.0,"pLow":0,"tLow":0.50,"C":35,"R":15}'>Aplicar cambio (P alta 32)</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="ex-item" open>
+        <summary><span class="ex-arrow">▼</span> 2. ¿Cómo aumento la frecuencia de liberaciones?</summary>
+        <div class="ex-body">
+          <p>Acorta T alta de 5 a 3 segundos. Observa la frecuencia y la presión media. Puede aumentar la ventilación por liberaciones, aunque reduce el tiempo disponible en presión alta.</p>
+          <div class="ex-actions">
+            <button type="button" class="ex-btn" data-preset='{"pHigh":26,"tHigh":5.0,"pLow":0,"tLow":0.45,"C":35,"R":15}'>Cargar base (T alta 5,0 s)</button>
+            <button type="button" class="ex-btn" data-preset='{"pHigh":26,"tHigh":3.0,"pLow":0,"tLow":0.45,"C":35,"R":15}'>Aplicar cambio (T alta 3,0 s)</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="ex-item" open>
+        <summary><span class="ex-arrow">▼</span> 3. ¿Por qué no dejar que el flujo espiratorio llegue a cero?</summary>
+        <div class="ex-body">
+          <p>Prueba aumentar T baja a 1,5 segundos. Aumenta el volumen liberado y disminuye la presión alveolar residual. En un pulmón susceptible al colapso puede favorecer el desreclutamiento.</p>
+          <div class="ex-actions">
+            <button type="button" class="ex-btn" data-preset='{"pHigh":26,"tHigh":5.0,"pLow":0,"tLow":0.40,"C":35,"R":15}'>Corte protector (T baja 0,40 s)</button>
+            <button type="button" class="ex-btn" data-preset='{"pHigh":26,"tHigh":5.0,"pLow":0,"tLow":1.50,"C":35,"R":15}'>Probar colapso (T baja 1,50 s)</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="ex-item" open>
+        <summary><span class="ex-arrow">▼</span> 4. ¿Qué cambia si aumenta la resistencia?</summary>
+        <div class="ex-body">
+          <p>Aumenta la constante de tiempo. Para una misma T baja, sale una menor fracción del volumen disponible. El atrapamiento aéreo puede ser problemático en enfermedad obstructiva.</p>
+          <div class="ex-actions">
+            <button type="button" class="ex-btn" data-preset='{"pHigh":24,"tHigh":5.0,"pLow":0,"tLow":0.50,"C":40,"R":8}'>Resistencia normal (R = 8)</button>
+            <button type="button" class="ex-btn" data-preset='{"pHigh":24,"tHigh":5.0,"pLow":0,"tLow":0.50,"C":40,"R":35}'>Obstrucción severa (R = 35)</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <footer class="model-disclaimer">
+      Modelo docente de un compartimento pasivo, lineal, con resistencia y distensibilidad constantes. No reproduce reclutamiento real, esfuerzo espontáneo, intercambio gaseoso, heterogeneidad pulmonar ni hemodinamia. No validado para ajustar un ventilador clínico.
+    </footer>
 
   </main>
 
@@ -1247,6 +1379,32 @@
       rafId = null;
       render();
     }
+  });
+
+  // Botones interactivos de Ejercicios de aprendizaje (cargar antes / después en 1 clic)
+  const sliderMap = {
+    pHigh: 'in-phigh',
+    tHigh: 'in-thigh',
+    pLow:  'in-plow',
+    tLow:  'in-tlow',
+    C:     'in-c',
+    R:     'in-r'
+  };
+  document.querySelectorAll('.ex-btn[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      try {
+        const p = JSON.parse(btn.dataset.preset);
+        Object.keys(p).forEach(k => {
+          if (k in state) {
+            state[k] = Number(p[k]);
+            if (sliderMap[k]) document.getElementById(sliderMap[k]).value = String(state[k]);
+          }
+        });
+        render();
+        const mon = document.querySelector('.monitor-card');
+        if (mon) mon.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (_) {}
+    });
   });
 
   window.addEventListener('resize', render);
