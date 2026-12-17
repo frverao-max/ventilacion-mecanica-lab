@@ -1658,8 +1658,8 @@
     const tc = getColors(), fs = fontScale();
     const cyc = st.l3Th + st.l3Tl;
     const pLow = Math.min(st.l3Pl, st.l3Ph - 2);
-    const winSec = Math.max(10.0, cyc * 1.65); // Ventana estable que nunca salta al mover T alta
-    const sweepFrac = (st.t / winSec) % 1.0;
+    const winSec = 16.0; // REGLA FIJA DE 16 SEGUNDOS REALES (cero efecto acordeón al mover T alta!)
+    const sweepFrac = (st.t % winSec) / winSec;
 
     // Modelo RC monocompartimental periódico exacto (C=35 mL/cmH2O, R=13 cmH2O/L/s -> Tau=0.455 s)
     const C_L = 0.035, R = 13.0, tau = C_L * R;
@@ -1671,7 +1671,7 @@
     const peakExp  = -((pAlvHigh - pLow) / R) * 60;
     const flowMax  = Math.max(60, Math.ceil(Math.max(Math.abs(peakInsp), Math.abs(peakExp))));
 
-    // ---------- TOP CANVAS: STATIONARY PRESSURE (Paw) ----------
+    // ---------- TOP CANVAS: STATIONARY PRESSURE (Paw) ON FIXED 16 s RULER ----------
     {
       const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l3'));
       ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
@@ -1680,7 +1680,7 @@
       const mapX = s => padL + (s / winSec) * pw;
       const mapY = p => padT + ph - (Math.max(0, Math.min(pMax, p)) / pMax) * ph;
 
-      // Franjas ámbar traslúcidas durante cada Liberación (T baja)
+      // Franjas ámbar traslúcidas (ancho en px 100% FIJO al mover T alta!)
       ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.14;
       for (let k = 0; k * cyc < winSec; k++) {
         const tS = k * cyc + st.l3Th, tE = Math.min(winSec, (k + 1) * cyc);
@@ -1696,14 +1696,17 @@
         ctx.globalAlpha = 1; ctx.fillText(tk, padL - 6, yy);
       });
 
-      // Eje X en segundos fijos
+      // Regla vertical FIJA 0 s .. 16 s (líneas cada 1 s tenues y cada 2 s marcadas)
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      const stepS = winSec > 11 ? 2 : 1;
-      for (let ts = 0; ts <= winSec + 0.01; ts += stepS) {
-        ctx.fillStyle = tc.muted; ctx.fillText(`${ts}s`, mapX(ts), padT + ph + 4);
+      for (let ts = 0; ts <= 16; ts += 1) {
+        const gx = mapX(ts);
+        ctx.strokeStyle = tc.border; ctx.globalAlpha = ts % 2 === 0 ? 0.32 : 0.12;
+        ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + ph); ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (ts % 2 === 0) { ctx.fillStyle = tc.muted; ctx.fillText(`${ts}s`, gx, padT + ph + 4); }
       }
 
-      // Curva Paw estacionaria (con ondas suaves espontáneas opcionales)
+      // Curva Paw estacionaria anclada en t = 0 s
       ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 2.6;
       for (let px = 0; px <= pw; px += 2) {
         const sec = (px / pw) * winSec;
@@ -1721,29 +1724,33 @@
       ctx.beginPath(); ctx.strokeStyle = tc.success; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
       ctx.moveTo(padL, mapY(pmean)); ctx.lineTo(padL + pw, mapY(pmean)); ctx.stroke(); ctx.setLineDash([]);
 
-      // Etiquetas directas y estables (nunca saltan!)
+      // Etiquetas anti-solapamiento
       const yH = mapY(st.l3Ph), yL = mapY(pLow);
       const xDrop = mapX(Math.min(winSec, st.l3Th));
       const xRise = mapX(Math.min(winSec, cyc));
-      ctx.font = `bold ${Math.round(11 * fs)}px sans-serif`; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = tc.c1; ctx.textAlign = 'left';
-      ctx.fillText(`P alta ${st.l3Ph} cmH₂O`, padL + 6, Math.max(padT + 13, yH - 4));
-      if (xDrop - padL > 110) {
+      const highPx = xDrop - padL;
+      ctx.font = `bold ${Math.round(10.5 * fs)}px sans-serif`; ctx.textBaseline = 'bottom';
+      if (highPx >= 150) {
+        ctx.fillStyle = tc.c1; ctx.textAlign = 'left';
+        ctx.fillText(`P alta ${st.l3Ph}`, padL + 6, Math.max(padT + 12, yH - 4));
         ctx.fillStyle = tc.fg; ctx.textAlign = 'center';
-        ctx.fillText(`T alta: ${st.l3Th.toFixed(1).replace('.', ',')} s`, (padL + xDrop) * 0.5, Math.max(padT + 13, yH - 4));
+        ctx.fillText(`T alta: ${st.l3Th.toFixed(1).replace('.', ',')} s`, padL + highPx * 0.55, Math.max(padT + 12, yH - 4));
+      } else {
+        ctx.fillStyle = tc.c1; ctx.textAlign = 'left';
+        ctx.fillText(`P alta ${st.l3Ph} · T alta ${st.l3Th.toFixed(1).replace('.', ',')} s`, padL + 6, Math.max(padT + 12, yH - 4));
       }
       ctx.fillStyle = tc.warning; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.fillText('↔ T baja', Math.min(padL + pw - 28, (xDrop + xRise) * 0.5), padT + 4);
-      ctx.fillStyle = tc.c5; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-      ctx.fillText(`P baja ${pLow}`, Math.max(padL + 65, xDrop - 6), Math.min(padT + ph - 2, yL - 3));
+      ctx.fillText('↔ T baja', Math.min(padL + pw - 28, Math.max(padL + 135, (xDrop + xRise) * 0.5)), padT + 4);
+      ctx.fillStyle = tc.c5; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`P baja ${pLow}`, Math.min(padL + pw - 48, xDrop + 3), Math.min(padT + ph - 2, yL - 3));
 
-      // Cursor de barrido punteado sincronizado (suave, sin mover la curva)
+      // Cursor de barrido a velocidad real (16 s)
       const cx = padL + sweepFrac * pw;
       ctx.beginPath(); ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.7; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
       ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     }
 
-    // ---------- BOTTOM CANVAS: STATIONARY EXACT RC FLOW (L/min) ----------
+    // ---------- BOTTOM CANVAS: STATIONARY EXACT RC FLOW ON FIXED 16 s RULER ----------
     {
       const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l3-flow'));
       ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
@@ -1751,7 +1758,6 @@
       const mapX = s => padL + (s / winSec) * pw;
       const mapY = f => padT + ph * 0.5 - (f / flowMax) * (ph * 0.43);
 
-      // Franjas ámbar sincronizadas con el gráfico de presión
       ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.14;
       for (let k = 0; k * cyc < winSec; k++) {
         const tS = k * cyc + st.l3Th, tE = Math.min(winSec, (k + 1) * cyc);
@@ -1767,11 +1773,18 @@
         ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
         ctx.globalAlpha = 1; ctx.fillStyle = tc.muted; ctx.fillText(String(tk), padL - 6, yy);
       });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let ts = 0; ts <= 16; ts += 1) {
+        const gx = mapX(ts);
+        ctx.strokeStyle = tc.border; ctx.globalAlpha = ts % 2 === 0 ? 0.32 : 0.12;
+        ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + ph); ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (ts % 2 === 0) { ctx.fillStyle = tc.muted; ctx.fillText(`${ts}s`, gx, padT + ph + 4); }
+      }
 
       ctx.font = `bold ${Math.round(10.5 * fs)}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillStyle = tc.warning; ctx.fillText(`Flujo (L/min) · Pico ${Math.round(peakExp)} L/m`, padL + 6, padT + 3);
+      ctx.fillStyle = tc.warning; ctx.fillText(`Flujo (L/min) · Pico ${Math.round(peakExp)} L/m · Regla fija 16 s`, padL + 6, padT + 3);
 
-      // Trazo exponencial RC exacto
       ctx.beginPath(); ctx.strokeStyle = tc.warning; ctx.lineWidth = 2.4;
       let started = false;
       for (let k = 0; k * cyc < winSec; k++) {
@@ -1795,9 +1808,8 @@
       }
       ctx.stroke();
 
-      // Círculo didáctico con flecha ↓ en el pico espiratorio negativo
       if (st.l3Th < winSec) {
-        const bx = Math.max(padL + 14, mapX(st.l3Th) - 14);
+        const bx = mapX(st.l3Th) - padL > 24 ? mapX(st.l3Th) - 14 : mapX(st.l3Th) + 14;
         const by = Math.min(padT + ph - 12, Math.max(padT + 14, mapY(peakExp) - 2));
         ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2);
         ctx.fillStyle = tc.card; ctx.fill(); ctx.strokeStyle = tc.muted; ctx.lineWidth = 1.3; ctx.stroke();
@@ -1805,7 +1817,6 @@
         ctx.fillText('↓', bx, by + 0.5);
       }
 
-      // Cursor de barrido punteado sincronizado
       const cx = padL + sweepFrac * pw;
       ctx.beginPath(); ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.7; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
       ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
