@@ -290,7 +290,12 @@
 
   let audioCtx = null;
   function beepAlarm(high) {
-    if (!S.alarms.soundOn || S.alarms.silenceSec > 0) return;
+    if (S.alarms.silenceSec > 0) return;
+    if (window.VMAudioEngine && window.VMAudioEngine.config.enabled) {
+      window.VMAudioEngine.playIECAlarm(high ? 'high' : 'med');
+      return;
+    }
+    if (!S.alarms.soundOn) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -682,6 +687,7 @@
   // --------------------------------------------------------------------------
   function runHold(type) {
     if (!S.adapter) return;
+    if (window.VMAudioEngine) window.VMAudioEngine.playChime('confirm');
     if (type === 'INSP') {
       S.osce.holdInspDone = true;
       if (S.adapter.triggerInspHold) S.adapter.triggerInspHold();

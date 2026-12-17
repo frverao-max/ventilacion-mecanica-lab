@@ -691,7 +691,7 @@
 
   function isClinicalControl(el) {
     if (!el || el.disabled) return false;
-    if (el.closest('#vm-pers-panel, #vcs-modal-backdrop, #vcs-async-dock, #vcs-bezel')) return false;
+    if (el.closest('#vm-pers-panel, #vm-audio-panel, #vcs-modal-backdrop, #vcs-async-dock, #vcs-bezel')) return false;
     if (el.id === 'sel-gas-color' || el.id === 'nav-search') return false;
     return true;
   }
@@ -783,11 +783,20 @@
     resetBtn.innerHTML = '↺ Restablecer';
     resetBtn.addEventListener('click', () => performSimulatorReset(resetBtn));
 
+    const audioBtn = document.createElement('button');
+    audioBtn.type = 'button';
+    audioBtn.id = 'vm-audio-btn';
+    audioBtn.className = 'vm-pers-btn vm-audio-btn';
+    audioBtn.dataset.on = 'false';
+    audioBtn.title = 'Audio UCI: pulsioxímetro por SpO₂, alarmas IEC 60601-1-8, flujo de válvula y clic de perillas';
+    audioBtn.innerHTML = '🔇 Audio';
+
     const btnTheme = document.getElementById('btn-theme');
     const topControls = document.querySelector('.top-controls, .hdr-actions, .bar-right, .monitor-controls, .monitor-actions');
     const header = document.querySelector('header');
 
     if (btnTheme) {
+      btnTheme.insertAdjacentElement('beforebegin', audioBtn);
       btnTheme.insertAdjacentElement('beforebegin', resetBtn);
       btnTheme.insertAdjacentElement('beforebegin', btn);
       btnTheme.addEventListener('click', () => {
@@ -797,19 +806,24 @@
         }, 0);
       });
     } else if (topControls) {
+      topControls.appendChild(audioBtn);
       topControls.appendChild(resetBtn);
       topControls.appendChild(btn);
     } else if (header) {
+      header.appendChild(audioBtn);
       header.appendChild(resetBtn);
       header.appendChild(btn);
     } else {
       btn.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9990;';
       resetBtn.style.cssText = 'position:fixed;bottom:14px;left:144px;z-index:9990;';
+      audioBtn.style.cssText = 'position:fixed;bottom:48px;left:14px;z-index:9990;';
       document.body.appendChild(btn);
       document.body.appendChild(resetBtn);
+      document.body.appendChild(audioBtn);
     }
 
     buildPersonalizationPanel(btn);
+    initICUAudioEngine(audioBtn);
 
     // Sync any native .theme-btn (e.g., APRV Beca / Atlas)
     document.querySelectorAll('.theme-btn').forEach(tb => {
@@ -835,6 +849,270 @@
     setVisualStyle(currentVisual, false);
     setFontPair(currentFont);
     setFontSize(currentFs);
+  }
+
+  /* =========================================================================
+     SYNTHESIZED ICU AUDIO ENGINE (Web Audio API — Zero External Assets)
+     - Pulse Oximeter pitch proportional to live SpO2 (Philips/Mindray curve)
+     - IEC 60601-1-8 High/Medium Priority Medical Alarm Melodies
+     - Soft Pneumatic Valve Airflow (Inspiration & APRV Release)
+     - PB-980 Tactile Knob Click & Maneuver/OSCE Chimes
+     ========================================================================= */
+  function initICUAudioEngine(audioBtn) {
+    const cfg = {
+      enabled: false,
+      volume: 0.55,
+      oximeter: true,
+      alarms: true,
+      airflow: true,
+      clicks: true
+    };
+    let ctx = null;
+    let noiseBuf = null;
+    let pulseTimer = null;
+    let breathTimer = null;
+    let alarmTimer = null;
+    let lastClickMs = 0;
+
+    function ensureCtx() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        // Pre-build 0.6s soft noise buffer for pneumatic valve airflow
+        const len = Math.round(ctx.sampleRate * 0.6);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.65;
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function readLiveVitals() {
+      let spo2 = 95, rr = 16, hr = 84, isAprv = false, alarmSev = null;
+      const suite = window.VMClinicalSuite && window.VMClinicalSuite.state;
+      if (suite && suite.adapter && suite.adapter.getMetrics) {
+        try {
+          const m = suite.adapter.getMetrics();
+          if (m && typeof m.spo2 === 'number' && !Number.isNaN(m.spo2)) spo2 = m.spo2;
+          if (m && typeof m.rr === 'number' && m.rr > 2) rr = m.rr;
+          isAprv = suite.adapter.kind === 'aprv';
+          if (suite.alarms && suite.alarms.silenceSec <= 0 && suite.alarms.active.length) {
+            alarmSev = suite.alarms.active.some(a => a.sev === 'high') ? 'high' : 'med';
+          }
+        } catch (_) {}
+      } else {
+        // Fallback DOM readout (aprv-anatomia / aprv-basico)
+        const spEl = document.querySelector('#out-spo2, #m-spo2, #kpi-spo2');
+        if (spEl) {
+          const n = parseFloat(spEl.textContent);
+          if (!Number.isNaN(n) && n >= 50 && n <= 100) spo2 = n;
+        }
+      }
+      // Realistic tachycardia under hypoxemia
+      hr = Math.round(Math.max(58, Math.min(138, 76 + Math.max(0, 96 - spo2) * 1.9)));
+      return { spo2: Math.max(65, Math.min(100, spo2)), rr: Math.max(6, Math.min(38, rr)), hr, isAprv, alarmSev };
+    }
+
+    function spo2ToFreq(spo2) {
+      const u = Math.max(0, Math.min(1, (spo2 - 70) / 30));
+      return Math.round(400 * Math.pow(2.47, u));
+    }
+
+    function playTone(freq, durSec, type, gainPeak, delaySec = 0) {
+      if (!cfg.enabled) return;
+      const ac = ensureCtx(); if (!ac) return;
+      const now = ac.currentTime + delaySec;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      const peak = Math.max(0.0005, gainPeak * cfg.volume);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      osc.connect(g); g.connect(ac.destination);
+      osc.start(now); osc.stop(now + durSec + 0.015);
+    }
+
+    function playPulseBeep(spo2Val) {
+      if (!cfg.enabled || !cfg.oximeter) return;
+      const f = spo2ToFreq(spo2Val);
+      playTone(f, 0.085, 'sine', 0.085, 0);
+    }
+
+    function playIECAlarm(sev) {
+      if (!cfg.enabled || !cfg.alarms) return;
+      // IEC 60601-1-8 Pulmonary cadence: C5(523) - A4(440) - F4(349) [- A4 - F4 for High]
+      const notes = sev === 'high'
+        ? [[523, 0], [440, 0.14], [349, 0.28], [440, 0.56], [349, 0.70]]
+        : [[523, 0], [440, 0.18], [349, 0.36]];
+      notes.forEach(([f, d]) => playTone(f, 0.11, 'triangle', sev === 'high' ? 0.10 : 0.075, d));
+    }
+
+    function playAirflow(isAprv) {
+      if (!cfg.enabled || !cfg.airflow) return;
+      const ac = ensureCtx(); if (!ac || !noiseBuf) return;
+      const now = ac.currentTime;
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      const filt = ac.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.setValueAtTime(isAprv ? 920 : 540, now);
+      filt.Q.setValueAtTime(isAprv ? 1.8 : 1.2, now);
+      const g = ac.createGain();
+      const dur = isAprv ? 0.22 : 0.38;
+      const peak = (isAprv ? 0.045 : 0.030) * cfg.volume;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(filt); filt.connect(g); g.connect(ac.destination);
+      src.start(now); src.stop(now + dur + 0.02);
+    }
+
+    function playKnobClick() {
+      if (!cfg.enabled || !cfg.clicks) return;
+      const nowMs = performance.now();
+      if (nowMs - lastClickMs < 48) return;
+      lastClickMs = nowMs;
+      playTone(1180, 0.018, 'triangle', 0.045, 0);
+    }
+
+    function playChime(kind) {
+      if (!cfg.enabled || !cfg.clicks) return;
+      if (kind === 'success') {
+        playTone(523, 0.12, 'sine', 0.08, 0);
+        playTone(659, 0.12, 'sine', 0.08, 0.10);
+        playTone(784, 0.20, 'sine', 0.09, 0.20);
+      } else {
+        playTone(660, 0.09, 'sine', 0.075, 0);
+        playTone(880, 0.14, 'sine', 0.08, 0.09);
+      }
+    }
+
+    function scheduleLoops() {
+      clearTimeout(pulseTimer); clearTimeout(breathTimer); clearTimeout(alarmTimer);
+      if (!cfg.enabled) return;
+
+      const tickPulse = () => {
+        if (!cfg.enabled) return;
+        const v = readLiveVitals();
+        playPulseBeep(v.spo2);
+        const info = document.getElementById('vma-live-info');
+        if (info) info.textContent = `SpO₂ ${Math.round(v.spo2)}% → ${spo2ToFreq(v.spo2)} Hz · FC ~${v.hr} lpm`;
+        pulseTimer = setTimeout(tickPulse, Math.round(60000 / v.hr));
+      };
+      const tickBreath = () => {
+        if (!cfg.enabled) return;
+        const v = readLiveVitals();
+        playAirflow(v.isAprv);
+        breathTimer = setTimeout(tickBreath, Math.round(60000 / v.rr));
+      };
+      const tickAlarm = () => {
+        if (!cfg.enabled) return;
+        const v = readLiveVitals();
+        if (v.alarmSev) playIECAlarm(v.alarmSev);
+        alarmTimer = setTimeout(tickAlarm, v.alarmSev === 'high' ? 4200 : 6800);
+      };
+
+      pulseTimer = setTimeout(tickPulse, 250);
+      breathTimer = setTimeout(tickBreath, 900);
+      alarmTimer = setTimeout(tickAlarm, 1800);
+    }
+
+    // Build compact mixer popover
+    const panel = document.createElement('div');
+    panel.id = 'vm-audio-panel';
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:12.5px;">🔊 Audio Monitor UCI</strong>
+        <button type="button" id="vma-close" style="border:none;background:transparent;color:inherit;cursor:pointer;font-size:14px;">✕</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button type="button" id="vma-master-btn" class="vm-pers-btn" style="flex:1;justify-content:center;">🔊 Activado</button>
+        <button type="button" id="vma-test-btn" class="vm-pers-btn" title="Escuchar tono actual de SpO₂">🔔 Probar</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <span>Volumen</span>
+        <input type="range" id="vma-vol" min="10" max="100" step="5" value="55" style="width:140px;accent-color:var(--primary,#2dd4bf);" />
+        <span id="vma-vol-lbl" style="font-family:monospace;font-size:11px;min-width:30px;text-align:right;">55%</span>
+      </div>
+      <label class="vma-row"><span>💓 Pulsioxímetro (tono por SpO₂)</span><input type="checkbox" id="vma-ox" checked></label>
+      <label class="vma-row"><span>🚨 Alarmas IEC 60601-1-8</span><input type="checkbox" id="vma-al" checked></label>
+      <label class="vma-row"><span>💨 Flujo / válvula neumática</span><input type="checkbox" id="vma-af" checked></label>
+      <label class="vma-row"><span>🎛 Clic de perillas y pausas</span><input type="checkbox" id="vma-cl" checked></label>
+      <div id="vma-live-info" style="margin-top:7px;padding-top:6px;border-top:1px solid var(--border);font-family:monospace;font-size:11px;opacity:0.85;">SpO₂ — Hz · Activa audio para escuchar</div>
+    `;
+    document.body.appendChild(panel);
+
+    function syncAudioBtn() {
+      audioBtn.dataset.on = cfg.enabled ? 'true' : 'false';
+      audioBtn.innerHTML = cfg.enabled ? '🔊 UCI ▾' : '🔇 Audio';
+      const mb = document.getElementById('vma-master-btn');
+      if (mb) mb.textContent = cfg.enabled ? '🔇 Apagar audio' : '🔊 Activar audio UCI';
+    }
+
+    function setEnabled(on) {
+      cfg.enabled = !!on;
+      if (cfg.enabled) {
+        ensureCtx();
+        playChime('confirm');
+        scheduleLoops();
+      } else {
+        clearTimeout(pulseTimer); clearTimeout(breathTimer); clearTimeout(alarmTimer);
+      }
+      syncAudioBtn();
+    }
+
+    audioBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!cfg.enabled) {
+        setEnabled(true);
+        return;
+      }
+      const openUp = audioBtn.getBoundingClientRect().top > window.innerHeight * 0.6;
+      panel.classList.toggle('open-up', openUp);
+      panel.classList.toggle('open');
+    });
+    panel.querySelector('#vma-close').addEventListener('click', () => panel.classList.remove('open'));
+    panel.querySelector('#vma-master-btn').addEventListener('click', () => setEnabled(!cfg.enabled));
+    panel.querySelector('#vma-test-btn').addEventListener('click', () => {
+      if (!cfg.enabled) setEnabled(true);
+      const v = readLiveVitals();
+      playPulseBeep(v.spo2);
+    });
+    panel.querySelector('#vma-vol').addEventListener('input', e => {
+      cfg.volume = Number(e.target.value) / 100;
+      panel.querySelector('#vma-vol-lbl').textContent = `${e.target.value}%`;
+    });
+    panel.querySelector('#vma-ox').addEventListener('change', e => { cfg.oximeter = e.target.checked; });
+    panel.querySelector('#vma-al').addEventListener('change', e => { cfg.alarms = e.target.checked; });
+    panel.querySelector('#vma-af').addEventListener('change', e => { cfg.airflow = e.target.checked; });
+    panel.querySelector('#vma-cl').addEventListener('change', e => { cfg.clicks = e.target.checked; });
+    document.addEventListener('click', e => {
+      if (panel.classList.contains('open') && !panel.contains(e.target) && e.target !== audioBtn) {
+        panel.classList.remove('open');
+      }
+    });
+
+    // Subtle tactile knob click on slider/control adjustments
+    document.addEventListener('input', e => {
+      if (cfg.enabled && e.target && e.target.matches('input[type="range"]') && !e.target.closest('#vm-audio-panel')) {
+        playKnobClick();
+      }
+    }, true);
+
+    window.VMAudioEngine = {
+      config: cfg,
+      setEnabled,
+      playPulseBeep,
+      playIECAlarm,
+      playAirflow,
+      playKnobClick,
+      playChime,
+      spo2ToFreq
+    };
   }
 
   function bindGlobalPopoverAutoHide() {

@@ -611,6 +611,41 @@ button, select, input:not([type="range"]), .seg-btn, .tab-btn, .pill-btn {
   background: color-mix(in srgb, var(--warning, #d97706) 18%, var(--content)) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning, #d97706) 30%, transparent);
 }
+.vm-audio-btn {
+  border-color: var(--border) !important;
+  white-space: nowrap !important;
+}
+.vm-audio-btn[data-on="true"] {
+  border-color: var(--success, #16a34a) !important;
+  background: color-mix(in srgb, var(--success, #16a34a) 18%, var(--content)) !important;
+  color: var(--success, #16a34a) !important;
+}
+#vm-audio-panel {
+  position: fixed;
+  top: 56px;
+  right: 14px;
+  z-index: 9996;
+  width: min(290px, calc(100vw - 24px));
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: var(--card, #111827);
+  color: var(--foreground, #f8fafc);
+  border: 1.5px solid var(--border, #334155);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  font-family: var(--vm-f-ui, system-ui, sans-serif);
+  font-size: 12px;
+  display: none;
+}
+#vm-audio-panel.open { display: block; }
+#vm-audio-panel.open-up { top: auto; bottom: 56px; right: auto; left: 14px; }
+#vm-audio-panel label.vma-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  cursor: pointer;
+}
 
 #vm-pers-panel {
   position: fixed;
