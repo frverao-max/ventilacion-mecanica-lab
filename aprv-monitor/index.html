@@ -315,6 +315,74 @@
 
     canvas { display: block; width: 100%; height: 100%; }
 
+    /* BLOQUE 4: 6 TARJETAS KPI RESUMEN */
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .kpi-lbl {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    /* BLOQUE 5: INTERPRETACIÓN FISIOLÓGICA DINÁMICA */
+    .interp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .interp-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+    }
+    .interp-p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #CBD5E1;
+      font-variant-numeric: tabular-nums;
+    }
+    .interp-formula {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 1020px) {
+      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     @media (max-width: 900px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .telemetry-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -322,7 +390,8 @@
     @media (max-width: 540px) {
       body { padding: 10px; }
       .grid-2, .telemetry-bar { grid-template-columns: 1fr; }
-      .card-val { font-size: 24px; }
+      .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-val, .kpi-val { font-size: 22px; }
     }
   </style>
 </head>
@@ -459,6 +528,48 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- BLOQUE 4: 6 TARJETAS KPI RESUMEN CLÍNICO -->
+    <section class="grid-6" aria-label="Resumen cuantitativo APRV">
+      <div class="kpi-card">
+        <div class="kpi-lbl">Presión media ideal</div>
+        <div class="kpi-val" id="kpi-pmean">18,9</div>
+        <div class="kpi-sub">cmH2O</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Liberaciones/min</div>
+        <div class="kpi-val" id="kpi-rr">11,3</div>
+        <div class="kpi-sub">/min</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Tiempo en P alta</div>
+        <div class="kpi-val" id="kpi-pcthigh">94%</div>
+        <div class="kpi-sub">del ciclo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Volumen liberado</div>
+        <div class="kpi-val" id="kpi-vt">149</div>
+        <div class="kpi-sub">mL</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Flujo final / pico</div>
+        <div class="kpi-val" id="kpi-cut">75%</div>
+        <div class="kpi-sub">corte espiratorio</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Presión alveolar residual</div>
+        <div class="kpi-val" id="kpi-palv">15,0</div>
+        <div class="kpi-sub">cmH2O · estimada</div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 5: INTERPRETACIÓN FISIOLÓGICA EN TIEMPO REAL -->
+    <section class="interp-card" aria-label="Interpretación fisiológica">
+      <div class="interp-title">Interpretación fisiológica</div>
+      <p class="interp-p" id="interp-main"></p>
+      <p class="interp-p" id="interp-ve"></p>
+      <p class="interp-formula" id="interp-tau"></p>
     </section>
 
   </main>
@@ -1045,6 +1156,35 @@
       `Escala dinámica: ±${m.flowMaxScale} L/min · Franja T baja: ${fmtEs(m.tLow, 2)} s = ${fmtEs(lastGeom.firstReleaseWidthPx, 1)} px fijos`;
     document.getElementById('lbl-vmeta').textContent =
       `V máx: ${Math.round(m.volMax)} mL · V fin T baja: ${Math.round(m.volMin)} mL · Vt liberado: ${Math.round(m.vtRelease)} mL`;
+
+    // BLOQUE 4: 6 TARJETAS KPI RESUMEN CLÍNICO
+    document.getElementById('kpi-pmean').textContent   = fmtEs(m.pMean, 1);
+    document.getElementById('kpi-rr').textContent      = fmtEs(m.rr, 1);
+    document.getElementById('kpi-pcthigh').textContent = `${Math.round(m.pctHigh)}%`;
+    document.getElementById('kpi-vt').textContent      = String(Math.round(m.vtRelease));
+    document.getElementById('kpi-cut').textContent     = `${m.cutPct}%`;
+    document.getElementById('kpi-palv').textContent    = fmtEs(m.pAlvLow, 1);
+
+    // BLOQUE 5: INTERPRETACIÓN FISIOLÓGICA DINÁMICA
+    let interpMain = '';
+    if (m.tLow > m.tHigh) {
+      interpMain = 'El pulmón permanece más tiempo en presión baja que en presión alta (relación invertida no-APRV). Se pierde el principio de reclutamiento sostenido y, en un pulmón reclutable, aumenta el riesgo de pérdida de volumen al final de la espiración.';
+    } else if (m.cutPct <= 5) {
+      interpMain = 'La liberación permite un vaciamiento prácticamente completo hasta la presión baja programada. En un pulmón reclutable aumenta el riesgo de pérdida de volumen al final de la espiración y desreclutamiento cíclico.';
+    } else if (m.cutPct < 50) {
+      interpMain = 'La liberación permite un vaciamiento relativamente amplio. En un pulmón reclutable puede aumentar el riesgo de pérdida de volumen al final de la espiración.';
+    } else if (m.cutPct <= 78) {
+      interpMain = 'La liberación interrumpe el flujo espiratorio de forma precoz (rango protector tipo TCAV, 50–78% del pico). Limita la pérdida de volumen pulmonar y mantiene una presión alveolar residual dinámica (Auto-PEEP controlada).';
+    } else {
+      interpMain = 'La liberación se corta muy precozmente (>78% del pico espiratorio). Preserva alto volumen alveolar, pero entrega un volumen liberado pequeño por ciclo con riesgo de atrapamiento aéreo y menor remoción de CO₂.';
+    }
+
+    const veReleaseLmin = (m.vtRelease / 1000.0) * m.rr;
+    document.getElementById('interp-main').textContent = interpMain;
+    document.getElementById('interp-ve').textContent =
+      `Ventilación por liberaciones estimada: ${fmtEs(veReleaseLmin, 1)} L/min (volumen liberado × frecuencia). No equivale a ventilación alveolar ni predice PaCO₂.`;
+    document.getElementById('interp-tau').textContent =
+      `Constante de tiempo: R × C = ${m.R} × ${fmtEs(m.C_L, 3)} = ${fmtEs(m.tau, 2)} s. Fracción de flujo residual = exp(−T baja/τ) = exp(−${fmtEs(m.tLow, 2)}/${fmtEs(m.tau, 2)}) = ${m.cutPct}%.`;
   }
 
   // =========================================================================
