@@ -1203,8 +1203,17 @@
 
         <div class="status-banner st-err" id="status-badge" data-tip="status_diag">🔴 Hipoxemia · Sub-reclutado</div>
 
-        <!-- CANVAS ANATÓMICO VIVO: ALVÉOLOS + CAPILAR PERIALVEOLAR + GR -->
-        <div id="bio-box" class="bio-wrap spot-target" data-tip="bio_unit">
+        <!-- SELECTOR ANATÓMICO: RED CAPILAR (Pa vs PA vs Pv) <-> PULMÓN 3 ZONAS + ATLAS COMPLETO -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;">
+          <div class="seg-group" role="group" aria-label="Vista anatómica">
+            <button type="button" class="seg-btn bio-mode-btn" data-bm="cap" data-active="true" style="font-size:0.68rem;padding:2px 6px;">Red Capilar (Pa/PA)</button>
+            <button type="button" class="seg-btn bio-mode-btn" data-bm="lung" data-active="false" style="font-size:0.68rem;padding:2px 6px;">Pulmón 3 Zonas</button>
+          </div>
+          <a href="../aprv-anatomia/" target="_blank" rel="noopener" style="font-size:0.7rem;font-weight:700;color:var(--high);text-decoration:none;border:1px solid var(--high);background:var(--high-bg);padding:2px 7px;border-radius:6px;">🔬 Atlas Anatómico ↗</a>
+        </div>
+
+        <!-- CANVAS ANATÓMICO VIVO: ALVÉOLO ENVUELTO POR RED CAPILAR / PULMÓN 3 ZONAS -->
+        <div id="bio-box" class="bio-wrap spot-target" data-tip="bio_unit" style="height:178px;">
           <canvas id="cv-bio"></canvas>
         </div>
 
@@ -1886,137 +1895,260 @@
   }
 
   // =========================================================================
-  // 5. UNIDAD ALVEOLOCAPILAR VIVA (SHUNT vs RECLUTAMIENTO vs COLAPSO CAPILAR)
+  // 5. VISUALIZACIÓN ANATÓMICA REAL: ① ALVÉOLO ENVUELTO POR RED CAPILAR (Pa vs PA vs Pv)
+  //    ② PULMÓN 3 ZONAS ASIMÉTRICAS (TOT -> TRÁQUEA -> Z1 / Z2 / Z3)
   // =========================================================================
+  let bioMode = 'cap'; // 'cap' | 'lung'
+  document.querySelectorAll('.bio-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      bioMode = btn.dataset.bm;
+      document.querySelectorAll('.bio-mode-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
+      if (lastMetrics) drawBioUnit(lastMetrics);
+    });
+  });
+
   function drawBioUnit(m) {
     const { ctx, w, h } = prepCanvas(document.getElementById('cv-bio'));
     ctx.clearRect(0, 0, w, h);
 
-    const openFrac = clamp(1.0 - m.shuntEff * 1.45, 0.14, 1.0);
-    const over = clamp(m.overdistIdx, 0, 1.2);
-    const breathe = Math.sin(bioPhase * 2.2) * (m.vtRelease / 950.0) * 3.5;
+    if (bioMode === 'lung') {
+      drawBioLungZones(ctx, w, h, m);
+      return;
+    }
+
+    // MODO 1: ALVÉOLO ACINAR ENVUELTO POR RED CAPILAR PERIALVEOLAR + BATALLA Pa vs PA vs Pv
+    const openFrac = clamp(1.0 - m.shuntEff * 1.35, 0.16, 1.0);
+    const over = clamp(m.overdistIdx, 0, 1.25);
+    const breathe = Math.sin(bioPhase * 2.1) * (m.vtRelease / 1100.0) * 3.0;
+
+    // Presiones vasculares fisiológicas (mmHg) vs Presión alveolar impuesta PA (cmH2O -> mmHg: / 1.36)
+    const pA_cm = m.pMean;
+    const pA_mm = pA_cm / 1.36;
+    const pa_mm = 20.0; // Arteria pulmonar media normal ~20 mmHg (27 cmH2O)
+    const pv_mm = 9.0;  // Vena pulmonar media ~9 mmHg (12 cmH2O)
+    const westZone = (pA_mm > pa_mm || over >= 0.25) ? 1 : (pA_mm > pv_mm ? 2 : 3);
 
     const colHigh = cssVar('--high');
     const colErr  = cssVar('--err');
     const colOver = cssVar('--over');
     const colOk   = cssVar('--ok');
+    const colWarn = cssVar('--warn');
     const colMuted = cssVar('--muted');
 
-    // Título micro-anotado arriba
-    ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
-    ctx.textAlign = 'left';
+    // Cabecera con Batalla de Presiones en mmHg
+    ctx.font = '700 9.5px "IBM Plex Mono", monospace';
     ctx.textBaseline = 'top';
-    ctx.fillStyle = over >= 0.18 ? colOver : (m.shuntEff > 0.30 ? colErr : colOk);
-    const capStatus = over >= 0.18
-      ? 'ALVÉOLO SOBREDISTENDIDO → APLASTA CAPILAR'
-      : m.shuntEff > 0.30
-        ? 'ALVÉOLOS COLAPSADOS → SANGRE PASA SIN O₂ (SHUNT)'
-        : 'ALVÉOLOS RECLUTADOS + CAPILAR PERMEABLE (HEMATOSIS)';
-    ctx.fillText(capStatus, 8, 6);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = westZone === 1 ? colOver : (m.shuntEff > 0.30 ? colErr : (westZone === 2 ? colWarn : colOk));
+    const zTxt = westZone === 1
+      ? `ZONA 1 WEST · PA(${pA_mm.toFixed(0)}) > Pa(${pa_mm}) → APLASTA`
+      : (m.shuntEff > 0.30)
+        ? `SHUNT · Alvéolo colapsado · Pa(${pa_mm}) pasa sin O₂`
+        : (westZone === 2 ? `ZONA 2 WEST · Pa(${pa_mm}) > PA(${pA_mm.toFixed(0)}) > Pv(${pv_mm})` : `ZONA 3 WEST · Pa(${pa_mm}) > Pv(${pv_mm}) > PA(${pA_mm.toFixed(0)})`);
+    ctx.fillText(zTxt, 7, 5);
 
-    // 3 alvéolos en racimo (superior ventilado, medio variable, inferior dependiente/shunt)
     const cx = w * 0.50;
-    const baseY = h * 0.44;
-    const alvs = [
-      { x: cx - 54, y: baseY - 2, open: clamp(openFrac + 0.35, 0.45, 1.0), rBase: 26 },
-      { x: cx,      y: baseY - 8, open: clamp(openFrac + 0.10, 0.25, 1.0), rBase: 28 },
-      { x: cx + 54, y: baseY - 2, open: clamp(openFrac - 0.15, 0.16, 1.0), rBase: 26 }
-    ];
+    const cy = h * 0.54;
+    const scaleR = (0.64 + 0.38 * openFrac + over * 0.25) + breathe * 0.025;
 
-    // Tráquea / bronquiolo superior
+    // 1) Bronquiolo terminal superior entrando al saco alveolar
+    ctx.save();
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
     ctx.strokeStyle = colMuted;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(cx, 20);
-    ctx.lineTo(cx, baseY - 34);
-    ctx.moveTo(cx, baseY - 34);
-    ctx.lineTo(alvs[0].x, alvs[0].y - 16);
-    ctx.moveTo(cx, baseY - 34);
-    ctx.lineTo(alvs[2].x, alvs[2].y - 16);
+    ctx.rect(cx - 8, 20, 16, cy - 48 * scaleR - 14);
+    ctx.fill();
     ctx.stroke();
+    // Flechas de presión positiva descendiendo por el bronquiolo
+    const flowY = 23 + ((bioPhase * 28) % 20);
+    ctx.fillStyle = over >= 0.18 ? colOver : colHigh;
+    ctx.font = '700 9px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('↓', cx, flowY);
+    ctx.restore();
 
-    // Dibujar alvéolos (colapsado rojo -> reclutado verde/cian -> sobredistendido morado!)
-    alvs.forEach(al => {
-      const rx = al.rBase * (0.52 + 0.50 * al.open + over * 0.28) + breathe * al.open;
-      const ry = al.rBase * (0.38 + 0.62 * al.open + over * 0.26) + breathe * al.open;
-      ctx.save();
+    // 2) Saco alveolar polilobulado orgánico (7 lóbulos fusionados formando un ácino real)
+    const lobes = [
+      { a: -2.4, d: 22, r: 19 }, { a: -1.55, d: 20, r: 21 }, { a: -0.7, d: 22, r: 19 },
+      { a: 0.15, d: 25, r: 20 }, { a: 1.05, d: 24, r: 20 }, { a: 2.05, d: 24, r: 20 }, { a: 2.95, d: 25, r: 20 }
+    ];
+    ctx.save();
+    ctx.fillStyle = over >= 0.18
+      ? 'rgba(192, 132, 252, 0.22)'
+      : (openFrac < 0.48 ? 'rgba(248, 113, 113, 0.22)' : 'rgba(45, 212, 191, 0.18)');
+    ctx.strokeStyle = over >= 0.18 ? colOver : (openFrac < 0.48 ? colErr : colHigh);
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 32 * scaleR, 0, Math.PI * 2);
+    ctx.fill();
+    lobes.forEach(lb => {
+      const lx = cx + Math.cos(lb.a) * lb.d * scaleR;
+      const ly = cy + Math.sin(lb.a) * lb.d * scaleR;
       ctx.beginPath();
-      ctx.ellipse(al.x, al.y, rx, ry, 0, 0, Math.PI * 2);
-      if (over >= 0.18) {
-        ctx.fillStyle = 'rgba(192, 132, 252, 0.24)';
-        ctx.strokeStyle = colOver;
-      } else if (al.open < 0.48) {
-        ctx.fillStyle = 'rgba(248, 113, 113, 0.24)';
-        ctx.strokeStyle = colErr;
-      } else {
-        ctx.fillStyle = 'rgba(45, 212, 191, 0.19)';
-        ctx.strokeStyle = colHigh;
-      }
-      ctx.lineWidth = 2;
+      ctx.arc(lx, ly, lb.r * scaleR, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+    });
+    // Etiqueta PA dentro del saco alveolar
+    ctx.fillStyle = cssVar('--fg');
+    ctx.font = '800 10.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`PA ${pA_cm.toFixed(0)} cmH₂O`, cx, cy - 6);
+    ctx.font = '600 9px "IBM Plex Mono", monospace';
+    ctx.fillStyle = over >= 0.18 ? colOver : (openFrac < 0.48 ? colErr : colHigh);
+    ctx.fillText(`(${pA_mm.toFixed(1)} mmHg)`, cx, cy + 7);
+    ctx.restore();
 
-      // Etiqueta dentro del alvéolo
-      ctx.fillStyle = cssVar('--fg');
-      ctx.font = '700 9px "IBM Plex Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(over >= 0.18 ? '↑↑P' : (al.open < 0.48 ? 'COLAPSO' : 'O₂'), al.x, al.y);
+    // 3) RED CAPILAR PERIALVEOLAR ENVOLVENTE (3 arcos capilares abrazando el alvéolo!)
+    // El calibre del capilar se colapsa si PA > Pa (Zona 1)!
+    const squeeze = westZone === 1 ? 0.78 : (westZone === 2 ? 0.34 : 0.0);
+    const capWidth = Math.max(2.0, 7.5 * (1.0 - squeeze));
+    const xL = 16, xR = w - 16;
+
+    const arcs = [
+      { yCtrl: cy - 42 * scaleR - 4, yEnd: cy - 8 },
+      { yCtrl: cy + 44 * scaleR + 5, yEnd: cy + 8 },
+      { yCtrl: cy + 16 * scaleR,     yEnd: cy }
+    ];
+
+    arcs.forEach((arc, idx) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(xL, cy + (idx - 1) * 9);
+      ctx.quadraticCurveTo(cx, arc.yCtrl, xR, cy + (idx - 1) * 9);
+      ctx.strokeStyle = westZone === 1 ? 'rgba(192, 132, 252, 0.50)' : 'rgba(96, 165, 250, 0.35)';
+      ctx.lineWidth = capWidth + 2;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Glóbulos rojos viajando por el arco capilar envolvente
+      const spd = Math.max(0.14, m.coFactor * (1.0 - squeeze * 0.72));
+      const nDot = idx === 2 ? 5 : 6;
+      for (let i = 0; i < nDot; i++) {
+        const t = ((bioPhase * 0.30 * spd) + i / nDot + idx * 0.17) % 1.0;
+        const inv = 1 - t;
+        const px = inv * inv * xL + 2 * inv * t * cx + t * t * xR;
+        const py = inv * inv * (cy + (idx - 1) * 9) + 2 * inv * t * arc.yCtrl + t * t * (cy + (idx - 1) * 9);
+        const oxy = clamp((m.spo2 - 64) / 34.0, 0.04, 1.0) * smoothStep(0.25, 0.78, t);
+        const rrC = Math.round(59 + oxy * (239 - 59));
+        const ggC = Math.round(130 - oxy * (130 - 68));
+        const bbC = Math.round(246 - oxy * (246 - 68));
+        const rDot = Math.max(1.8, (capWidth * 0.48) * (1.0 - squeeze * 0.45 * Math.sin(t * Math.PI)));
+        ctx.beginPath();
+        ctx.arc(px, py, rDot, 0, Math.PI * 2);
+        ctx.fillStyle = `rgb(${rrC},${ggC},${bbC})`;
+        ctx.fill();
+      }
       ctx.restore();
     });
 
-    // Capilar perialveolar debajo de los alvéolos: se ESTRECHA físicamente al sobredistender!
-    const capY = h * 0.80;
-    const capHalf = Math.max(2.5, 11.5 * (1.0 - over * 0.70));
-    const capLeft = 14, capRight = w - 14;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(capLeft, capY - 11);
-    ctx.quadraticCurveTo(cx, capY - capHalf, capRight, capY - 11);
-    ctx.lineTo(capRight, capY + 11);
-    ctx.quadraticCurveTo(cx, capY + capHalf, capLeft, capY + 11);
-    ctx.closePath();
-    ctx.fillStyle = over >= 0.18 ? 'rgba(192, 132, 252, 0.14)' : 'rgba(96, 165, 250, 0.14)';
-    ctx.fill();
-    ctx.strokeStyle = over >= 0.18 ? colOver : 'rgba(148, 163, 184, 0.55)';
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    // Glóbulos rojos animados circulando (azul venoso -> rojo arterial según SpO2; lentos/atascados si colapso capilar!)
-    const speed = Math.max(0.18, m.coFactor * (1.0 - over * 0.55));
-    const nRbc = 9;
-    for (let i = 0; i < nRbc; i++) {
-      const frac = ((bioPhase * 0.32 * speed) + i / nRbc) % 1.0;
-      const x = capLeft + 10 + frac * (capRight - capLeft - 20);
-      // En el centro el capilar se aplasta si hay sobredistensión
-      const pinch = Math.exp(-Math.pow((frac - 0.5) * 4.2, 2));
-      const rDot = Math.max(2.2, 4.6 - over * 2.2 * pinch);
-      const yOff = Math.sin(frac * Math.PI * 4 + i) * Math.max(0.5, capHalf - 4);
-      // Color: azul (#3B82F6) a la izquierda -> transición según SpO2 efectiva
-      const oxy = clamp((m.spo2 - 65) / 33.0, 0.05, 1.0) * smoothStep(0.25, 0.78, frac);
-      const rrC = Math.round(59 + oxy * (239 - 59));
-      const ggC = Math.round(130 - oxy * (130 - 68));
-      const bbC = Math.round(246 - oxy * (246 - 68));
-      ctx.beginPath();
-      ctx.arc(x, capY + yOff, rDot, 0, Math.PI * 2);
-      ctx.fillStyle = `rgb(${rrC},${ggC},${bbC})`;
-      ctx.fill();
-    }
-
-    // Leyenda venosa -> arterial
-    ctx.font = '600 9px "IBM Plex Mono", monospace';
+    // Etiquetas vasculares Pa (Arteria Pulmonar) y Pv (Vena Pulmonar -> DO2)
+    ctx.font = '700 9px "IBM Plex Mono", monospace';
     ctx.textBaseline = 'bottom';
     ctx.textAlign = 'left';
     ctx.fillStyle = '#60A5FA';
-    ctx.fillText('Venosa', capLeft, h - 2);
+    ctx.fillText(`Pa ${pa_mm} mmHg`, 6, h - 3);
     ctx.textAlign = 'center';
-    ctx.fillStyle = over >= 0.18 ? colOver : colMuted;
-    ctx.fillText(over >= 0.18 ? 'Capilar comprimido (↑Vd/Vt)' : 'Capilar perialveolar', cx, h - 2);
+    ctx.fillStyle = westZone === 1 ? colOver : colMuted;
+    ctx.fillText(westZone === 1 ? 'Capilar aplastado (↑Vd/Vt)' : 'Membrana O₂ ↔ CO₂', cx, h - 3);
     ctx.textAlign = 'right';
     ctx.fillStyle = m.spo2 >= 92 ? colOk : colErr;
-    ctx.fillText(`Arterial ${m.spo2}%`, capRight, h - 2);
-    ctx.restore();
+    ctx.fillText(`Pv ${pv_mm} · ${m.spo2}%`, w - 6, h - 3);
+  }
+
+  function drawBioLungZones(ctx, w, h, m) {
+    const colHigh = cssVar('--high');
+    const colErr  = cssVar('--err');
+    const colOver = cssVar('--over');
+    const colOk   = cssVar('--ok');
+    const colMuted = cssVar('--muted');
+    const over = clamp(m.overdistIdx, 0, 1.2);
+    const recr = m.recruitFrac;
+
+    ctx.font = '700 9.5px "IBM Plex Mono", monospace';
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = colHigh;
+    ctx.fillText('DISTRIBUCIÓN ASIMÉTRICA: TOT → 3 ZONAS PULMONARES', 7, 5);
+
+    const cx = w * 0.50;
+    // TOT + Tráquea + Bronquios
+    ctx.strokeStyle = colMuted;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx, 20);
+    ctx.lineTo(cx, 54);
+    ctx.moveTo(cx, 54);
+    ctx.lineTo(cx - 28, 70);
+    ctx.moveTo(cx, 54);
+    ctx.lineTo(cx + 28, 70);
+    ctx.stroke();
+
+    // TOT interior en cian (presión viajando desde el ventilador)
+    ctx.strokeStyle = over >= 0.18 ? colOver : colHigh;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, 20);
+    ctx.lineTo(cx, 50);
+    ctx.stroke();
+
+    // Dibujar ambos pulmones divididos en 3 bandas horizontales (Z1 Ventral, Z2 Media, Z3 Dorsal)
+    [-1, 1].forEach(side => {
+      const lx = cx + side * 48;
+      const rx = 38, ry = 54, cy = 104;
+
+      ctx.save();
+      // Contorno anatómico del pulmón
+      ctx.beginPath();
+      ctx.moveTo(lx - side * 12, cy - ry);
+      ctx.bezierCurveTo(lx + side * rx * 0.9, cy - ry * 0.9, lx + side * rx * 1.15, cy + ry * 0.3, lx + side * rx * 0.85, cy + ry * 0.85);
+      ctx.quadraticCurveTo(lx, cy + ry * 0.65, lx - side * 16, cy + ry * 0.8);
+      ctx.closePath();
+      ctx.clip();
+
+      // ZONA 1 (Apical/Ventral sana — recibe presión primero -> SOBREDISTIENDE si P alta > umbral!)
+      ctx.fillStyle = over >= 0.18 ? 'rgba(192, 132, 252, 0.42)' : 'rgba(45, 212, 191, 0.30)';
+      ctx.fillRect(lx - 50, cy - ry, 100, ry * 0.66);
+
+      // ZONA 2 (Intermedia inestable — se recluta con APRV!)
+      ctx.fillStyle = recr >= 0.55 ? 'rgba(52, 211, 153, 0.34)' : 'rgba(245, 158, 11, 0.34)';
+      ctx.fillRect(lx - 50, cy - ry * 0.34, 100, ry * 0.68);
+
+      // ZONA 3 (Dorsal dependiente — consolidada / no pasa presión si shunt alto!)
+      ctx.fillStyle = state.shuntLvl === 0
+        ? 'rgba(52, 211, 153, 0.30)'
+        : (m.shuntEff > 0.28 ? 'rgba(248, 113, 113, 0.46)' : 'rgba(245, 158, 11, 0.32)');
+      ctx.fillRect(lx - 50, cy + ry * 0.34, 100, ry * 0.72);
+      ctx.restore();
+
+      // Borde nítido
+      ctx.beginPath();
+      ctx.moveTo(lx - side * 12, cy - ry);
+      ctx.bezierCurveTo(lx + side * rx * 0.9, cy - ry * 0.9, lx + side * rx * 1.15, cy + ry * 0.3, lx + side * rx * 0.85, cy + ry * 0.85);
+      ctx.quadraticCurveTo(lx, cy + ry * 0.65, lx - side * 16, cy + ry * 0.8);
+      ctx.closePath();
+      ctx.strokeStyle = over >= 0.18 ? colOver : colHigh;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    });
+
+    // Etiquetas claras de las 3 zonas asimétricas
+    ctx.font = '700 8.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = over >= 0.18 ? colOver : colHigh;
+    ctx.fillText(over >= 0.18 ? 'Z1: SOBREDIST.' : 'Z1: Sana (P fácil)', cx, 72);
+    ctx.fillStyle = recr >= 0.55 ? colOk : colWarn;
+    ctx.fillText(recr >= 0.55 ? 'Z2: Reclutada ✓' : 'Z2: Inestable', cx, 104);
+    ctx.fillStyle = state.shuntLvl === 0 ? colOk : (m.shuntEff > 0.28 ? colErr : colWarn);
+    ctx.fillText(state.shuntLvl === 0 ? 'Z3: Abierta ✓' : 'Z3: Consolid./Shunt', cx, 136);
+
+    ctx.font = '600 9px "Plus Jakarta Sans", sans-serif';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = colMuted;
+    ctx.fillText('La presión NO se reparte simétrica en pulmón enfermo · Pulsa Atlas ↗', cx, h - 2);
   }
 
   function smoothStep(e0, e1, x) {
