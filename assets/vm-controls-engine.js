@@ -685,16 +685,88 @@
     });
   }
 
-  function performSimulatorReset() {
+  let baselineInputs = [];
+  let baselineActiveBtns = [];
+  let baselineCaptured = false;
+
+  function isClinicalControl(el) {
+    if (!el || el.disabled) return false;
+    if (el.closest('#vm-pers-panel, #vcs-modal-backdrop, #vcs-async-dock, #vcs-bezel')) return false;
+    if (el.id === 'sel-gas-color' || el.id === 'nav-search') return false;
+    return true;
+  }
+
+  function captureVariableBaseline() {
+    if (baselineCaptured) return;
+    baselineCaptured = true;
+    baselineInputs = [];
+    document.querySelectorAll('input[type="range"], input[type="number"], input[type="checkbox"], select').forEach(el => {
+      if (!isClinicalControl(el)) return;
+      baselineInputs.push({
+        el,
+        type: el.type || el.tagName.toLowerCase(),
+        val: el.value,
+        checked: !!el.checked
+      });
+    });
+    baselineActiveBtns = [];
+    document.querySelectorAll('.mode-btn[data-active="true"], .shunt-btn[data-active="true"], .lung-btn[data-active="true"], .scale-btn[data-active="true"], [data-case][data-active="true"], #btn-recr-yes[data-active="true"], #l2-healthy[data-active="true"], .l1-state[data-active="true"]').forEach(btn => {
+      if (btn.closest('#vm-pers-panel, #vcs-modal-backdrop, #vcs-async-dock')) return;
+      if (btn.classList.contains('lvl-tab') || btn.classList.contains('tab-btn') || btn.classList.contains('fs-btn') || btn.classList.contains('theme-btn')) return;
+      baselineActiveBtns.push(btn);
+    });
+  }
+
+  function performSimulatorReset(triggerBtn) {
+    // 1) Reset Clinical Suite (asynchronies, IntelliSync+, O2 100%, ASV auto, OSCE case, holds)
+    if (window.VMClinicalSuite && typeof window.VMClinicalSuite.resetClinical === 'function') {
+      window.VMClinicalSuite.resetClinical();
+    }
+    // 2) Custom hook if provided by simulator
     if (typeof window.__VM_RESET_SIM === 'function') {
       window.__VM_RESET_SIM();
-      return;
+    } else {
+      // 3) In-place restore of initial clinical mode/phenotype buttons (without changing user's current step/tab!)
+      baselineActiveBtns.forEach(btn => {
+        if (document.body.contains(btn) && btn.dataset.active !== 'true') {
+          btn.click();
+        }
+      });
+      // 4) In-place restore of all clinical sliders/inputs/selects
+      baselineInputs.forEach(item => {
+        if (!document.body.contains(item.el)) return;
+        if (item.type === 'checkbox') {
+          if (item.el.checked !== item.checked) {
+            item.el.checked = item.checked;
+            item.el.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } else {
+          item.el.value = item.val;
+          item.el.dispatchEvent(new Event('input', { bubbles: true }));
+          item.el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+      // 5) Clear trend graphs if available
+      const clearTrend = document.getElementById('btn-clear-trend');
+      if (clearTrend) clearTrend.click();
     }
-    window.location.reload();
+    // 6) Sync all custom Studio control widgets immediately
+    try {
+      widgets.forEach(w => { if (w && w.sync) w.sync(); });
+    } catch (_) {}
+    // 7) Brief crisp confirmation on the button (0 ms flash, 0 page reload!)
+    const btn = triggerBtn || document.getElementById('vm-reset-btn');
+    if (btn) {
+      btn.innerHTML = '✓ Restablecido';
+      clearTimeout(btn._rstTimer);
+      btn._rstTimer = setTimeout(() => { btn.innerHTML = '↺ Restablecer'; }, 1250);
+    }
   }
 
   function injectHeaderSwitchers() {
     if (document.getElementById('vm-pers-trigger')) return;
+    setTimeout(captureVariableBaseline, 180);
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'vm-pers-trigger';
@@ -707,9 +779,9 @@
     resetBtn.type = 'button';
     resetBtn.id = 'vm-reset-btn';
     resetBtn.className = 'vm-pers-btn vm-reset-btn';
-    resetBtn.title = 'Restablecer parámetros del ventilador, curvas, asincronías y caso a valores iniciales';
+    resetBtn.title = 'Restablecer todas las variables clínicas modificadas a sus valores iniciales (sin recargar)';
     resetBtn.innerHTML = '↺ Restablecer';
-    resetBtn.addEventListener('click', performSimulatorReset);
+    resetBtn.addEventListener('click', () => performSimulatorReset(resetBtn));
 
     const btnTheme = document.getElementById('btn-theme');
     const topControls = document.querySelector('.top-controls, .hdr-actions, .bar-right, .monitor-controls, .monitor-actions');

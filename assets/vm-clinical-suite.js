@@ -1036,8 +1036,9 @@
     document.getElementById('vcs-btn-sst').addEventListener('click', () => openModal('sst'));
     document.getElementById('vcs-btn-cases').addEventListener('click', () => openModal('cases'));
     document.getElementById('vcs-btn-reset')?.addEventListener('click', () => {
-      if (typeof window.__VM_RESET_SIM === 'function') window.__VM_RESET_SIM();
-      else window.location.reload();
+      const topReset = document.getElementById('vm-reset-btn');
+      if (topReset) topReset.click();
+      else if (window.VMClinicalSuite && window.VMClinicalSuite.resetClinical) window.VMClinicalSuite.resetClinical();
     });
 
     // Wire Asynchrony Dock
@@ -1376,7 +1377,33 @@
     solveASV,
     runHold,
     openModal,
-    startOSCECase
+    startOSCECase,
+    resetClinical() {
+      S.asyncType = 'none';
+      S.asyncPmus = 12;
+      S.isync = false;
+      computeAsynchronyMetrics();
+      syncAsyncDockUI();
+      if (S.adapter && S.adapter.onAsynchronyChange) S.adapter.onAsynchronyChange('none', 12, false);
+      if (S.o2BoostSec > 0) {
+        S.o2BoostSec = 0;
+        if (S.prevFio2 != null && S.adapter && S.adapter.setFio2) S.adapter.setFio2(S.prevFio2);
+        S.prevFio2 = null;
+        const o2b = document.getElementById('vcs-btn-o2');
+        if (o2b) { o2b.dataset.active = 'false'; const b = o2b.querySelector('.vcs-badge'); if (b) b.textContent = 'OFF'; }
+      }
+      S.asv.autoLoop = false;
+      S.asv.applied = false;
+      const asvb = document.getElementById('vcs-btn-asv');
+      if (asvb) { asvb.dataset.active = 'false'; const b = asvb.querySelector('.vcs-badge'); if (b) b.textContent = 'Otis'; }
+      S.alarms.log = [];
+      S.alarms.silenceSec = 0;
+      document.getElementById('vcs-hold-card')?.classList.remove('open');
+      S.osce.activeCase = null;
+      S.osce.finishedResult = null;
+      renderOSCEHud();
+      closeModal();
+    }
   };
 
   if (window.__VM_SUITE_ADAPTER) {
