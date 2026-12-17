@@ -963,6 +963,7 @@
     }
   </style>
   <link rel="stylesheet" href="../assets/vm-design-system.css" />
+  <link rel="stylesheet" href="../assets/vm-clinical-suite.css" />
 </head>
 <body>
   <div class="shell">
@@ -1777,7 +1778,11 @@
       const nH = Math.max(8, Math.round((tHighEnd - t0) * ptsPerSec));
       for (let i = 0; i <= nH; i++) {
         const dt = (i / nH) * (tHighEnd - t0);
-        const fl = ((m.pHigh - m.pAlvLow) / m.R) * Math.exp(-dt / m.tau) * 60.0;
+        let fl = ((m.pHigh - m.pAlvLow) / m.R) * Math.exp(-dt / m.tau) * 60.0;
+        if (window.VMClinicalSuite && window.VMClinicalSuite.state.asyncType !== 'none') {
+          const s = window.VMClinicalSuite.modifySample({ paw: m.pHigh, flow: fl, vol: 0, pmus: 0 }, { breathT: dt, ti: m.tHigh, te: m.tLow, tCycle: m.tCycle, mode: 'APRV', isAprv: true });
+          fl = s.flow;
+        }
         const x = mapX(t0 + dt), y = mapY(fl);
         if (firstPt) { ctx.moveTo(x, y); firstPt = false; } else ctx.lineTo(x, y);
       }
@@ -1785,7 +1790,11 @@
         const nL = Math.max(10, Math.round((tLowEnd - tHighEnd) * ptsPerSec));
         for (let i = 0; i <= nL; i++) {
           const dt = (i / nL) * (tLowEnd - tHighEnd);
-          const fl = -((m.pAlvHigh - m.pLow) / m.R) * Math.exp(-dt / m.tau) * 60.0;
+          let fl = -((m.pAlvHigh - m.pLow) / m.R) * Math.exp(-dt / m.tau) * 60.0;
+          if (window.VMClinicalSuite && window.VMClinicalSuite.state.asyncType !== 'none') {
+            const s = window.VMClinicalSuite.modifySample({ paw: m.pLow, flow: fl, vol: 0, pmus: 0 }, { breathT: m.tHigh + dt, ti: m.tHigh, te: m.tLow, tCycle: m.tCycle, mode: 'APRV', isAprv: true });
+            fl = s.flow;
+          }
           ctx.lineTo(mapX(tHighEnd + dt), mapY(fl));
         }
         if (tLowEnd < m.winSec) ctx.lineTo(mapX(tLowEnd), mapY(m.peakInspFlow));
@@ -1806,6 +1815,9 @@
     ctx.restore();
 
     drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
+    if (window.VMClinicalSuite && window.VMClinicalSuite.drawAsynchronyOverlay) {
+      window.VMClinicalSuite.drawAsynchronyOverlay(ctx, w, h);
+    }
   }
 
   function drawVolume(m) {
@@ -3028,6 +3040,43 @@
 
   window.addEventListener('resize', () => render(false));
   window.addEventListener('themechange', () => render(false));
+  window.__VM_SUITE_ADAPTER = {
+    kind: 'aprv',
+    getMetrics() {
+      const m = lastMetrics || solveAPRVPhysiology(state);
+      return {
+        C: state.C, R: state.R, peep: state.pLow, autoPeep: m.pAlvLow || 0,
+        ppeak: state.pHigh, pplat: m.pAlvHigh || state.pHigh, dp: Math.max(1, (m.pAlvHigh || state.pHigh) - (m.pAlvLow || 0)),
+        ve: m.veTotal || 7.0, rr: m.frRel || 12, vte: m.vtRelease || 450,
+        spo2: m.spo2 || 94, paco2: m.paco2 || 42, etco2: m.etco2 || 36,
+        fio2: state.fio2, cutPct: m.cutPct || 65, overdistCm: (m.overdistIdx || 0) * 10, pmus: 0
+      };
+    },
+    triggerInspHold() { render(false); },
+    triggerExpHold()  { render(false); },
+    setFio2(val) {
+      state.fio2 = Math.max(21, Math.min(100, Math.round(val)));
+      const el = document.getElementById('in-fio2'); if (el) el.value = String(state.fio2);
+      render(true);
+    },
+    onAsynchronyChange() { render(false); },
+    applyScenario(cfg) {
+      const setSlider = (id, key, val) => { if (val == null) return; state[key] = val; const el = document.getElementById(id); if (el) el.value = String(val); };
+      setSlider('in-phigh', 'pHigh', cfg.phigh);
+      setSlider('in-thigh', 'tHigh', cfg.thigh);
+      setSlider('in-plow', 'pLow', cfg.plow);
+      setSlider('in-tlow', 'tLow', cfg.tlow);
+      setSlider('in-fio2', 'fio2', cfg.fio2);
+      setSlider('in-c', 'C', cfg.cst);
+      setSlider('in-r', 'R', cfg.raw);
+      setSlider('in-thresh', 'thresh', cfg.thresh);
+      if (cfg.shunt != null) {
+        state.shuntLvl = cfg.shunt >= 65 ? 75 : (cfg.shunt >= 40 ? 50 : (cfg.shunt >= 15 ? 25 : 0));
+        document.querySelectorAll('.shunt-btn').forEach(b => { b.dataset.active = Number(b.dataset.shunt) === state.shuntLvl ? 'true' : 'false'; });
+      }
+      render(true);
+    }
+  };
   window.APRV_BECA = { state, solveAPRVPhysiology, render, lastGeom, TIPS, triggerSpotlight };
 
   render(true);
@@ -3035,5 +3084,6 @@
 })();
 </script>
 <script src="../assets/vm-controls-engine.js"></script>
+<script src="../assets/vm-clinical-suite.js"></script>
 </body>
 </html>

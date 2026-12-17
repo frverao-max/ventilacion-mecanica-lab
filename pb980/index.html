@@ -147,6 +147,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/vm-design-system.css" />
+  <link rel="stylesheet" href="../assets/vm-clinical-suite.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col text-sm">
 
@@ -817,7 +818,11 @@
     }
     sim.capno = computeCapnoSample(inInsp, Math.max(0, sim.breathT - ti), te);
 
-    sim.history.push({ t: sim.t, paw: sim.paw, palv: sim.palv, flow: sim.flow * 60, vol: sim.vol * 1000, capno: sim.capno, pmus: -pmusNow, peep: v.peep });
+    const samp = { t: sim.t, paw: sim.paw, palv: sim.palv, flow: sim.flow * 60, vol: sim.vol * 1000, capno: sim.capno, pmus: -pmusNow, peep: v.peep };
+    if (window.VMClinicalSuite && window.VMClinicalSuite.modifySample) {
+      window.VMClinicalSuite.modifySample(samp, { breathT: sim.breathT, ti, te, tCycle, mode: v.mode });
+    }
+    sim.history.push(samp);
     if (sim.history.length > MAX_SAMPLES) sim.history.shift();
   }
 
@@ -1413,6 +1418,9 @@
     ctx.font = '9.5px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const tStep = winSec >= 25 ? 5 : (winSec >= 15 ? 3 : 2);
     for (let s = 0; s <= winSec; s += tStep) ctx.fillText(`-${winSec - s}s`, padL + (s / winSec) * plotW, h - 12);
+    if (window.VMClinicalSuite && window.VMClinicalSuite.drawAsynchronyOverlay) {
+      window.VMClinicalSuite.drawAsynchronyOverlay(ctx, w, h);
+    }
   }
 
   /* =====================================================================
@@ -2370,11 +2378,54 @@
     }
     requestAnimationFrame(frame);
   }
+  window.__VM_SUITE_ADAPTER = {
+    kind: 'conv',
+    getMetrics() {
+      return {
+        C: sim.m.cEff, R: state.pat.raw, peep: state.vent.peep, autoPeep: sim.m.autoPeep,
+        ppeak: sim.m.ppeak, pplat: sim.m.pplat, dp: sim.m.dp,
+        ve: sim.m.ve, rr: state.vent.rr, vte: sim.m.vte,
+        spo2: sim.m.spo2, paco2: sim.m.paco2, etco2: sim.m.etco2,
+        fio2: state.vent.fio2, flowSet: state.vent.flow, mode: state.vent.mode,
+        overdistCm: sim.m.overdistCm, pmus: state.pat.pmus
+      };
+    },
+    triggerInspHold() { state.holdType = 'INSP'; state.holdTimer = 2.0; },
+    triggerExpHold()  { state.holdType = 'EXP';  state.holdTimer = 2.0; },
+    setFio2(val) { state.vent.fio2 = Math.max(21, Math.min(100, Math.round(val))); syncVentControls(); updatePhysiology(0.8); updateUI(); },
+    enablePmusTrack() { state.curves.pmus = true; drawWaveforms(); },
+    onAsynchronyChange(type, pmus) {
+      if (type !== 'none') state.curves.pmus = true;
+      drawWaveforms();
+    },
+    applyASV(calc) {
+      state.vent.mode = 'VC';
+      state.vent.vt = Math.max(260, Math.min(720, Math.round(calc.vtOptMl / 10) * 10));
+      state.vent.rr = Math.max(8, Math.min(34, Math.round(calc.fOpt)));
+      syncVentControls(); updatePhysiology(0.85); updateUI();
+    },
+    applyScenario(cfg) {
+      if (cfg.mode) state.vent.mode = cfg.mode === 'VCV' ? 'VC' : cfg.mode;
+      if (cfg.peep != null) state.vent.peep = cfg.peep;
+      if (cfg.fio2 != null) state.vent.fio2 = cfg.fio2;
+      if (cfg.vt != null) state.vent.vt = cfg.vt;
+      if (cfg.rr != null) state.vent.rr = cfg.rr;
+      if (cfg.flow != null) state.vent.flow = cfg.flow;
+      if (cfg.shunt != null) state.pat.shunt = cfg.shunt;
+      if (cfg.cst != null) state.pat.cst = cfg.cst;
+      if (cfg.raw != null) state.pat.raw = cfg.raw;
+      if (cfg.thresh != null) state.pat.thresh = cfg.thresh;
+      if (cfg.pmus != null) state.pat.pmus = cfg.pmus;
+      if (cfg.asyncType && cfg.asyncType !== 'none') state.curves.pmus = true;
+      syncVentControls(); syncInstructorControls(); prewarm(8); updateUI(); drawLivingLung(0); drawWaveforms(); drawRightChart();
+    }
+  };
   syncVentControls(); syncInstructorControls(); updateRightLegend(); prewarm(10); updateUI();
   drawLivingLung(0); drawWaveforms(); drawRightChart(); drawPleth();
   requestAnimationFrame(frame);
 })();
 </script>
 <script src="../assets/vm-controls-engine.js"></script>
+<script src="../assets/vm-clinical-suite.js"></script>
 </body>
 </html>

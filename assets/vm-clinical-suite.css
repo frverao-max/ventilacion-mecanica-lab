@@ -1,0 +1,542 @@
+/* ==========================================================================
+   VENTILACION MECANICA LAB — CLINICAL SUITE v1.0
+   PB-980 / Hamilton Clinical Bezel · 6 Live Asynchronies + IntelliSync+ ·
+   Otis+Mead ASV · Real Alarms · SST Pre-Use Calibration · Timed OSCE Cases
+   Zero-layout-shift fixed overlays, dark & light theme adaptive.
+   ========================================================================== */
+
+:root {
+  --vcs-bg: rgba(11, 15, 22, 0.94);
+  --vcs-card: rgba(17, 23, 34, 0.96);
+  --vcs-border: rgba(148, 163, 184, 0.24);
+  --vcs-fg: #f1f5f9;
+  --vcs-muted: #94a3b8;
+  --vcs-accent: #2dd4bf;
+  --vcs-amber: #f59e0b;
+  --vcs-red: #f43f5e;
+  --vcs-purple: #c084fc;
+  --vcs-green: #34d399;
+  --vcs-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+html.light {
+  --vcs-bg: rgba(248, 250, 252, 0.96);
+  --vcs-card: rgba(255, 255, 255, 0.98);
+  --vcs-border: rgba(15, 23, 42, 0.16);
+  --vcs-fg: #0f172a;
+  --vcs-muted: #475569;
+  --vcs-accent: #0d9488;
+  --vcs-amber: #d97706;
+  --vcs-red: #e11d48;
+  --vcs-purple: #7c3aed;
+  --vcs-green: #059669;
+  --vcs-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+}
+
+/* 1) BOTTOM CLINICAL BEZEL BAR (PB-980 / Hamilton Bezel Keys) */
+#vcs-bezel {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9400;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--vcs-bg);
+  border: 1px solid var(--vcs-border);
+  border-radius: 12px;
+  box-shadow: var(--vcs-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--vcs-fg);
+}
+#vcs-bezel::-webkit-scrollbar { display: none; }
+
+.vcs-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--vcs-border);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.vcs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--vcs-border);
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--vcs-fg);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  font-family: inherit;
+}
+.vcs-btn:hover {
+  border-color: var(--vcs-accent);
+  background: rgba(45, 212, 191, 0.14);
+}
+.vcs-btn[data-active="true"] {
+  background: rgba(45, 212, 191, 0.22);
+  border-color: var(--vcs-accent);
+  color: var(--vcs-accent);
+}
+.vcs-btn[data-warn="true"] {
+  background: rgba(245, 158, 11, 0.20);
+  border-color: var(--vcs-amber);
+  color: var(--vcs-amber);
+}
+.vcs-btn[data-alert="true"] {
+  background: rgba(244, 63, 94, 0.24);
+  border-color: var(--vcs-red);
+  color: var(--vcs-red);
+  animation: vcs-pulse-border 1.1s ease-in-out infinite;
+}
+.vcs-btn .vcs-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  background: rgba(148, 163, 184, 0.18);
+  color: inherit;
+}
+
+@keyframes vcs-pulse-border {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+  50% { box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.05); }
+}
+
+/* 2) LIVE FLOATING ALARM BANNER (Top Center, Zero Layout Shift) */
+#vcs-alarm-banner {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9600;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--vcs-shadow);
+  max-width: calc(100vw - 28px);
+}
+#vcs-alarm-banner.show { display: flex; }
+#vcs-alarm-banner.sev-high {
+  background: #be123c;
+  color: #fff;
+  border: 1px solid #fda4af;
+}
+#vcs-alarm-banner.sev-med {
+  background: #b45309;
+  color: #fff;
+  border: 1px solid #fcd34d;
+}
+#vcs-alarm-banner .vcs-al-act {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.45);
+  background: rgba(0,0,0,0.22);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 3) FLOATING NON-BLOCKING ASYNCHRONY STRIP (Top slim strip by default so live waveforms below stay 100% visible!) */
+#vcs-async-dock {
+  position: fixed;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9460;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  width: min(960px, calc(100vw - 24px));
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--vcs-bg);
+  border: 1px solid var(--vcs-border);
+  box-shadow: var(--vcs-shadow);
+  backdrop-filter: blur(12px);
+  color: var(--vcs-fg);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+#vcs-async-dock.pos-bottom {
+  top: auto;
+  bottom: 54px;
+}
+#vcs-async-dock.open { display: flex; }
+
+.vcs-dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.vcs-chip {
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--vcs-border);
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--vcs-fg);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.vcs-chip:hover { border-color: var(--vcs-accent); }
+.vcs-chip[data-active="true"] {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: var(--vcs-red);
+  color: var(--vcs-red);
+}
+.vcs-chip[data-active="true"][data-id="none"] {
+  background: rgba(52, 211, 153, 0.20);
+  border-color: var(--vcs-green);
+  color: var(--vcs-green);
+}
+.vcs-isync-toggle {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vcs-border);
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--vcs-fg);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+.vcs-isync-toggle[data-on="true"] {
+  background: rgba(45, 212, 191, 0.24);
+  border-color: var(--vcs-accent);
+  color: var(--vcs-accent);
+}
+.vcs-dock-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--vcs-muted);
+  border-top: 1px solid var(--vcs-border);
+  padding-top: 6px;
+}
+.vcs-dock-meta strong { color: var(--vcs-fg); }
+.vcs-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4) FLOATING HOLD MECHANICS RESULT TOAST (PB-980 Insp/Exp Hold Card) */
+#vcs-hold-card {
+  position: fixed;
+  bottom: 56px;
+  right: 16px;
+  z-index: 9520;
+  display: none;
+  width: min(350px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--vcs-card);
+  border: 1.5px solid var(--vcs-accent);
+  box-shadow: var(--vcs-shadow);
+  color: var(--vcs-fg);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+#vcs-hold-card.open { display: block; }
+.vcs-hold-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.vcs-hold-kpi {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--vcs-border);
+}
+.vcs-hold-kpi .lbl { font-size: 10px; color: var(--vcs-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.vcs-hold-kpi .val { font-size: 16px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; margin-top: 2px; }
+
+/* 5) FLOATING ACTIVE OSCE CLINICAL CASE HUD */
+#vcs-case-hud {
+  position: fixed;
+  top: 48px;
+  right: 14px;
+  z-index: 9480;
+  display: none;
+  width: min(360px, calc(100vw - 28px));
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--vcs-card);
+  border: 1.5px solid var(--vcs-amber);
+  box-shadow: var(--vcs-shadow);
+  color: var(--vcs-fg);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-size: 11.5px;
+}
+#vcs-case-hud.open { display: block; }
+.vcs-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.vcs-hud-bar-wrap {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+  margin: 5px 0 7px;
+}
+.vcs-hud-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #f43f5e, #f59e0b, #34d399);
+  transition: width 0.4s ease;
+}
+.vcs-goal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.vcs-goal-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid var(--vcs-border);
+  background: rgba(148, 163, 184, 0.10);
+  color: var(--vcs-muted);
+}
+.vcs-goal-pill[data-met="true"] {
+  background: rgba(52, 211, 153, 0.18);
+  border-color: var(--vcs-green);
+  color: var(--vcs-green);
+}
+.vcs-hud-log {
+  max-height: 62px;
+  overflow-y: auto;
+  font-size: 10.5px;
+  color: var(--vcs-muted);
+  border-top: 1px solid var(--vcs-border);
+  padding-top: 5px;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+/* 6) FULL CLINICAL CONSOLE MODAL (ASV · Alarmas · SST · Casos OSCE) */
+#vcs-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 6, 14, 0.72);
+  backdrop-filter: blur(5px);
+}
+#vcs-modal-backdrop.open { display: flex; }
+
+#vcs-modal {
+  width: min(920px, 100%);
+  max-height: min(86vh, 760px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--vcs-card);
+  border: 1px solid var(--vcs-border);
+  box-shadow: var(--vcs-shadow);
+  color: var(--vcs-fg);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  overflow: hidden;
+}
+.vcs-m-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vcs-border);
+  background: rgba(148, 163, 184, 0.05);
+}
+.vcs-m-title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.vcs-m-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--vcs-border);
+}
+.vcs-tab {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--vcs-border);
+  background: transparent;
+  color: var(--vcs-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.vcs-tab[data-active="true"] {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: var(--vcs-accent);
+  color: var(--vcs-accent);
+}
+.vcs-m-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  flex: 1;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.vcs-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.vcs-panel {
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid var(--vcs-border);
+  background: rgba(148, 163, 184, 0.05);
+}
+.vcs-panel h4 {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--vcs-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.vcs-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+.vcs-field input[type="range"] { width: 125px; accent-color: var(--vcs-accent); }
+.vcs-field input[type="number"] {
+  width: 68px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--vcs-border);
+  background: rgba(15, 23, 42, 0.35);
+  color: var(--vcs-fg);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  text-align: right;
+}
+html.light .vcs-field input[type="number"] { background: #f1f5f9; }
+
+.vcs-sst-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vcs-border);
+  margin-bottom: 6px;
+  background: rgba(148, 163, 184, 0.04);
+}
+.vcs-status-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.vcs-st-wait { background: rgba(148,163,184,0.18); color: var(--vcs-muted); }
+.vcs-st-run  { background: rgba(245,158,11,0.22); color: var(--vcs-amber); }
+.vcs-st-pass { background: rgba(52,211,153,0.22); color: var(--vcs-green); }
+.vcs-st-fail { background: rgba(244,63,94,0.24); color: var(--vcs-red); }
+
+.vcs-case-card {
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--vcs-border);
+  background: rgba(148, 163, 184, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vcs-case-card.recommended { border-color: var(--vcs-accent); }
+.vcs-case-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(45, 212, 191, 0.16);
+  color: var(--vcs-accent);
+  width: fit-content;
+}
+.vcs-primary-btn {
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--vcs-accent);
+  background: var(--vcs-accent);
+  color: #061317;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+.vcs-primary-btn:hover { filter: brightness(1.08); }
+.vcs-ghost-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--vcs-border);
+  background: rgba(148, 163, 184, 0.10);
+  color: var(--vcs-fg);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.vcs-ghost-btn:hover { border-color: var(--vcs-accent); }
+.vcs-score-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--vcs-green);
+  background: rgba(52, 211, 153, 0.08);
+  margin-bottom: 12px;
+}
+#vcs-asv-canvas {
+  width: 100%;
+  height: 230px;
+  border-radius: 10px;
+  border: 1px solid var(--vcs-border);
+  background: #070b12;
+  display: block;
+}
+html.light #vcs-asv-canvas { background: #f8fafc; }
+
+/* Subtle on-page bottom breathing room so bottom bezel never covers last footer line */
+body.vcs-enabled { padding-bottom: 58px !important; }

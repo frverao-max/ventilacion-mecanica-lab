@@ -104,6 +104,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/vm-design-system.css" />
+  <link rel="stylesheet" href="../assets/vm-clinical-suite.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col text-sm">
 
@@ -865,10 +866,14 @@
     }
 
     const capno = computeAprvCapno(sim.inRelease, tInRel, v.tlow, spPhase, v.pmus > 0, m.etco2, p.raw);
-    sim.history.push({
+    const samp = {
       t: sim.t, paw: sim.paw, palv: sim.palv, flow: sim.flow * 60,
       vol: Math.max(0, sim.vol * 1000), capno, pmus: -pmusNow, inRelease: sim.inRelease
-    });
+    };
+    if (window.VMClinicalSuite && window.VMClinicalSuite.modifySample) {
+      window.VMClinicalSuite.modifySample(samp, { breathT: sim.cycleT, ti: v.thigh, te: v.tlow, tCycle, mode: 'APRV', isAprv: true });
+    }
+    sim.history.push(samp);
     if (sim.history.length > MAX_SAMPLES) sim.history.shift();
   }
 
@@ -1368,6 +1373,9 @@
     const tickStep = winSec >= 25 ? 5 : (winSec >= 16 ? 3 : 2);
     ctx.font = '9.5px ui-monospace, monospace'; ctx.fillStyle = tc.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (let s = 0; s <= winSec; s += tickStep) ctx.fillText(`-${winSec - s}s`, padL + (s / winSec) * plotW, h - 11);
+    if (window.VMClinicalSuite && window.VMClinicalSuite.drawAsynchronyOverlay) {
+      window.VMClinicalSuite.drawAsynchronyOverlay(ctx, w, h);
+    }
   }
 
   /* =====================================================================
@@ -2102,11 +2110,41 @@
     }
     requestAnimationFrame(frame);
   }
+  window.__VM_SUITE_ADAPTER = {
+    kind: 'aprv',
+    getMetrics() {
+      const m = sim.m || {};
+      return {
+        C: m.cEff || state.pat.cst, R: state.pat.raw, peep: state.vent.plow, autoPeep: m.peepi || 0,
+        ppeak: state.vent.phigh, pplat: state.vent.phigh, dp: Math.max(1, state.vent.phigh - (m.peepi || 0)),
+        ve: m.ve || 7.0, rr: 60 / Math.max(1, state.vent.thigh + state.vent.tlow), vte: m.vtRel || 450,
+        spo2: m.spo2 || 94, paco2: m.paco2 || 42, etco2: m.etco2 || 36,
+        fio2: state.vent.fio2, cutPct: m.pctPef || 65, overdistCm: (m.overPct || 0) * 0.15, pmus: state.vent.pmus
+      };
+    },
+    triggerInspHold() { /* APRV high plateau equals static Palv at end T-high */ },
+    triggerExpHold()  { /* APRV residual Palv at end T-low equals PEEPi */ },
+    setFio2(val) { state.vent.fio2 = Math.max(21, Math.min(100, Math.round(val))); syncControls(); updatePhysiology(0.95); updateUI(); },
+    enablePmusTrack() { if (state.curves) state.curves.pmus = true; drawWaveforms(); },
+    onAsynchronyChange(type) { if (type !== 'none' && state.curves) state.curves.pmus = true; drawWaveforms(); },
+    applyScenario(cfg) {
+      if (cfg.phigh != null) state.vent.phigh = cfg.phigh;
+      if (cfg.thigh != null) state.vent.thigh = cfg.thigh;
+      if (cfg.plow != null) state.vent.plow = cfg.plow;
+      if (cfg.tlow != null) state.vent.tlow = cfg.tlow;
+      if (cfg.fio2 != null) state.vent.fio2 = cfg.fio2;
+      if (cfg.cst != null) state.pat.cst = cfg.cst;
+      if (cfg.raw != null) state.pat.raw = cfg.raw;
+      if (cfg.shunt != null) state.pat.shunt = cfg.shunt;
+      syncControls(); prewarm(10); updateUI(); drawLivingLung(0); drawWaveforms(); drawRightChart();
+    }
+  };
   applyLevel(2); syncControls(); prewarm(14); updateUI();
   drawLivingLung(0); drawWaveforms(); drawRightChart(); drawPleth();
   requestAnimationFrame(frame);
 })();
 </script>
 <script src="../assets/vm-controls-engine.js"></script>
+<script src="../assets/vm-clinical-suite.js"></script>
 </body>
 </html>

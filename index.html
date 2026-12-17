@@ -124,6 +124,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vm-design-system.css" />
+  <link rel="stylesheet" href="./assets/vm-clinical-suite.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen text-sm">
   <div class="max-w-[1480px] mx-auto px-3 py-3 space-y-3">
@@ -1422,9 +1423,17 @@
     const volRelMl = Math.max(0, volRelL * 1000);
     const flowLMin = flowMeasured * 60.0;
     if (!quietSim) {
-      sim.history.push({ t: sim.t, paw: sim.paw, palv: sim.palv, pes: sim.pes, pmus: sim.pmus, flow: flowLMin, vol: volRelMl, capno: sim.capno });
+      const tCycleEst = state.vent.mode === 'APRV' ? (state.vent.thigh + state.vent.tlow) : (60.0 / Math.max(4, state.vent.rr || 16));
+      const tiEst = state.vent.mode === 'APRV' ? state.vent.thigh : Math.max(0.4, sim.breathTi || 1.0);
+      const teEst = Math.max(0.3, tCycleEst - tiEst);
+      const samp = { t: sim.t, paw: sim.paw, palv: sim.palv, pes: sim.pes, pmus: -Math.abs(sim.pmus || 0), flow: flowLMin, vol: volRelMl, capno: sim.capno };
+      if (window.VMClinicalSuite && window.VMClinicalSuite.modifySample) {
+        window.VMClinicalSuite.modifySample(samp, { breathT: sim.breathTime % tCycleEst, ti: tiEst, te: teEst, tCycle: tCycleEst, mode: state.vent.mode });
+      }
+      samp.pmus = Math.abs(samp.pmus); // General v2.0 plots positive magnitude for Pmus
+      sim.history.push(samp);
       if (sim.history.length > MAX_SAMPLES) sim.history.shift();
-      if (Math.round(sim.t * 200) % 2 === 0) sim.currentLoop.push({ paw: sim.paw, vol: volRelMl, flow: flowLMin });
+      if (Math.round(sim.t * 200) % 2 === 0) sim.currentLoop.push({ paw: samp.paw, vol: samp.vol, flow: samp.flow });
     }
   }
 
@@ -1598,6 +1607,9 @@
       ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(hoverX, padT); ctx.lineTo(hoverX, h - padB); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
       document.getElementById('cursor-readout').textContent = `Paw ${nearest.paw.toFixed(1)} · Palv ${nearest.palv.toFixed(1)} · Pes ${nearest.pes.toFixed(1)} · Flujo ${nearest.flow.toFixed(0)} · Vol ${Math.round(nearest.vol)}`;
+    }
+    if (window.VMClinicalSuite && window.VMClinicalSuite.drawAsynchronyOverlay) {
+      window.VMClinicalSuite.drawAsynchronyOverlay(ctx, w, h);
     }
   }
 
@@ -2480,9 +2492,48 @@
   document.querySelectorAll('.fs-btn').forEach(b => b.addEventListener('click', () => applyFontSize(b.dataset.fs)));
   try { const savedFs = localStorage.getItem('vm_font_size'); if (savedFs) applyFontSize(savedFs); } catch (_) {}
 
+  window.__VM_SUITE_ADAPTER = {
+    kind: 'conv',
+    getMetrics() {
+      const m = sim.metrics || {};
+      return {
+        C: state.patient.cst, R: state.patient.raw, peep: state.vent.peep, autoPeep: m.autoPeep || 0,
+        ppeak: m.ppeak || 25, pplat: m.pplat || 20, dp: m.dp || Math.max(1, (m.pplat || 20) - state.vent.peep - (m.autoPeep || 0)),
+        ve: m.ve || 7.0, rr: m.rr || state.vent.rr, vte: m.vte || state.vent.volume,
+        spo2: m.spo2 || 96, paco2: m.paco2 || 40, etco2: m.etco2 || 36,
+        fio2: state.vent.fio2, flowSet: state.vent.flow, mode: state.vent.mode,
+        overdistCm: Math.max(0, (m.pplat || 20) - 30), pmus: state.patient.pmus
+      };
+    },
+    triggerInspHold() { state.maneuver.inspHoldRequest = true; },
+    triggerExpHold()  { state.maneuver.expHoldRequest = true; },
+    setFio2(val) { state.vent.fio2 = Math.max(21, Math.min(100, Math.round(val))); syncControlsFromState(); updateUI(); },
+    enablePmusTrack() { if (state.curves) state.curves.pmus = true; renderCurrentView(); },
+    onAsynchronyChange() { renderCurrentView(); },
+    applyASV(calc) {
+      state.vent.mode = 'VCV';
+      state.vent.volume = Math.max(260, Math.min(720, Math.round(calc.vtOptMl / 10) * 10));
+      state.vent.rr = Math.max(8, Math.min(34, Math.round(calc.fOpt)));
+      syncControlsFromState(); prewarmSimulation(8); updateUI(); renderCurrentView();
+    },
+    applyScenario(cfg) {
+      if (cfg.mode) state.vent.mode = cfg.mode === 'VC' ? 'VCV' : (cfg.mode === 'PC' ? 'PCV' : cfg.mode);
+      if (cfg.peep != null) state.vent.peep = cfg.peep;
+      if (cfg.fio2 != null) state.vent.fio2 = cfg.fio2;
+      if (cfg.vt != null) state.vent.volume = cfg.vt;
+      if (cfg.rr != null) state.vent.rr = cfg.rr;
+      if (cfg.flow != null) state.vent.flow = cfg.flow;
+      if (cfg.cst != null) state.patient.cst = cfg.cst;
+      if (cfg.raw != null) state.patient.raw = cfg.raw;
+      if (cfg.shunt != null) state.patient.shunt = cfg.shunt / 100.0;
+      if (cfg.pmus != null) state.patient.pmus = cfg.pmus;
+      syncControlsFromState(); prewarmSimulation(8); updateUI(); renderCurrentView();
+    }
+  };
   bindEvents(); syncControlsFromState(); prewarmSimulation(14); updateUI(); renderCurrentView(); requestAnimationFrame(loop);
 })();
 </script>
 <script src="./assets/vm-controls-engine.js"></script>
+<script src="./assets/vm-clinical-suite.js"></script>
 </body>
 </html>
