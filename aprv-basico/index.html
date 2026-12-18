@@ -498,15 +498,22 @@
         </div>
       </div>
 
-      <!-- STAGE 3: 4 KNOBS STATIONARY RC PRESSURE + FLOW CURVES + LIVE CYCLE CALCULATOR -->
+      <!-- STAGE 3: 4 KNOBS LIVE ICU SWEEP PRESSURE + FLOW CURVES + LIVE CYCLE CALCULATOR -->
       <div id="stage-l3" class="hidden space-y-2.5">
         <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-0.5">
-            <div class="flex items-center gap-3">
-              <span class="font-bold text-[var(--primary)]">■ Fase P alta</span>
-              <span class="font-bold text-[var(--warning)]">■ Liberación (T baja)</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="l3-btn-pause" class="px-2.5 py-1 text-xs font-extrabold rounded-lg border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] cursor-pointer hover:opacity-90">⏸ Frenar</button>
+              <div class="inline-flex items-center gap-1 bg-[var(--card)] border border-[var(--border)] rounded-lg p-0.5" title="Velocidad de reproducción del tiempo (no altera los valores clínicos)">
+                <span class="text-[11px] font-bold text-[var(--muted-foreground)] px-1">Velocidad:</span>
+                <button type="button" class="l3-spd px-2 py-0.5 text-xs font-mono font-bold rounded cursor-pointer border-0 bg-transparent" data-spd="0.25">0.25×</button>
+                <button type="button" class="l3-spd px-2 py-0.5 text-xs font-mono font-bold rounded cursor-pointer border-0 bg-transparent" data-spd="0.5">0.5×</button>
+                <button type="button" class="l3-spd px-2 py-0.5 text-xs font-mono font-bold rounded cursor-pointer border-0 bg-transparent" data-spd="1" data-active="true">1× Real</button>
+                <button type="button" class="l3-spd px-2 py-0.5 text-xs font-mono font-bold rounded cursor-pointer border-0 bg-transparent" data-spd="2">2×</button>
+              </div>
+              <span id="l3-live-pill" class="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)]">● P ALTA · Paw 28 · Palv 28</span>
             </div>
-            <button type="button" onclick="document.querySelector('.lvl-tab[data-lvl=\'6\']').click()" class="text-xs font-bold text-[var(--primary)] bg-transparent border-0 p-0 cursor-pointer hover:underline">Ver Monitor 3 Curvas (Paso 6) →</button>
+            <button type="button" onclick="document.querySelector('.lvl-tab[data-lvl=\'6\']').click()" class="text-xs font-bold text-[var(--primary)] bg-transparent border-0 p-0 cursor-pointer hover:underline">Monitor 3 Curvas (Paso 6) →</button>
           </div>
           <div class="h-[155px] rounded-lg border border-[var(--card-border)] overflow-hidden" data-tip="paw_curve">
             <canvas id="canvas-l3"></canvas>
@@ -520,7 +527,7 @@
             <span><strong style="color:var(--success)">┄┄ P media:</strong> promedio del ciclo</span>
             <span><strong style="color:var(--warning)">█ Café:</strong> ventana T baja</span>
             <span><strong style="color:var(--chart-2)">━━ Flujo:</strong> entrada (+) y salida (−)</span>
-            <span><strong class="text-[var(--foreground)]">┆ Cursor:</strong> instante actual en vivo</span>
+            <span><strong class="text-[var(--foreground)]">● Barrido:</strong> cursor en vivo (regla fija 16 s)</span>
           </div>
         </div>
 
@@ -718,7 +725,7 @@
   'use strict';
 
   const st = {
-    lvl: 1, running: true, slowMo: false, t: 0,
+    lvl: 1, running: true, slowMo: false, speed: 1.0, t: 0,
     l1State: 'sano', l1Topic: 'que_es',
     l2Sick: false, l2High: 28, l2Gate: 0.25, l2FocusTrace: null, l2ShowConv: true,
     l3Ph: 28, l3Th: 5.0, l3Tl: 0.50, l3Pl: 0, l3Spont: true,
@@ -1919,13 +1926,36 @@
       ctx.fillStyle = tc.c5; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
       ctx.fillText(`P baja ${pLow}`, Math.min(padL + pw - 48, xDrop + 3), Math.min(padT + ph - 2, yL - 3));
 
-      // Cursor de barrido a velocidad real (16 s)
+      // Barrido activo tipo monitor UCI (franja de borrado + puntos brillantes en vivo sobre Paw y Palv)
       const cx = padL + sweepFrac * pw;
-      ctx.beginPath(); ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.7; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
-      ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      const curSec = sweepFrac * winSec;
+      const curInC = curSec % cyc;
+      const curInHigh = curInC < st.l3Th;
+      const curPaw = curInHigh
+        ? (curInC < 0.12 ? pLow + (st.l3Ph - pLow) * (curInC / 0.12) : st.l3Ph) + (st.l3Spont && curInC > 0.25 && curInC < st.l3Th - 0.15 ? Math.sin(curInC * 2.6) * 1.1 : 0)
+        : pLow;
+      const curPalv = curInHigh
+        ? st.l3Ph - (st.l3Ph - pAlvLow) * Math.exp(-curInC / tau)
+        : pLow + (pAlvHigh - pLow) * Math.exp(-(curInC - st.l3Th) / tau);
+      const wipeW = Math.max(12, (0.65 / winSec) * pw);
+      const wipeEnd = Math.min(padL + pw - 1, cx + wipeW);
+      if (wipeEnd > cx) {
+        ctx.fillStyle = tc.bg; ctx.globalAlpha = 0.88;
+        ctx.fillRect(cx + 1, padT + 1, wipeEnd - cx, ph - 2);
+        ctx.globalAlpha = 1;
+      }
+      ctx.beginPath(); ctx.strokeStyle = curInHigh ? tc.c1 : tc.warning; ctx.globalAlpha = 0.78; ctx.lineWidth = 1.8;
+      ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke(); ctx.globalAlpha = 1;
+      // Glowing Paw & Palv dots
+      ctx.fillStyle = tc.c1;
+      ctx.beginPath(); ctx.arc(cx, mapY(curPaw), 4.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = tc.error;
+      ctx.beginPath(); ctx.arc(cx, mapY(curPalv), 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
     }
 
-    // ---------- BOTTOM CANVAS: STATIONARY EXACT RC FLOW ON FIXED 16 s RULER ----------
+    // ---------- BOTTOM CANVAS: LIVE ICU SWEEP RC FLOW ON FIXED 16 s RULER ----------
     {
       const { ctx, w, h } = sizeCanvas(document.getElementById('canvas-l3-flow'));
       ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
@@ -1992,9 +2022,41 @@
         ctx.fillText('↓', bx, by + 0.5);
       }
 
+      // Barrido activo sincronizado + punto brillante de flujo
       const cx = padL + sweepFrac * pw;
-      ctx.beginPath(); ctx.strokeStyle = tc.fg; ctx.globalAlpha = 0.7; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
-      ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      const curSec = sweepFrac * winSec;
+      const curInC = curSec % cyc;
+      const curInHigh = curInC < st.l3Th;
+      const curFlow = curInHigh
+        ? ((st.l3Ph - pAlvLow) / R) * Math.exp(-curInC / tau) * 60
+        : -((pAlvHigh - pLow) / R) * Math.exp(-(curInC - st.l3Th) / tau) * 60;
+      const wipeW = Math.max(12, (0.65 / winSec) * pw);
+      const wipeEnd = Math.min(padL + pw - 1, cx + wipeW);
+      if (wipeEnd > cx) {
+        ctx.fillStyle = tc.bg; ctx.globalAlpha = 0.88;
+        ctx.fillRect(cx + 1, padT + 1, wipeEnd - cx, ph - 2);
+        ctx.globalAlpha = 1;
+      }
+      ctx.beginPath(); ctx.strokeStyle = curInHigh ? tc.c1 : tc.warning; ctx.globalAlpha = 0.78; ctx.lineWidth = 1.8;
+      ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = tc.warning;
+      ctx.beginPath(); ctx.arc(cx, mapY(curFlow), 4.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+      // Actualizar píldora en vivo del monitor Paso 3
+      const livePill = document.getElementById('l3-live-pill');
+      if (livePill) {
+        const curPawNow = curInHigh ? st.l3Ph : pLow;
+        const curPalvNow = curInHigh
+          ? st.l3Ph - (st.l3Ph - pAlvLow) * Math.exp(-curInC / tau)
+          : pLow + (pAlvHigh - pLow) * Math.exp(-(curInC - st.l3Th) / tau);
+        const fStr = (curFlow >= 0 ? '+' : '') + Math.round(curFlow) + ' L/m';
+        livePill.textContent = curInHigh
+          ? `● P ALTA · Paw ${curPawNow} · Palv ${curPalvNow.toFixed(1)} · Flujo ${fStr}`
+          : `⚡ LIBERACIÓN · Paw ${curPawNow} · Palv ${curPalvNow.toFixed(1)} · Flujo ${fStr}`;
+        livePill.style.borderColor = curInHigh ? 'var(--primary)' : 'var(--warning)';
+        livePill.style.color = curInHigh ? 'var(--primary)' : 'var(--warning)';
+      }
     }
 
     const pmean = (st.l3Ph * st.l3Th + pLow * st.l3Tl) / cyc;
@@ -2326,8 +2388,22 @@
   function syncPauseLabels() {
     const b1 = document.getElementById('btn-pause');
     const b2 = document.getElementById('l2-btn-pause');
+    const b3 = document.getElementById('l3-btn-pause');
     if (b1) b1.textContent = st.running ? '⏸ Pausar' : '▶ Reanudar';
     if (b2) b2.textContent = st.running ? '⏸ Pausar onda' : '▶ Reanudar onda';
+    if (b3) b3.textContent = st.running ? '⏸ Frenar' : '▶ Mover';
+  }
+  function setSpeed(val) {
+    st.speed = Number(val) || 1.0;
+    st.slowMo = st.speed < 1.0;
+    const bs = document.getElementById('btn-slow');
+    if (bs) bs.dataset.active = st.slowMo ? 'true' : 'false';
+    document.querySelectorAll('.l3-spd').forEach(b => {
+      const on = Math.abs(Number(b.dataset.spd) - st.speed) < 0.01;
+      b.dataset.active = on ? 'true' : 'false';
+      b.style.background = on ? 'var(--primary)' : 'transparent';
+      b.style.color = on ? '#ffffff' : 'var(--foreground)';
+    });
   }
   document.getElementById('btn-pause').addEventListener('click', () => {
     st.running = !st.running;
@@ -2339,6 +2415,26 @@
     syncPauseLabels();
     renderActive();
   });
+  document.getElementById('l3-btn-pause')?.addEventListener('click', () => {
+    st.running = !st.running;
+    syncPauseLabels();
+    reportChange(st.running ? '▶ Reanudado' : '⏸ Frenado', st.running
+      ? `Barrido en movimiento a velocidad <strong>${st.speed}×</strong> sobre la regla fija de 16 s.`
+      : 'Monitor congelado para inspeccionar con calma cada trazado (Paw, Palv y corte de Flujo).');
+    renderActive();
+  });
+  document.querySelectorAll('.l3-spd').forEach(btn => btn.addEventListener('click', () => {
+    const sp = Number(btn.dataset.spd);
+    setSpeed(sp);
+    const desc = sp <= 0.25
+      ? 'Velocidad <strong>0.25× (súper lenta)</strong>: ideal para ver en cámara lenta la liberación de 0.45 s y el corte de flujo al 75% sin alterar los valores reales.'
+      : (sp < 1 ? 'Velocidad <strong>0.5× (lenta)</strong>: facilita explicar cada fase paso a paso sin perder el ritmo del ciclo.'
+      : (sp > 1 ? 'Velocidad <strong>2× (rápida)</strong>: útil cuando T alta es larga (6–8 s) para comparar varios ciclos seguidos.'
+      : 'Velocidad <strong>1× (tiempo real)</strong>: 1 segundo del reloj equivale exactamente a 1 segundo en la regla de 16 s.'));
+    reportChange(`Velocidad ${sp}×`, desc);
+    renderActive();
+  }));
+  setSpeed(1.0);
   document.getElementById('l2-btn-conv')?.addEventListener('click', e => {
     st.l2ShowConv = !st.l2ShowConv;
     e.currentTarget.textContent = st.l2ShowConv ? '╌╌ Convencional: ON' : '╌╌ Convencional: OFF';
@@ -2364,12 +2460,11 @@
     if (box) box.innerHTML = st.l2FocusTrace ? L2_TRACE_INFO[st.l2FocusTrace] : L2_TRACE_DEFAULT;
     renderActive();
   }));
-  document.getElementById('btn-slow').addEventListener('click', e => {
-    st.slowMo = !st.slowMo;
-    e.target.dataset.active = st.slowMo ? 'true' : 'false';
+  document.getElementById('btn-slow').addEventListener('click', () => {
+    setSpeed(st.speed < 1.0 ? 1.0 : 0.35);
     reportChange(st.slowMo ? 'Cámara lenta' : 'Velocidad normal', st.slowMo
       ? 'Animación en <strong>cámara lenta</strong> para observar con detalle el instante en que cae la presión y sale el CO₂.'
-      : 'Animación de regreso a <strong>tiempo real</strong>.');
+      : 'Animación de regreso a <strong>tiempo real (1×)</strong>.');
   });
   document.getElementById('btn-theme')?.addEventListener('click', () => { document.documentElement.classList.toggle('light'); renderActive(); });
 
@@ -2597,7 +2692,7 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (st.running) { st.t += dt * (st.slowMo ? 0.35 : 1.0); renderActive(); }
+    if (st.running) { st.t += dt * st.speed; renderActive(); }
     requestAnimationFrame(loop);
   }
   updateTopicCard('que_es');
