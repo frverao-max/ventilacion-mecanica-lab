@@ -205,12 +205,12 @@
     .scale-group {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: #080A0D;
+      gap: 2px;
+      background: rgba(148, 163, 184, 0.10);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 3px 4px 3px 9px;
-      font-size: 11.5px;
+      padding: 2px;
+      font-size: 11px;
       color: var(--muted);
     }
     .scale-btn {
@@ -218,9 +218,9 @@
       color: var(--muted);
       border: 1px solid transparent;
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11.5px;
-      font-weight: 600;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
       font-family: inherit;
       cursor: pointer;
       font-variant-numeric: tabular-nums;
@@ -228,28 +228,28 @@
     }
     .scale-btn:hover { color: var(--fg); }
     .scale-btn[data-active="true"] {
-      background: #171D26;
-      color: var(--high);
-      border-color: #2B3748;
+      background: var(--high);
+      color: #ffffff;
+      border-color: var(--high);
     }
 
     .btn-anim {
-      background: #12161D;
+      background: var(--card, #12161D);
       color: var(--fg);
-      border: 1px solid var(--border-btn);
+      border: 1.5px solid var(--border);
       border-radius: 8px;
-      padding: 7px 13px;
-      font-size: 12.5px;
-      font-weight: 600;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
       font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       transition: background 0.15s ease, border-color 0.15s ease;
       white-space: nowrap;
     }
-    .btn-anim:hover { background: #191F29; border-color: #3D4759; }
+    .btn-anim:hover { border-color: var(--high); }
     .btn-anim[data-playing="true"] { border-color: var(--high); color: var(--high); }
 
     /* BARRA COMPACTA DE TELEMETRÍA CLÍNICA VIVA */
@@ -488,18 +488,88 @@
       padding: 2px 4px 6px;
     }
 
-    @media (max-width: 1020px) {
-      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* SIDE-BY-SIDE REAL-TIME COCKPIT: Controls LEFT + 3-Curve Monitor RIGHT */
+    .rc-cockpit {
+      display: grid;
+      grid-template-columns: 254px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
     }
-    @media (max-width: 900px) {
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .telemetry-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rc-controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 8px;
+    }
+    .rc-controls-col .grid-4,
+    .rc-controls-col .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .rc-controls-col .card {
+      padding: 8px 10px;
+      gap: 4px;
+    }
+    .rc-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .rc-controls-col .card-title { font-size: 12px; font-weight: 800; }
+    .rc-controls-col .card-val { font-size: 20px; line-height: 1.05; margin: 0; }
+    .rc-controls-col .card-sub { font-size: 10.5px; margin-bottom: 2px; }
+    .rc-monitor-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .rc-monitor-col .monitor-card { padding: 10px 12px; gap: 8px; }
+    .rc-monitor-col .canvas-wrap { height: 126px; }
+    .rc-monitor-col .canvas-wrap.flow-wrap { height: 118px; }
+    .rc-monitor-col .canvas-wrap.vol-wrap { height: 106px; }
+    .rc-monitor-col .telemetry-bar { padding: 6px 8px; gap: 6px; }
+    .rc-monitor-col .tel-val { font-size: 12.5px; }
+    .rc-monitor-col .tel-note { font-size: 10.5px; }
+    .rc-monitor-col .grid-6 { gap: 6px; }
+    .rc-monitor-col .kpi-card { padding: 7px 8px; }
+    .rc-monitor-col .kpi-val { font-size: 18px; }
+    .mon-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rc-seg-group {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: rgba(148,163,184,0.10); border: 1px solid var(--border, #252C37);
+      border-radius: 8px; padding: 2px;
+    }
+    .rc-seg-btn {
+      border: 0; background: transparent; color: var(--fg-2, #CBD5E1);
+      font-size: 11px; font-weight: 700; padding: 4px 7px; border-radius: 6px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .rc-seg-btn[data-active="true"] {
+      background: var(--high, #2DD4BF); color: #061015;
+    }
+
+    @media (max-width: 1100px) {
+      .rc-cockpit { grid-template-columns: 226px minmax(0, 1fr); gap: 8px; }
+      .rc-monitor-col .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .rc-monitor-col .telemetry-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 859px) {
+      .rc-cockpit { grid-template-columns: 1fr; }
+      .rc-monitor-col { order: -1; }
+      .rc-controls-col { position: static; }
+      .rc-controls-col .grid-4,
+      .rc-controls-col .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 540px) {
-      body { padding: 10px; }
-      .grid-2, .telemetry-bar { grid-template-columns: 1fr; }
-      .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .card-val, .kpi-val { font-size: 22px; }
+      body { padding: 8px; }
+      .rc-controls-col .grid-4,
+      .rc-controls-col .grid-2,
+      .rc-monitor-col .telemetry-bar { grid-template-columns: 1fr; }
+      .rc-monitor-col .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     #hover-popover {
       position: fixed; z-index: 9999; max-width: 310px; pointer-events: none;
@@ -527,83 +597,89 @@
   <main class="app">
     <header class="mon-topbar">
       <div class="mon-topbar-title">
-        <span>📈 Monitor Ventilatorio APRV · Regla Fija RC (Segundos Reales)</span>
+        <span>📈 Monitor Ventilatorio APRV · Cabina RC en Tiempo Real</span>
       </div>
       <div class="top-controls"></div>
     </header>
 
-    <!-- BLOQUE SUPERIOR: 4 PARÁMETROS APRV -->
-    <section class="grid-4" aria-label="Parámetros APRV">
-      <div class="card">
-        <div class="card-title t-high">P alta</div>
-        <div class="card-val" id="val-phigh">20</div>
-        <div class="card-sub">cmH2O · Presión superior</div>
-        <input id="in-phigh" type="range" min="10" max="40" step="1" value="20" aria-label="P alta" />
-      </div>
-
-      <div class="card">
-        <div class="card-title t-high">T alta</div>
-        <div class="card-val" id="val-thigh">5,0</div>
-        <div class="card-sub">s · Tiempo en presión alta</div>
-        <input id="in-thigh" type="range" min="0.5" max="8.0" step="0.1" value="5.0" aria-label="T alta" />
-      </div>
-
-      <div class="card">
-        <div class="card-title t-low">P baja</div>
-        <div class="card-val" id="val-plow">0</div>
-        <div class="card-sub">cmH2O · Presión de liberación</div>
-        <input id="in-plow" type="range" min="0" max="15" step="1" value="0" aria-label="P baja" />
-      </div>
-
-      <div class="card">
-        <div class="card-title t-low">T baja</div>
-        <div class="card-val" id="val-tlow">0,30</div>
-        <div class="card-sub">s · Duración de liberación</div>
-        <input id="in-tlow" type="range" min="0.10" max="2.50" step="0.05" value="0.30" aria-label="T baja" />
-      </div>
-    </section>
-
-    <!-- BLOQUE MEDIO: MECÁNICA PULMONAR (C y R) -->
-    <section class="grid-2" aria-label="Mecánica pulmonar">
-      <div class="card">
-        <div class="card-title t-mech">Distensibilidad (C)</div>
-        <div class="card-val" id="val-c">30</div>
-        <div class="card-sub">mL/cmH2O</div>
-        <input id="in-c" type="range" min="10" max="100" step="1" value="30" aria-label="Distensibilidad C" />
-      </div>
-
-      <div class="card">
-        <div class="card-title t-mech">Resistencia (R)</div>
-        <div class="card-val" id="val-r">35</div>
-        <div class="card-sub">cmH2O/L/s</div>
-        <input id="in-r" type="range" min="3" max="50" step="1" value="35" aria-label="Resistencia R" />
-      </div>
-    </section>
-
-    <!-- BLOQUE INFERIOR: MONITOR VENTILATORIO -->
-    <section class="monitor-card" aria-label="Monitor ventilatorio">
-      <div class="mon-header">
-        <div class="mon-title-wrap">
-          <div class="mon-title">Monitor ventilatorio</div>
-          <div class="mon-legend">
-            <span class="leg-item"><span class="leg-sq sq-high"></span>Paw circuito (P alta)</span>
-            <span class="leg-item"><span class="leg-sq" style="background:transparent;border-top:2px dashed #F43F5E;height:0;width:14px;border-radius:0;"></span>Palv real alveolar</span>
-            <span class="leg-item"><span class="leg-sq sq-low"></span>Liberación (T baja · retroceso elástico)</span>
-            <span class="leg-item"><span class="leg-sq" style="background:#818CF8;"></span>Volumen</span>
+    <!-- CABINA EN TIEMPO REAL: CONTROLES A LA IZQUIERDA + 3 CURVAS A LA DERECHA (CERO SCROLL!) -->
+    <div class="rc-cockpit">
+      <aside class="rc-controls-col" aria-label="Perillas APRV y Mecánica Pulmonar">
+        <section class="grid-4" aria-label="Parámetros APRV">
+          <div class="card">
+            <div class="rc-card-head"><span class="card-title t-high">P alta</span><span class="card-val" id="val-phigh">20</span></div>
+            <div class="card-sub">cmH₂O · Presión superior</div>
+            <input id="in-phigh" type="range" min="10" max="40" step="1" value="20" aria-label="P alta" />
           </div>
-        </div>
 
-        <div class="mon-controls">
-          <div class="scale-group" role="group" aria-label="Escala de tiempo fija">
-            <span>Escala tiempo:</span>
-            <button type="button" class="scale-btn" data-win="10" data-active="false">10 s</button>
-            <button type="button" class="scale-btn" data-win="16" data-active="true">16 s</button>
-            <button type="button" class="scale-btn" data-win="20" data-active="false">20 s</button>
-            <button type="button" class="scale-btn" data-win="24" data-active="false">24 s</button>
+          <div class="card">
+            <div class="rc-card-head"><span class="card-title t-high">T alta</span><span class="card-val" id="val-thigh">5,0</span></div>
+            <div class="card-sub">s · Tiempo en presión alta</div>
+            <input id="in-thigh" type="range" min="0.5" max="8.0" step="0.1" value="5.0" aria-label="T alta" />
           </div>
-          <button id="btn-anim" class="btn-anim" type="button" data-playing="true">⏸ Pausar</button>
-        </div>
-      </div>
+
+          <div class="card">
+            <div class="rc-card-head"><span class="card-title t-low">P baja</span><span class="card-val" id="val-plow">0</span></div>
+            <div class="card-sub">cmH₂O · Presión de liberación</div>
+            <input id="in-plow" type="range" min="0" max="15" step="1" value="0" aria-label="P baja" />
+          </div>
+
+          <div class="card">
+            <div class="rc-card-head"><span class="card-title t-low">T baja</span><span class="card-val" id="val-tlow">0,30</span></div>
+            <div class="card-sub">s · Duración de liberación</div>
+            <input id="in-tlow" type="range" min="0.10" max="2.50" step="0.05" value="0.30" aria-label="T baja" />
+          </div>
+        </section>
+
+        <section class="grid-2" aria-label="Mecánica pulmonar">
+          <div class="card">
+            <div class="rc-card-head"><span class="card-title t-mech">Distensibilidad (C)</span><span class="card-val" id="val-c">30</span></div>
+            <div class="card-sub">mL/cmH₂O</div>
+            <input id="in-c" type="range" min="10" max="100" step="1" value="30" aria-label="Distensibilidad C" />
+          </div>
+
+          <div class="card">
+            <div class="rc-card-head"><span class="card-title t-mech">Resistencia (R)</span><span class="card-val" id="val-r">35</span></div>
+            <div class="card-sub">cmH₂O/L/s</div>
+            <input id="in-r" type="range" min="3" max="50" step="1" value="35" aria-label="Resistencia R" />
+          </div>
+        </section>
+      </aside>
+
+      <div class="rc-monitor-col">
+        <!-- MONITOR VENTILATORIO (3 CURVAS SINCRONIZADAS) -->
+        <section class="monitor-card" aria-label="Monitor ventilatorio">
+          <div class="mon-header">
+            <div class="mon-title-wrap">
+              <div class="mon-title">Monitor ventilatorio</div>
+              <div class="mon-legend">
+                <span class="leg-item"><span class="leg-sq sq-high"></span>Paw (vía aérea)</span>
+                <span class="leg-item"><span class="leg-sq" style="background:transparent;border-top:2px dashed #F43F5E;height:0;width:14px;border-radius:0;"></span>Palv real</span>
+                <span class="leg-item"><span class="leg-sq sq-low"></span>T baja (Flujo)</span>
+                <span class="leg-item"><span class="leg-sq" style="background:#818CF8;"></span>Volumen</span>
+              </div>
+            </div>
+
+            <div class="mon-controls">
+              <button id="btn-anim" class="btn-anim" type="button" data-playing="true">⏸ Frenar</button>
+              <div class="rc-seg-group" role="group" aria-label="Modo de movimiento">
+                <button type="button" class="rc-seg-btn rc-mot-btn" data-mot="scroll" data-active="true">◀ Onda</button>
+                <button type="button" class="rc-seg-btn rc-mot-btn" data-mot="sweep" data-active="false">↦ Barrido</button>
+              </div>
+              <div class="rc-seg-group" role="group" aria-label="Velocidad en el tiempo">
+                <button type="button" class="rc-seg-btn rc-spd-btn" data-spd="0.25" data-active="false">0.25×</button>
+                <button type="button" class="rc-seg-btn rc-spd-btn" data-spd="0.5" data-active="false">0.5×</button>
+                <button type="button" class="rc-seg-btn rc-spd-btn" data-spd="1" data-active="true">1×</button>
+                <button type="button" class="rc-seg-btn rc-spd-btn" data-spd="2" data-active="false">2×</button>
+              </div>
+              <div class="scale-group" role="group" aria-label="Escala de tiempo fija">
+                <button type="button" class="scale-btn" data-win="10" data-active="false">10s</button>
+                <button type="button" class="scale-btn" data-win="16" data-active="true">16s</button>
+                <button type="button" class="scale-btn" data-win="20" data-active="false">20s</button>
+                <button type="button" class="scale-btn" data-win="24" data-active="false">24s</button>
+              </div>
+            </div>
+          </div>
 
       <!-- BARRA COMPACTA DE TELEMETRÍA CLÍNICA EN VIVO -->
       <div class="telemetry-bar" aria-label="Telemetría clínica en tiempo real">
@@ -698,6 +774,8 @@
         <div class="kpi-sub">cmH2O · estimada</div>
       </div>
     </section>
+      </div><!-- /.rc-monitor-col -->
+    </div><!-- /.rc-cockpit -->
 
     <!-- BLOQUE 5: INTERPRETACIÓN FISIOLÓGICA EN TIEMPO REAL -->
     <section class="interp-card" aria-label="Interpretación fisiológica">
@@ -776,9 +854,12 @@
     tLow: 0.30,     // s (0.10..2.50)
     C: 30,          // mL/cmH2O (10..100)
     R: 35,          // cmH2O/L/s (3..50)
-    windowSec: 16,  // Escala FIJA en segundos reales (10, 16 o 24 s; defecto 16 s)
+    windowSec: 16,  // Escala FIJA en segundos reales (10, 16, 20 o 24 s; defecto 16 s)
     playing: true,
-    cursorSec: 0    // Posición real en segundos (1 s reloj = 1 s en regla X!)
+    motion: 'scroll', // 'scroll' (onda continua ◀) | 'sweep' (barrido UCI ↦)
+    speed: 1.0,       // 0.25 | 0.5 | 1 | 2
+    cursorSec: 0,     // Posición real en barrido UCI
+    scrollSec: 0      // Tiempo acumulado en onda continua hacia la izquierda
   };
 
   // Última geometría calculada (para auditoría exacta en píxeles)
@@ -866,11 +947,36 @@
     return { ctx, w, h };
   }
 
-  // Grilla vertical FIJA cada 1 s (tenue) y cada 2 s (marcada + etiqueta "0 s, 2 s... 16 s")
-  // JAMÁS se mueve al arrastrar sliders!
+  // Evaluador puntual RC exacto (usado tanto en Onda continua ◀ como en Barrido UCI ↦)
+  function evalRC(m, s) {
+    const tm = ((s % m.tCycle) + m.tCycle) % m.tCycle;
+    const inHigh = tm < m.tHigh;
+    const riseT = Math.min(0.10, m.tHigh * 0.25);
+    const paw = inHigh
+      ? (tm < riseT ? m.pLow + (m.pHigh - m.pLow) * (tm / Math.max(0.01, riseT)) : m.pHigh)
+      : m.pLow;
+    const palv = inHigh
+      ? m.pHigh - (m.pHigh - m.pAlvLow) * Math.exp(-tm / m.tau)
+      : m.pLow + (m.pAlvHigh - m.pLow) * Math.exp(-(tm - m.tHigh) / m.tau);
+    let flow = inHigh
+      ? ((m.pHigh - m.pAlvLow) / m.R) * Math.exp(-tm / m.tau) * 60.0
+      : -((m.pAlvHigh - m.pLow) / m.R) * Math.exp(-(tm - m.tHigh) / m.tau) * 60.0;
+    if (window.VMClinicalSuite && window.VMClinicalSuite.state.asyncType !== 'none') {
+      const mod = window.VMClinicalSuite.modifySample(
+        { paw, flow, vol: m.C_mL * palv, pmus: 0 },
+        { breathT: tm, ti: m.tHigh, te: m.tLow, tCycle: m.tCycle, mode: 'APRV', isAprv: true }
+      );
+      flow = mod.flow;
+    }
+    const vol = m.C_mL * palv;
+    return { tm, inHigh, paw, palv, flow, vol };
+  }
+
+  // Grilla vertical FIJA cada 1 s (tenue) y cada 2 s (marcada)
   function drawFixedTimeGrid(ctx, winSec, padL, padT, pw, ph) {
     const mapX = s => padL + (s / winSec) * pw;
     const majorStep = winSec >= 24 ? 4 : 2;
+    const isScroll = state.motion === 'scroll';
     ctx.save();
     ctx.font = '500 10.5px Inter, system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -886,18 +992,34 @@
       ctx.stroke();
       if (isMajor) {
         ctx.fillStyle = '#7C8798';
-        ctx.fillText(`${s} s`, x, padT + ph + 5);
+        ctx.fillText(isScroll ? `-${winSec - s} s` : `${s} s`, x, padT + ph + 5);
       }
     }
     ctx.restore();
   }
 
   // Franjas verticales ámbar traslúcidas durante cada Liberación (T baja)
-  // Ancho exacto en píxeles = (tLow / winSec) * pw -> INVARIANTE al mover T alta!
   function drawReleaseBands(ctx, m, padL, padT, pw, ph, recordGeom = false) {
     const pxPerSec = pw / m.winSec;
     const mapX = t => padL + t * pxPerSec;
-    ctx.fillStyle = 'rgba(245, 158, 11, 0.11)';
+    const isScroll = state.motion === 'scroll';
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+
+    if (isScroll) {
+      for (let px = 0; px <= pw; px += 2) {
+        const s = (px / pw) * m.winSec + state.scrollSec;
+        if ((((s % m.tCycle) + m.tCycle) % m.tCycle) >= m.tHigh) {
+          ctx.fillRect(padL + px, padT, 2.5, ph);
+        }
+      }
+      if (recordGeom) {
+        lastGeom.plotWidthPx = pw;
+        lastGeom.pxPerSec = pxPerSec;
+        lastGeom.firstReleaseWidthPx = Number((m.tLow * pxPerSec).toFixed(3));
+        lastGeom.windowSec = m.winSec;
+      }
+      return;
+    }
 
     let recorded = false;
     for (let k = 0; k * m.tCycle < m.winSec; k++) {
@@ -921,46 +1043,73 @@
     }
   }
 
-  function drawSweepCursor(ctx, winSec, padL, padT, pw, ph) {
-    if (!state.playing) return;
-    const x = padL + ((state.cursorSec % winSec) / winSec) * pw;
+  function drawSweepCursor(ctx, winSec, padL, padT, pw, ph, dotY, dotColor, dot2Y, dot2Color) {
     ctx.save();
+    if (state.motion === 'scroll') {
+      const rx = padL + pw - 3;
+      if (typeof dotY === 'number') {
+        ctx.fillStyle = dotColor || '#38BDF8';
+        ctx.beginPath(); ctx.arc(rx, dotY, 4.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      if (typeof dot2Y === 'number') {
+        ctx.fillStyle = dot2Color || '#F43F5E';
+        ctx.beginPath(); ctx.arc(rx, dot2Y, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    const x = padL + ((state.cursorSec % winSec) / winSec) * pw;
+    const wipeW = Math.max(12, (0.65 / winSec) * pw);
+    const wipeEnd = Math.min(padL + pw - 1, x + wipeW);
+    if (wipeEnd > x) {
+      ctx.fillStyle = 'rgba(8, 10, 13, 0.88)';
+      ctx.fillRect(x + 1, padT + 1, wipeEnd - x, ph - 2);
+    }
     ctx.beginPath();
-    ctx.setLineDash([5, 5]);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.6;
     ctx.moveTo(x, padT);
     ctx.lineTo(x, padT + ph);
     ctx.stroke();
+    if (typeof dotY === 'number') {
+      ctx.fillStyle = dotColor || '#38BDF8';
+      ctx.beginPath(); ctx.arc(x, dotY, 4.4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    if (typeof dot2Y === 'number') {
+      ctx.fillStyle = dot2Color || '#F43F5E';
+      ctx.beginPath(); ctx.arc(x, dot2Y, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.stroke();
+    }
     ctx.restore();
   }
 
   // =========================================================================
-  // 4. GRÁFICO SUPERIOR: PRESIÓN (cmH2O) — EJE X FIJO EN SEGUNDOS REALES
+  // 4. GRÁFICO SUPERIOR: PRESIÓN (cmH2O) — ONDA CONTINUA ◀ O BARRIDO UCI ↦
   // =========================================================================
   function drawPressure(m) {
     const { ctx, w, h } = prepCanvas(document.getElementById('cv-paw'));
     ctx.fillStyle = '#080A0D';
     ctx.fillRect(0, 0, w, h);
 
-    const padL = 46, padR = 16, padT = 22, padB = 22;
+    const padL = 46, padR = 14, padT = 20, padB = 20;
     const pw = w - padL - padR;
     const ph = h - padT - padB;
+    const isScroll = state.motion === 'scroll';
+    const tOffset = isScroll ? state.scrollSec : 0;
 
     const pMax = m.pHigh > 32 ? Math.ceil((m.pHigh + 5) / 5) * 5 : 35;
     const mapX = t => padL + (t / m.winSec) * pw;
     const mapY = p => padT + ph - (Math.max(0, Math.min(pMax, p)) / pMax) * ph;
 
-    // 1) Franjas ámbar de Liberación (mide y guarda el ancho exacto en píxeles)
     drawReleaseBands(ctx, m, padL, padT, pw, ph, true);
-
-    // 2) Grilla vertical FIJA (1 s / 2 s) que NUNCA se mueve
     drawFixedTimeGrid(ctx, m.winSec, padL, padT, pw, ph);
 
-    // 3) Grilla horizontal + eje Y (0, 10, 20, 30...)
     const ticks = [0, 10, 20, 30];
     if (pMax >= 40) ticks.push(40);
-    ctx.font = '500 11px Inter, system-ui, sans-serif';
+    ctx.font = '500 10.5px Inter, system-ui, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ticks.forEach(tk => {
@@ -972,57 +1121,36 @@
       ctx.lineTo(padL + pw, y);
       ctx.stroke();
       ctx.fillStyle = '#7C8798';
-      ctx.fillText(String(tk), padL - 8, y);
+      ctx.fillText(String(tk), padL - 7, y);
     });
 
-    // 4) Onda Paw de vía aérea anclada en t = 0 s (con rampa Rise Time suave de 0,10 s al subir)
+    const samples = Math.max(240, Math.round(pw));
     ctx.save();
     ctx.beginPath();
     ctx.strokeStyle = '#38BDF8';
     ctx.lineWidth = 2.2;
     ctx.lineJoin = 'round';
-
-    const yH = mapY(m.pHigh);
-    const yL = mapY(m.pLow);
-    const riseT = Math.min(0.10, m.tHigh * 0.25);
-    ctx.moveTo(mapX(0), yH);
-    for (let k = 0; k * m.tCycle < m.winSec; k++) {
-      const t0 = k * m.tCycle;
-      const tDrop = Math.min(m.winSec, t0 + m.tHigh);
-      const tRise = Math.min(m.winSec, (k + 1) * m.tCycle);
-      if (k > 0) {
-        ctx.lineTo(mapX(Math.min(m.winSec, t0 + riseT)), yH);
-      }
-      ctx.lineTo(mapX(tDrop), yH);
-      if (tDrop < m.winSec) {
-        ctx.lineTo(mapX(tDrop), yL);
-        ctx.lineTo(mapX(tRise), yL);
-      }
+    for (let i = 0; i <= samples; i++) {
+      const t = (i / samples) * m.winSec;
+      const pt = evalRC(m, t + tOffset);
+      const x = mapX(t), y = mapY(pt.paw);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
 
-    // 4B) Curva Palv REAL dentro del alvéolo (punteada coral: demuestra retroceso elástico y re-expansión progresiva!)
     ctx.beginPath();
     ctx.strokeStyle = '#F43F5E';
     ctx.setLineDash([6, 3]);
     ctx.lineWidth = 2.1;
-    const samples = Math.max(240, Math.round(pw));
     for (let i = 0; i <= samples; i++) {
       const t = (i / samples) * m.winSec;
-      const tm = t % m.tCycle;
-      let palv;
-      if (tm < m.tHigh) {
-        palv = m.pHigh - (m.pHigh - m.pAlvLow) * Math.exp(-tm / m.tau);
-      } else {
-        palv = m.pLow + (m.pAlvHigh - m.pLow) * Math.exp(-(tm - m.tHigh) / m.tau);
-      }
-      const x = mapX(t), y = mapY(palv);
+      const pt = evalRC(m, t + tOffset);
+      const x = mapX(t), y = mapY(pt.palv);
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Línea tenue de Palv residual mínima
     ctx.beginPath();
     ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
     ctx.setLineDash([3, 4]);
@@ -1033,80 +1161,42 @@
     ctx.setLineDash([]);
     ctx.restore();
 
-    // 5) Etiquetas dinámicas ANTI-SOLAPAMIENTO (incluso cuando T alta = 1,0 s!)
-    const xDrop1 = mapX(Math.min(m.winSec, m.tHigh));
-    const xRise1 = mapX(Math.min(m.winSec, m.tCycle));
-    const highPx = xDrop1 - padL;
-    const relPx  = xRise1 - xDrop1;
+    ctx.font = '600 11px Inter, system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#2DD4BF';
+    ctx.fillText(`P alta ${m.pHigh} · T alta ${fmtEs(m.tHigh, 1)} s`, padL + 4, 10);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#F59E0B';
+    ctx.fillText(`P baja ${m.pLow} · T baja ${fmtEs(m.tLow, 2)} s`, padL + pw - 4, 10);
 
-    ctx.font = '600 11.5px Inter, system-ui, sans-serif';
-    ctx.textBaseline = 'bottom';
-
-    // Encima del primer escalón: si es ancho muestra "P alta XX" + "T alta: X,X s" separados;
-    // si es angosto (ej. 1,0 s) los compacta sin jamás pisarse!
-    const lblYTop = Math.max(padT + 12, yH - 5);
-    if (highPx >= 175) {
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#2DD4BF';
-      ctx.fillText(`P alta ${m.pHigh}`, padL + 6, lblYTop);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#E2E8F0';
-      ctx.fillText(`T alta: ${fmtEs(m.tHigh, 1)} s`, padL + highPx * 0.52, lblYTop);
-    } else {
-      // Etiqueta combinada limpia pegada a la izquierda sin colisión
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#2DD4BF';
-      ctx.fillText(`P alta ${m.pHigh} · T alta ${fmtEs(m.tHigh, 1)} s`, padL + 6, Math.max(padT - 3, lblYTop - 1));
-    }
-
-    // Etiqueta "↔ T baja" encima de la primera franja ámbar (si hay espacio, si no desplazada arriba)
-    if (m.tHigh < m.winSec) {
-      const relMidX = (xDrop1 + xRise1) * 0.5;
-      const safeRelX = Math.min(padL + pw - 36, Math.max(padL + 160, relMidX));
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = '#F59E0B';
-      ctx.font = '600 11px Inter, system-ui, sans-serif';
-      const relTxt = relPx >= 86 ? `↔ T baja (${fmtEs(m.tLow, 2)} s)` : '↔ T baja';
-      ctx.fillText(relTxt, highPx >= 175 ? Math.min(padL + pw - 42, Math.max(padL + 42, relMidX)) : safeRelX, padT + 4);
-
-      // Etiqueta "P baja X" en la base de la primera liberación sin pisar el borde izquierdo
-      ctx.textAlign = relPx >= 56 ? 'center' : 'left';
-      ctx.textBaseline = 'bottom';
-      ctx.fillStyle = '#F59E0B';
-      const pLowX = relPx >= 56 ? relMidX : Math.min(padL + pw - 52, xDrop1 + 4);
-      ctx.fillText(`P baja ${m.pLow}`, pLowX, Math.min(padT + ph - 3, yL - 3));
-    }
-
-    // 6) Cursor de barrido punteado a velocidad de reloj real (1 s = 1 s)
-    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
+    const livePt = evalRC(m, isScroll ? (m.winSec + tOffset) : (state.cursorSec % m.winSec));
+    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph, mapY(livePt.paw), '#38BDF8', mapY(livePt.palv), '#F43F5E');
   }
 
   // =========================================================================
-  // 5. GRÁFICO INFERIOR: FLUJO (L/min) — EJE X FIJO + AUTO-ESCALA Y DINÁMICA
+  // 5. GRÁFICO MEDIO: FLUJO (L/min) — ONDA CONTINUA ◀ O BARRIDO UCI ↦
   // =========================================================================
   function drawFlow(m) {
     const { ctx, w, h } = prepCanvas(document.getElementById('cv-flow'));
     ctx.fillStyle = '#080A0D';
     ctx.fillRect(0, 0, w, h);
 
-    const padL = 46, padR = 16, padT = 14, padB = 22;
+    const padL = 46, padR = 14, padT = 12, padB = 20;
     const pw = w - padL - padR;
     const ph = h - padT - padB;
+    const isScroll = state.motion === 'scroll';
+    const tOffset = isScroll ? state.scrollSec : 0;
 
     const fMax = m.flowMaxScale;
     const mapX = t => padL + (t / m.winSec) * pw;
     const mapY = f => padT + ph * 0.5 - (f / fMax) * (ph * 0.43);
 
-    // 1) Franjas ámbar sincronizadas exactamente con Presión
     drawReleaseBands(ctx, m, padL, padT, pw, ph, false);
-
-    // 2) Grilla vertical FIJA (1 s / 2 s) sincronizada con Presión
     drawFixedTimeGrid(ctx, m.winSec, padL, padT, pw, ph);
 
-    // 3) Grilla horizontal simétrica dinámica
     const yTicks = [fMax, Math.round(fMax / 2), 0, -Math.round(fMax / 2), -fMax];
-    ctx.font = '500 11px Inter, system-ui, sans-serif';
+    ctx.font = '500 10.5px Inter, system-ui, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     yTicks.forEach(tk => {
@@ -1119,123 +1209,52 @@
       ctx.stroke();
       if (tk === fMax || tk === 0 || tk === -fMax) {
         ctx.fillStyle = tk === 0 ? '#CBD5E1' : '#7C8798';
-        ctx.fillText(String(tk), padL - 8, y);
+        ctx.fillText(String(tk), padL - 7, y);
       }
     });
 
-    // 4) Curva de flujo RC exacta para todos los ciclos que entren en la regla fija de winSec segundos
+    const samples = Math.max(260, Math.round(pw));
     ctx.save();
     ctx.beginPath();
     ctx.strokeStyle = '#F97316';
     ctx.lineWidth = 2.2;
     ctx.lineJoin = 'round';
-
-    const ptsPerSec = 28;
-    let firstPt = true;
-    for (let k = 0; k * m.tCycle < m.winSec; k++) {
-      const t0 = k * m.tCycle;
-      const tHighEnd = Math.min(m.winSec, t0 + m.tHigh);
-      const tLowEnd  = Math.min(m.winSec, (k + 1) * m.tCycle);
-
-      const nH = Math.max(10, Math.round((tHighEnd - t0) * ptsPerSec));
-      for (let i = 0; i <= nH; i++) {
-        const dt = (i / nH) * (tHighEnd - t0);
-        let fl = ((m.pHigh - m.pAlvLow) / m.R) * Math.exp(-dt / m.tau) * 60.0;
-        if (window.VMClinicalSuite && window.VMClinicalSuite.state.asyncType !== 'none') {
-          const s = window.VMClinicalSuite.modifySample({ paw: m.pHigh, flow: fl, vol: 0, pmus: 0 }, { breathT: dt, ti: m.tHigh, te: m.tLow, tCycle: m.tCycle, mode: 'APRV', isAprv: true });
-          fl = s.flow;
-        }
-        const x = mapX(t0 + dt), y = mapY(fl);
-        if (firstPt) { ctx.moveTo(x, y); firstPt = false; } else ctx.lineTo(x, y);
-      }
-
-      if (tHighEnd < m.winSec) {
-        const nL = Math.max(12, Math.round((tLowEnd - tHighEnd) * ptsPerSec));
-        for (let i = 0; i <= nL; i++) {
-          const dt = (i / nL) * (tLowEnd - tHighEnd);
-          let fl = -((m.pAlvHigh - m.pLow) / m.R) * Math.exp(-dt / m.tau) * 60.0;
-          if (window.VMClinicalSuite && window.VMClinicalSuite.state.asyncType !== 'none') {
-            const s = window.VMClinicalSuite.modifySample({ paw: m.pLow, flow: fl, vol: 0, pmus: 0 }, { breathT: m.tHigh + dt, ti: m.tHigh, te: m.tLow, tCycle: m.tCycle, mode: 'APRV', isAprv: true });
-            fl = s.flow;
-          }
-          ctx.lineTo(mapX(tHighEnd + dt), mapY(fl));
-        }
-        if (tLowEnd < m.winSec) {
-          ctx.lineTo(mapX(tLowEnd), mapY(m.peakInspFlow));
-        }
-      }
+    for (let i = 0; i <= samples; i++) {
+      const t = (i / samples) * m.winSec;
+      const pt = evalRC(m, t + tOffset);
+      const x = mapX(t), y = mapY(pt.flow);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
     ctx.restore();
-    if (window.VMClinicalSuite && window.VMClinicalSuite.drawAsynchronyOverlay) {
-      window.VMClinicalSuite.drawAsynchronyOverlay(ctx, w, h);
-    }
 
-    // 5) Círculo didáctico con flecha ↓ señalando el pico espiratorio negativo del primer T baja
-    if (m.tHigh < m.winSec && Math.abs(m.peakExpFlow) > 1) {
-      const xPeak = mapX(m.tHigh);
-      const yPeak = mapY(m.peakExpFlow);
-      const bx = xPeak - padL > 26 ? xPeak - 15 : xPeak + 15;
-      const by = Math.min(padT + ph - 13, Math.max(padT + 13, yPeak - 4));
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(bx, by, 10, 0, Math.PI * 2);
-      ctx.fillStyle = '#0D1016';
-      ctx.fill();
-      ctx.strokeStyle = '#94A3B8';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 11.5px Inter, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('↓', bx, by + 0.5);
-
-      // Punto de corte al terminar la primera liberación
-      if (m.tCycle < m.winSec) {
-        const xCut = mapX(m.tCycle);
-        const yCut = mapY(m.endExpFlow);
-        ctx.beginPath();
-        ctx.arc(xCut, yCut, 4, 0, Math.PI * 2);
-        ctx.fillStyle = m.cutPct >= 50 && m.cutPct <= 78 ? '#2DD4BF' : (m.cutPct < 10 ? '#F87171' : '#F59E0B');
-        ctx.fill();
-        ctx.strokeStyle = '#080A0D';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // 6) Cursor de barrido punteado a velocidad de reloj real (1 s = 1 s)
-    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
+    const livePt = evalRC(m, isScroll ? (m.winSec + tOffset) : (state.cursorSec % m.winSec));
+    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph, mapY(livePt.flow), '#F97316');
   }
 
   // =========================================================================
-  // 5B. GRÁFICO 3: VOLUMEN SOBRE REFERENCIA (mL) — CURVA MORADA SINCRONIZADA
+  // 5B. GRÁFICO 3: VOLUMEN SOBRE REFERENCIA (mL) — ONDA CONTINUA ◀ O BARRIDO ↦
   // =========================================================================
   function drawVolume(m) {
     const { ctx, w, h } = prepCanvas(document.getElementById('cv-vol'));
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#080A0D';
+    ctx.fillRect(0, 0, w, h);
 
-    const padL = 50, padR = 16, padT = 14, padB = 22;
+    const padL = 46, padR = 14, padT = 12, padB = 20;
     const pw = w - padL - padR;
     const ph = h - padT - padB;
+    const isScroll = state.motion === 'scroll';
+    const tOffset = isScroll ? state.scrollSec : 0;
 
     const vMax = m.volMaxScale;
     const mapX = t => padL + (t / m.winSec) * pw;
     const mapY = v => padT + ph - (Math.max(0, v) / vMax) * ph;
 
-    // 1) Franjas ámbar de T baja idénticas a Presión y Flujo
     drawReleaseBands(ctx, m, padL, padT, pw, ph, false);
-
-    // 2) Grilla vertical FIJA (1 s / 2 s) con regla "0 s, 2 s ... 16 s"
     drawFixedTimeGrid(ctx, m.winSec, padL, padT, pw, ph);
 
-    // 3) Grilla horizontal dinámica (0, mitad, vMax)
     const yTicks = [0, Math.round(vMax / 2), vMax];
-    ctx.font = '500 11px Inter, system-ui, sans-serif';
+    ctx.font = '500 10.5px Inter, system-ui, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     yTicks.forEach(tk => {
@@ -1248,11 +1267,10 @@
       ctx.stroke();
       if (tk === 0 || tk === vMax) {
         ctx.fillStyle = tk === 0 ? '#CBD5E1' : '#A5B4FC';
-        ctx.fillText(String(tk), padL - 8, y);
+        ctx.fillText(String(tk), padL - 7, y);
       }
     });
 
-    // 4) Línea de referencia punteada para Volumen Residual / Reclutado (si hay Auto-PEEP >= 1 cmH2O)
     if (m.autoPeep >= 1.0 && m.volMin > 15) {
       const yRes = mapY(m.volMin);
       ctx.save();
@@ -1265,51 +1283,30 @@
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#A5B4FC';
-      ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+      ctx.font = '600 10px Inter, system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(`Vol. retenido fin T baja: ${Math.round(m.volMin)} mL`, padL + pw - 6, yRes - 3);
+      ctx.fillText(`Vol. retenido: ${Math.round(m.volMin)} mL`, padL + pw - 6, yRes - 2);
       ctx.restore();
     }
 
-    // 5) Curva continua exponencial V(t) = C_mL * Palv(t) en morado vibrante (#818CF8 / #7C6CF6)
+    const samples = Math.max(240, Math.round(pw));
     ctx.save();
     ctx.beginPath();
     ctx.strokeStyle = '#818CF8';
     ctx.lineWidth = 2.2;
     ctx.lineJoin = 'round';
-
-    const ptsPerSec = 28;
-    let firstPt = true;
-    for (let k = 0; k * m.tCycle < m.winSec; k++) {
-      const t0 = k * m.tCycle;
-      const tHighEnd = Math.min(m.winSec, t0 + m.tHigh);
-      const tLowEnd  = Math.min(m.winSec, (k + 1) * m.tCycle);
-
-      const nH = Math.max(10, Math.round((tHighEnd - t0) * ptsPerSec));
-      for (let i = 0; i <= nH; i++) {
-        const dt = (i / nH) * (tHighEnd - t0);
-        const pAlv = m.pHigh - (m.pHigh - m.pAlvLow) * Math.exp(-dt / m.tau);
-        const vol = m.C_mL * pAlv;
-        const x = mapX(t0 + dt), y = mapY(vol);
-        if (firstPt) { ctx.moveTo(x, y); firstPt = false; } else ctx.lineTo(x, y);
-      }
-
-      if (tHighEnd < m.winSec) {
-        const nL = Math.max(12, Math.round((tLowEnd - tHighEnd) * ptsPerSec));
-        for (let i = 0; i <= nL; i++) {
-          const dt = (i / nL) * (tLowEnd - tHighEnd);
-          const pAlv = m.pLow + (m.pAlvHigh - m.pLow) * Math.exp(-dt / m.tau);
-          const vol = m.C_mL * pAlv;
-          ctx.lineTo(mapX(tHighEnd + dt), mapY(vol));
-        }
-      }
+    for (let i = 0; i <= samples; i++) {
+      const t = (i / samples) * m.winSec;
+      const pt = evalRC(m, t + tOffset);
+      const x = mapX(t), y = mapY(pt.vol);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
     ctx.restore();
 
-    // 6) Cursor de barrido punteado sincronizado (1 s = 1 s)
-    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph);
+    const livePt = evalRC(m, isScroll ? (m.winSec + tOffset) : (state.cursorSec % m.winSec));
+    drawSweepCursor(ctx, m.winSec, padL, padT, pw, ph, mapY(livePt.vol), '#818CF8');
   }
 
   // =========================================================================
@@ -1460,18 +1457,38 @@
 
   function tick(ts) {
     if (!state.playing) return;
-    const dt = Math.min(0.05, (ts - lastTs) / 1000.0);
+    const dt = Math.min(0.05, (ts - lastTs) / 1000.0) * state.speed;
     lastTs = ts;
-    // VELOCIDAD FÍSICA REAL: 1 segundo de reloj = 1 segundo exacto en la regla del eje X!
     state.cursorSec = (state.cursorSec + dt) % state.windowSec;
+    state.scrollSec += dt;
     render();
     rafId = requestAnimationFrame(tick);
   }
 
+  document.querySelectorAll('.rc-mot-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.motion = btn.dataset.mot === 'sweep' ? 'sweep' : 'scroll';
+      document.querySelectorAll('.rc-mot-btn').forEach(b => {
+        b.dataset.active = (b.dataset.mot === state.motion) ? 'true' : 'false';
+      });
+      render();
+    });
+  });
+
+  document.querySelectorAll('.rc-spd-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.speed = Number(btn.dataset.spd) || 1.0;
+      document.querySelectorAll('.rc-spd-btn').forEach(b => {
+        b.dataset.active = (Math.abs(Number(b.dataset.spd) - state.speed) < 0.01) ? 'true' : 'false';
+      });
+      render();
+    });
+  });
+
   btnAnim.addEventListener('click', () => {
     state.playing = !state.playing;
     btnAnim.dataset.playing = state.playing ? 'true' : 'false';
-    btnAnim.textContent = state.playing ? '⏸ Pausar' : '▶ Animar ciclo';
+    btnAnim.textContent = state.playing ? '⏸ Frenar' : '▶ Mover';
     if (state.playing) {
       lastTs = performance.now();
       rafId = requestAnimationFrame(tick);
@@ -1557,13 +1574,14 @@
   window.__VM_SUITE_ADAPTER = {
     kind: 'aprv',
     getMetrics() {
-      const m = solvePeriodicRC();
+      const m = solvePeriodicRC(state);
+      const frRel = m.rr || 10;
       return {
         C: state.C, R: state.R, peep: state.pLow, autoPeep: m.pAlvLow || 0,
         ppeak: state.pHigh, pplat: m.pAlvHigh || state.pHigh, dp: Math.max(1, (m.pAlvHigh || state.pHigh) - (m.pAlvLow || 0)),
-        ve: (m.vtRelease * m.frRel) / 1000.0, rr: m.frRel, vte: m.vtRelease,
+        ve: (m.vtRelease * frRel) / 1000.0, rr: frRel, vte: m.vtRelease,
         spo2: Math.round(Math.min(99, Math.max(76, 82 + m.pMean * 0.65 - (m.cutPct < 30 ? 8 : 0)))),
-        paco2: Math.round(Math.max(28, Math.min(75, 40 * (6.5 / Math.max(2.5, (m.vtRelease * m.frRel) / 1000.0))))),
+        paco2: Math.round(Math.max(28, Math.min(75, 40 * (6.5 / Math.max(2.5, (m.vtRelease * frRel) / 1000.0))))),
         etco2: 36, fio2: 50, cutPct: m.cutPct, overdistCm: Math.max(0, state.pHigh - 30), pmus: 0
       };
     },

@@ -335,6 +335,94 @@
     updateWidget(item);
   }
 
+  // ==========================================================================
+  // SINGLE GLOBAL POINTER-LOCKED DRAG ENGINE (Tablet Finger + Stylus Safe!)
+  // - Strictly 1 active knob at a time across the entire page
+  // - Matches exact e.pointerId (palm rejection while using Apple Pencil/S-Pen)
+  // - Ignores stylus hover (e.buttons === 0 on pen/mouse immediately ends drag)
+  // - Cleans up on pointerup, pointercancel, lostpointercapture, blur, visibilitychange
+  // - Coalesces 120Hz/240Hz pen/touch events via rAF for buttery smooth response
+  // ==========================================================================
+  let activeDrag = null;
+
+  function endActiveDrag() {
+    if (!activeDrag) return;
+    try {
+      if (activeDrag.el) {
+        activeDrag.el.classList.remove('vm-dragging-active');
+        if (activeDrag.el.hasPointerCapture && activeDrag.el.hasPointerCapture(activeDrag.pointerId)) {
+          activeDrag.el.releasePointerCapture(activeDrag.pointerId);
+        }
+      }
+    } catch (_) {}
+    if (activeDrag.rafId) cancelAnimationFrame(activeDrag.rafId);
+    activeDrag = null;
+  }
+
+  function flushPendingDragValue() {
+    if (!activeDrag) return;
+    activeDrag.rafId = 0;
+    if (activeDrag.hasPending) {
+      const val = activeDrag.pendingVal;
+      activeDrag.hasPending = false;
+      const m = getMeta(activeDrag.item.input);
+      const snapped = snap(m, val);
+      if (Math.abs(snapped - m.val) > 1e-9) {
+        commitValue(activeDrag.item.input, snapped, activeDrag.item);
+      }
+    }
+  }
+
+  function scheduleDragValue(val) {
+    if (!activeDrag) return;
+    activeDrag.pendingVal = val;
+    activeDrag.hasPending = true;
+    if (!activeDrag.rafId) {
+      activeDrag.rafId = requestAnimationFrame(flushPendingDragValue);
+    }
+  }
+
+  window.addEventListener('pointermove', e => {
+    if (!activeDrag) return;
+    if (e.pointerId !== activeDrag.pointerId) return; // Palm rejection: ignore other fingers!
+    // Stylus Hover / Mouse released outside window guard: NEVER drag when no contact/button!
+    if (e.pointerType !== 'touch' && e.buttons === 0) {
+      endActiveDrag();
+      return;
+    }
+    e.preventDefault();
+    if (activeDrag.mode === 'bar') {
+      const r = activeDrag.el.getBoundingClientRect();
+      const f = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+      const m = getMeta(activeDrag.item.input);
+      scheduleDragValue(m.min + f * (m.max - m.min));
+    } else if (activeDrag.mode === 'drag') {
+      // Gentle dead-zone & tuned sensitivity so stylus doesn't feel hyper-sensitive
+      const pxPerStep = e.pointerType === 'pen' ? 11 : 9;
+      activeDrag.acc += (activeDrag.lastY - e.clientY);
+      activeDrag.lastY = e.clientY;
+      const steps = Math.trunc(activeDrag.acc / pxPerStep);
+      if (steps !== 0) {
+        activeDrag.acc -= steps * pxPerStep;
+        const m = getMeta(activeDrag.item.input);
+        const baseVal = activeDrag.hasPending ? activeDrag.pendingVal : m.val;
+        scheduleDragValue(baseVal + steps * m.step);
+      }
+    }
+  }, { passive: false });
+
+  window.addEventListener('pointerup', e => {
+    if (activeDrag && e.pointerId === activeDrag.pointerId) {
+      flushPendingDragValue();
+      endActiveDrag();
+    }
+  });
+  window.addEventListener('pointercancel', e => {
+    if (activeDrag && e.pointerId === activeDrag.pointerId) endActiveDrag();
+  });
+  window.addEventListener('blur', endActiveDrag);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endActiveDrag(); });
+
   function bindHostEvents(item) {
     const { input, host } = item;
     host.querySelectorAll('[data-vm-step]').forEach(btn => {
@@ -358,22 +446,23 @@
       });
     });
     host.querySelectorAll('[data-vm-drag]').forEach(el => {
-      let dragging = false, start = 0, acc = 0;
+      el.style.touchAction = 'none';
       el.addEventListener('pointerdown', e => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        e.stopPropagation();
         dismissHoverPopovers();
-        dragging = true; start = e.clientY; acc = 0;
+        endActiveDrag(); // Guarantee only 1 control active!
+        activeDrag = {
+          el, item, mode: 'drag', pointerId: e.pointerId, pointerType: e.pointerType,
+          lastY: e.clientY, acc: 0, rafId: 0, hasPending: false, pendingVal: 0
+        };
+        el.classList.add('vm-dragging-active');
         if (el.setPointerCapture) try { el.setPointerCapture(e.pointerId); } catch {}
       });
-      window.addEventListener('pointermove', e => {
-        if (!dragging) return;
-        acc += (start - e.clientY); start = e.clientY;
-        while (Math.abs(acc) >= 7) {
-          const m = getMeta(input);
-          commitValue(input, m.val + (acc > 0 ? m.step : -m.step), item);
-          acc += acc > 0 ? -7 : 7;
-        }
+      el.addEventListener('lostpointercapture', e => {
+        if (activeDrag && activeDrag.el === el && e.pointerId === activeDrag.pointerId) endActiveDrag();
       });
-      window.addEventListener('pointerup', () => { dragging = false; });
       el.addEventListener('wheel', e => {
         e.preventDefault();
         const m = getMeta(input);
@@ -381,20 +470,28 @@
       }, { passive: false });
     });
     host.querySelectorAll('[data-vm-bar]').forEach(bar => {
-      const setFromX = clientX => {
-        const r = bar.getBoundingClientRect();
-        const f = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
-        const m = getMeta(input);
-        commitValue(input, m.min + f * (m.max - m.min), item);
-      };
-      let down = false;
+      bar.style.touchAction = 'none';
       bar.addEventListener('pointerdown', e => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        e.stopPropagation();
         dismissHoverPopovers();
-        down = true; setFromX(e.clientX);
+        endActiveDrag(); // Guarantee only 1 control active!
+        activeDrag = {
+          el: bar, item, mode: 'bar', pointerId: e.pointerId, pointerType: e.pointerType,
+          rafId: 0, hasPending: false, pendingVal: 0
+        };
+        bar.classList.add('vm-dragging-active');
         if (bar.setPointerCapture) try { bar.setPointerCapture(e.pointerId); } catch {}
+        const r = bar.getBoundingClientRect();
+        const f = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+        const m = getMeta(input);
+        const snapped = snap(m, m.min + f * (m.max - m.min));
+        if (Math.abs(snapped - m.val) > 1e-9) commitValue(input, snapped, item);
       });
-      window.addEventListener('pointermove', e => { if (down) setFromX(e.clientX); });
-      window.addEventListener('pointerup', () => { down = false; });
+      bar.addEventListener('lostpointercapture', e => {
+        if (activeDrag && activeDrag.el === bar && e.pointerId === activeDrag.pointerId) endActiveDrag();
+      });
     });
   }
 
