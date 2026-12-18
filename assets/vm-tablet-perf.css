@@ -1,0 +1,384 @@
+/* ==========================================================================
+   VENTILACION MECANICA LAB — TABLET PERFORMANCE & ERGONOMICS ENGINE v1.0
+   - Zero-delay touch interaction (touch-action: manipulation)
+   - Safe-area aware retractable Clinical Bezel (uncovers waveforms on 768px)
+   - Touch-sized hit targets (>= 36-40px) on coarse/tablet screens
+   - Deduplicates redundant +/- steppers when Studio controls are active
+   - Touch-friendly [data-tip] pinned popover + Lab VM quick switcher
+   - Live Inspector (Modo Señalador) to hide/collapse/copy any UI zone
+   ========================================================================== */
+
+:root {
+  --vmt-safe-b: env(safe-area-inset-bottom, 0px);
+  --vmt-safe-t: env(safe-area-inset-top, 0px);
+  --vmt-bg: var(--card, #ffffff);
+  --vmt-fg: var(--foreground, #111827);
+  --vmt-muted: var(--muted-foreground, #64748b);
+  --vmt-border: var(--border, rgba(148, 163, 184, 0.35));
+  --vmt-accent: var(--primary, #0f766e);
+  --vmt-red: var(--error, #dc2626);
+}
+
+/* 1. Eliminate 300ms tap delay & ugly blue tap flash on iOS/Android */
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+button, select, input, a, [data-tip], .vcs-btn, .vm-st-btn, .vm-fillbar {
+  touch-action: manipulation;
+}
+/* Keep smooth GPU compositing on heavy live canvases */
+canvas {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* 2. Remove duplicated top +/- stepper buttons when Studio controls already include -/+ */
+html.vmt-dedup-steppers .step-btn[data-step] {
+  display: none !important;
+}
+html.vmt-dedup-steppers .ctrl-card,
+html.vmt-dedup-steppers [id^="tile-"] {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+/* 3. Retractable Clinical Bezel + iPadOS/Android Home Bar Safe Area */
+#vcs-bezel {
+  bottom: calc(8px + var(--vmt-safe-b)) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
+}
+#vcs-bezel.vmt-bezel-hidden {
+  transform: translate(-50%, calc(120% + var(--vmt-safe-b))) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.vmt-bezel-collapsed.vcs-enabled {
+  padding-bottom: calc(18px + var(--vmt-safe-b)) !important;
+}
+
+/* Compact corner pill to open/close Clinical Bezel in 1 tap */
+#vmt-bezel-fab {
+  position: fixed;
+  right: 12px;
+  bottom: calc(10px + var(--vmt-safe-b));
+  z-index: 9450;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--vmt-border);
+  background: var(--vmt-bg);
+  color: var(--vmt-fg);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+#vmt-bezel-fab:active { transform: scale(0.96); }
+#vmt-bezel-fab:hover { border-color: var(--vmt-accent); }
+#vmt-bezel-fab.vmt-has-alarm {
+  border-color: var(--vmt-red);
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.28);
+}
+#vmt-bezel-fab .vmt-fab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vmt-accent);
+  flex-shrink: 0;
+}
+#vmt-bezel-fab.vmt-has-alarm .vmt-fab-dot {
+  background: var(--vmt-red);
+  animation: vmt-blink 1s ease-in-out infinite;
+}
+@keyframes vmt-blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+/* Keep Alarm Banner compact & non-blocking when bezel is tucked away */
+body.vmt-bezel-collapsed #vcs-alarm-banner {
+  bottom: calc(10px + var(--vmt-safe-b)) !important;
+  left: 12px !important;
+  transform: none !important;
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  max-width: calc(100vw - 175px) !important;
+}
+
+/* 4. Tablet & Touch Screen Ergonomics (<= 1120px or coarse touch pointer) */
+@media (max-width: 1120px), (pointer: coarse) {
+  .vm-st-btn {
+    min-width: 34px !important;
+    min-height: 34px !important;
+    font-size: 15px !important;
+  }
+  .vm-fillbar {
+    min-height: 34px !important;
+  }
+  .vcs-btn {
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+  }
+  /* Prevent tiny 15px buttons like "Limpiar" or A/A+ from being impossible with finger */
+  button#btn-clear-trend,
+  button[id*="clear"],
+  .font-btn,
+  .txt-btn,
+  .ts-btn,
+  .view-tab,
+  .ana-tab {
+    min-height: 32px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+}
+
+/* 5. Compact Floating Utility Dock (Lab VM Switcher + Eco 30fps + Señalador + Ayuda ?) */
+#vmt-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+#vmt-toolbar.vmt-toolbar-float {
+  position: fixed;
+  top: calc(8px + var(--vmt-safe-t));
+  right: 10px;
+  z-index: 9350;
+  padding: 3px 5px;
+  border-radius: 999px;
+  background: var(--vmt-bg);
+  border: 1px solid var(--vmt-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+.vmt-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--vmt-border);
+  background: rgba(148, 163, 184, 0.10);
+  color: var(--vmt-fg);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.vmt-pill-btn:hover,
+.vmt-pill-btn[data-active="true"] {
+  border-color: var(--vmt-accent);
+  background: rgba(15, 118, 110, 0.16);
+  color: var(--vmt-accent);
+}
+@media (max-width: 1120px), (pointer: coarse) {
+  .vmt-pill-btn {
+    min-height: 34px;
+    padding: 5px 10px;
+  }
+}
+
+/* Quick Switcher & Settings Popover */
+#vmt-menu-pop {
+  position: fixed;
+  z-index: 9600;
+  width: min(310px, calc(100vw - 20px));
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--vmt-bg);
+  color: var(--vmt-fg);
+  border: 1.5px solid var(--vmt-border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-size: 12px;
+  display: none;
+}
+#vmt-menu-pop.open { display: block; }
+.vmt-sec-title {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vmt-muted);
+  margin: 6px 2px 6px;
+}
+.vmt-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--vmt-border);
+  margin-bottom: 6px;
+  cursor: pointer;
+  background: rgba(148, 163, 184, 0.06);
+}
+.vmt-toggle-row:hover { border-color: var(--vmt-accent); }
+.vmt-toggle-row b { font-size: 11.5px; display: block; }
+.vmt-toggle-row small { font-size: 10px; color: var(--vmt-muted); display: block; }
+.vmt-state-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--vmt-border);
+  flex-shrink: 0;
+}
+.vmt-state-tag.on {
+  background: var(--vmt-accent);
+  color: #ffffff;
+  border-color: var(--vmt-accent);
+}
+.vmt-nav-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.vmt-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  text-decoration: none;
+  color: var(--vmt-fg);
+  border: 1px solid transparent;
+  background: rgba(148, 163, 184, 0.07);
+  font-weight: 700;
+  font-size: 11.5px;
+}
+.vmt-nav-link:hover { border-color: var(--vmt-accent); }
+.vmt-nav-link.current {
+  border-color: var(--vmt-accent);
+  background: rgba(15, 118, 110, 0.14);
+  color: var(--vmt-accent);
+}
+.vmt-nav-link span { font-size: 10px; font-weight: 600; color: var(--vmt-muted); }
+
+/* 6. Touch Tooltip Card (replaces mouseover-only tooltips on touch tablets) */
+#vmt-touch-tip {
+  position: fixed;
+  z-index: 9700;
+  left: 50%;
+  bottom: calc(58px + var(--vmt-safe-b));
+  transform: translateX(-50%);
+  width: min(440px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--vmt-bg);
+  color: var(--vmt-fg);
+  border: 1.5px solid var(--vmt-accent);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.30);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  display: none;
+}
+#vmt-touch-tip.open { display: block; }
+#vmt-touch-tip .vmt-tt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+#vmt-touch-tip .vmt-tt-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--vmt-accent);
+}
+#vmt-touch-tip .vmt-tt-close {
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--vmt-border);
+  background: transparent;
+  color: var(--vmt-fg);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+#vmt-touch-tip .vmt-tt-body {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--vmt-fg);
+}
+
+/* Visual cue when Touch Help (?) mode is active */
+body.vmt-help-mode [data-tip] {
+  outline: 1.5px dashed var(--vmt-accent) !important;
+  outline-offset: 2px;
+  border-radius: 4px;
+  cursor: help !important;
+}
+
+/* 7. Live Inspector (Modo Señalador): tap any UI box to hide/collapse/copy */
+body.vmt-inspect-mode * {
+  cursor: crosshair !important;
+}
+.vmt-inspect-outline {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.18) !important;
+}
+.vmt-user-hidden {
+  display: none !important;
+}
+#vmt-inspect-bar {
+  position: fixed;
+  left: 50%;
+  top: calc(10px + var(--vmt-safe-t));
+  transform: translateX(-50%);
+  z-index: 9800;
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100vw - 20px);
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #111827;
+  color: #f8fafc;
+  border: 2px solid #f59e0b;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-size: 11.5px;
+}
+#vmt-inspect-bar.open { display: flex; }
+#vmt-inspect-bar button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.10);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#vmt-inspect-bar button.primary {
+  background: #f59e0b;
+  color: #111827;
+  border-color: #f59e0b;
+}
+
+/* 8. Zen Focus Mode (hides non-essential chrome for projector / bedside clarity) */
+body.vmt-zen-mode .live-change-bar,
+body.vmt-zen-mode #live-change-feed {
+  display: none !important;
+}

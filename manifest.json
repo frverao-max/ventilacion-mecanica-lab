@@ -1,0 +1,11 @@
+{
+  "name": "Ventilación Mecánica Lab · UCI & Beca",
+  "short_name": "Lab VM UCI",
+  "description": "Suite interactiva de simuladores de ventilación mecánica (PB-980, Hamilton, APRV/TCAV) optimizada para tablet y docencia UCI.",
+  "start_url": "./pb980/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F2EB",
+  "theme_color": "#0F766E"
+}

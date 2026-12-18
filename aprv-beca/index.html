@@ -2,7 +2,7 @@
 <html lang="es" data-theme="grafito" data-fs="md" data-vm-default="uci_grafito">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>APRV Beca · Simulador Fisiológico Compacto (PB-980 BiLevel / Hamilton)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -951,12 +951,22 @@
       to   { transform: scaleX(0); }
     }
 
-    /* RESPONSIVE */
-    @media (max-width: 1140px) {
-      .cockpit { grid-template-columns: 270px minmax(0, 1fr); }
-      .col-right { grid-column: span 2; }
+    /* RESPONSIVE — 3 columnas reales en Tablet Horizontal (960–1180px, ej. 1024x768) */
+    @media (max-width: 1180px) and (min-width: 960px) {
+      .shell { padding: 6px 8px; gap: 6px; }
+      .topbar { padding: 6px 10px; gap: 6px; }
+      .brand-sub { display: none; }
+      .live-change-bar { height: 30px; min-height: 30px; padding: 0 8px; font-size: 10.5px; }
+      .cockpit { grid-template-columns: 222px minmax(0, 1fr) 268px; gap: 6px; }
+      .col-right { grid-column: auto; }
+      .col-left, .col-mid, .col-right { padding: 8px; gap: 6px; }
+      .ctrl-card { padding: 6px 7px; }
+      .preset-grid { gap: 4px; }
+      .preset-btn { padding: 5px 6px; font-size: 10px; }
+      .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .kpi-box { padding: 5px 4px; }
     }
-    @media (max-width: 860px) {
+    @media (max-width: 959px) {
       .cockpit { grid-template-columns: 1fr; }
       .col-right { grid-column: auto; }
       .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -966,6 +976,11 @@
   </style>
   <link rel="stylesheet" href="../assets/vm-design-system.css" />
   <link rel="stylesheet" href="../assets/vm-clinical-suite.css" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="stylesheet" href="../assets/vm-tablet-perf.css" />
+  <script src="../assets/vm-tablet-perf.js"></script>
 </head>
 <body>
   <div class="shell">
