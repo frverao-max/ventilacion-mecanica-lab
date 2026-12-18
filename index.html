@@ -119,6 +119,48 @@
       background: var(--card); color: var(--foreground); border: 1.5px solid var(--primary);
       border-radius: 0.65rem; padding: 0.6rem 0.75rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
     }
+
+    /* TABLET & SINGLE-SCREEN COCKPIT OPTIMIZATION (Side-by-side from >= 900px!) */
+    .vm-root-cockpit {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .vm-root-cockpit {
+        grid-template-columns: minmax(0, 1.36fr) minmax(305px, 1fr);
+        gap: 10px;
+      }
+      .vm-root-controls {
+        position: sticky;
+        top: 6px;
+        max-height: calc(100dvh - 14px);
+        overflow-y: auto;
+      }
+    }
+    @media (max-width: 1260px), (max-height: 840px) {
+      .vm-root-shell { padding: 5px 8px !important; }
+      .vm-root-shell > * + * { margin-top: 5px !important; }
+      .vm-root-header { padding: 5px 8px !important; }
+      .vm-root-header > * + * { margin-top: 4px !important; }
+      .vm-root-header .vm-hdr-sub { display: none !important; }
+      .vm-root-header #alarm-bar { height: 22px !important; min-height: 22px !important; max-height: 22px !important; padding-top: 2px !important; margin-top: 2px !important; }
+      .vm-bedside-strip { gap: 4px !important; }
+      .vm-bedside-strip .mon-card { height: 58px !important; min-height: 58px !important; max-height: 58px !important; padding: 4px 6px !important; }
+      .vm-bedside-strip .text-xl { font-size: 1.05rem !important; line-height: 1.1 !important; margin-top: 1px !important; }
+      .vm-bedside-strip .text-xs { font-size: 0.67rem !important; line-height: 1.12 !important; }
+      .vm-root-left > * + * { margin-top: 8px !important; }
+      .vm-root-controls { padding: 8px !important; }
+      .vm-root-controls > * + * { margin-top: 5px !important; }
+      #live-change-feed { height: 68px !important; min-height: 68px !important; max-height: 68px !important; padding: 5px 8px !important; gap: 2px !important; }
+      #mode-summary-banner { height: 34px !important; min-height: 34px !important; padding: 4px 8px !important; }
+      #panel-vent > * + * { margin-top: 5px !important; }
+      #panel-vent .space-y-2\.5 > * + * { margin-top: 4px !important; }
+    }
+    @media (min-width: 900px) and (max-width: 1023px) {
+      .vm-bedside-strip { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; }
+    }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -132,10 +174,10 @@
   <script src="./assets/vm-tablet-perf.js"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen text-sm">
-  <div class="max-w-[1480px] mx-auto px-3 py-3 space-y-3">
+  <div class="vm-root-shell max-w-[1480px] mx-auto px-3 py-3 space-y-3">
 
     <!-- TOP BAR -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 space-y-1.5">
+    <header class="vm-root-header bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 space-y-1.5">
       <div class="flex flex-wrap items-center justify-between gap-1.5">
         <div class="flex items-center gap-2 min-w-0">
           <div class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs shrink-0">
@@ -143,7 +185,7 @@
           </div>
           <div class="min-w-0">
             <h1 class="text-sm font-semibold leading-tight tracking-tight truncate">Simulador de Ventilación Mecánica v2.0</h1>
-            <p class="text-[11px] text-[var(--muted-foreground)] truncate">6 Modos (VCV/PCV/PRVC/PSV/CPAP/APRV) · Pes/PL · MAP/CO · Poder Mecánico</p>
+            <p class="vm-hdr-sub text-[11px] text-[var(--muted-foreground)] truncate">6 Modos (VCV/PCV/PRVC/PSV/CPAP/APRV) · Pes/PL · MAP/CO · Poder Mecánico</p>
           </div>
         </div>
 
@@ -158,7 +200,7 @@
         </div>
 
         <!-- Maneuver & Transport Controls -->
-        <div class="flex flex-wrap items-center gap-1">
+        <div class="hdr-actions flex flex-wrap items-center gap-1">
           <div class="flex items-center gap-0.5 bg-[var(--content)] p-0.5 rounded-lg border border-[var(--border)]" data-tip="font_size" role="group" aria-label="Tamaño de letra">
             <button class="fs-btn px-1.5 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="md" data-active="true">A</button>
             <button class="fs-btn px-1.5 py-0.5 text-xs font-bold rounded cursor-pointer" data-fs="lg" data-active="false">A+</button>
@@ -221,7 +263,7 @@
     </header>
 
     <!-- BEDSIDE MONITOR STRIP (8 Cards with Live Highlight + Delta Chips + Hover Popovers) -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2" aria-label="Monitor de cabecera">
+    <section class="vm-bedside-strip grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2" aria-label="Monitor de cabecera">
       <div id="card-m-spo2" class="mon-card bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-2" data-tip="m_spo2">
         <div class="text-xs text-[var(--muted-foreground)] flex justify-between items-center gap-1"><span>SpO₂ (%)</span><span id="delta-m-spo2" class="delta-chip hidden"></span></div>
         <div id="m-spo2" class="text-xl font-bold font-mono tabular-nums mt-0.5">97</div>
@@ -270,11 +312,11 @@
       </div>
     </section>
 
-    <!-- MAIN GRID -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
+    <!-- MAIN GRID (Side-by-side from >= 900px so Tablet 1024x768 shows Curves + Controls together!) -->
+    <div class="vm-root-cockpit">
 
-      <!-- LEFT (7/12): Visualizations + Clinical Coach -->
-      <div class="xl:col-span-7 space-y-3 min-w-0">
+      <!-- LEFT: Visualizations + Clinical Coach -->
+      <div class="vm-root-left space-y-3 min-w-0">
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -614,8 +656,8 @@
         </div>
       </div>
 
-      <!-- RIGHT (5/12): Live Impact Feed + Tabbed Controls -->
-      <aside class="xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3 min-w-0">
+      <!-- RIGHT: Live Impact Feed + Tabbed Controls (sticky side-by-side on Tablet & Desktop) -->
+      <aside class="vm-root-controls bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3 min-w-0">
         <div class="flex items-center gap-1.5 pb-2 border-b border-[var(--card-border)] overflow-x-auto whitespace-nowrap">
           <button class="tab-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-panel="vent" data-active="true" data-tip="pan_vent">1. Ventilador</button>
           <button class="tab-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-panel="patient" data-active="false" data-tip="pan_patient">2. Paciente y Perturb.</button>
@@ -1526,7 +1568,9 @@
   function drawWaveforms() {
     const canvas = document.getElementById('canvas-waveforms');
     const showCapno = state.overlays.capno;
-    const { ctx, w, h } = prepCanvas(canvas, showCapno ? 460 : 370);
+    const compactScreen = window.innerHeight <= 840 || window.innerWidth <= 1180;
+    const waveH = showCapno ? (compactScreen ? 355 : 440) : (compactScreen ? 290 : 360);
+    const { ctx, w, h } = prepCanvas(canvas, waveH);
     const tc = getTC();
     ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, w, h);
 
