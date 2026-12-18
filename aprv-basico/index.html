@@ -454,8 +454,29 @@
           </div>
         </div>
 
-        <div class="h-[145px] rounded-xl border border-[var(--card-border)] overflow-hidden" data-tip="release_phase">
+        <div class="h-[152px] rounded-xl border border-[var(--card-border)] overflow-hidden" data-tip="release_phase">
           <canvas id="canvas-l2"></canvas>
+        </div>
+
+        <!-- GUÍA INTERACTIVA DE CADA TRAZADO (TOCA UNA LÍNEA PARA AISLARLA Y LEER QUÉ ES) -->
+        <div id="l2-trace-guide" class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-[var(--primary)]">¿Qué es cada trazado? <span class="font-normal text-[var(--muted-foreground)]">(toca cualquiera para resaltarlo)</span></span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" id="l2-btn-pause" class="px-2.5 py-1 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:border-[var(--primary)]">⏸ Pausar onda</button>
+              <button type="button" id="l2-btn-conv" class="px-2.5 py-1 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:border-[var(--primary)]">╌╌ Convencional: ON</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs" id="l2-trace-pills">
+            <button type="button" data-trace="paw" class="l2-tp px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] font-bold cursor-pointer" style="color:var(--chart-1)">━━ Verde: Paw (Vía aérea)</button>
+            <button type="button" data-trace="palv" class="l2-tp px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] font-bold cursor-pointer" style="color:var(--error)">┄┄ Roja gruesa: Palv (Alvéolo real)</button>
+            <button type="button" data-trace="floor" class="l2-tp px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] font-bold cursor-pointer" style="color:var(--error);opacity:.85">··· Rosada fina: Piso Palv (Auto-PEEP)</button>
+            <button type="button" data-trace="conv" class="l2-tp px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] font-bold cursor-pointer text-[var(--muted-foreground)]">╌╌ Gris escalón: VM Convencional</button>
+            <button type="button" data-trace="zone" class="l2-tp px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] font-bold cursor-pointer" style="color:var(--warning)">█ Franja café: T baja (Liberación)</button>
+          </div>
+          <div id="l2-trace-explain" class="text-xs leading-relaxed text-[var(--foreground)] bg-[var(--card)] border border-[var(--card-border)] rounded-lg px-2.5 py-1.5">
+            <strong>Sí, esta gráfica se desplaza en tiempo real</strong> (de derecha a izquierda): los <strong>dos puntos brillantes del borde izquierdo</strong> muestran el instante exacto que están viviendo los pulmones de arriba. Toca cualquier botón de color arriba para aislar y explicar ese trazado.
+          </div>
         </div>
 
         <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2.5 overflow-x-auto" data-tip="conv_vs_aprv">
@@ -492,6 +513,14 @@
           </div>
           <div class="h-[155px] rounded-lg border border-[var(--card-border)] overflow-hidden" data-tip="flow_curve">
             <canvas id="canvas-l3-flow"></canvas>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs px-1 text-[var(--muted-foreground)]">
+            <span><strong style="color:var(--chart-1)">━━ Paw:</strong> presión circuito</span>
+            <span><strong style="color:var(--error)">┄┄ Palv:</strong> presión alveolar real</span>
+            <span><strong style="color:var(--success)">┄┄ P media:</strong> promedio del ciclo</span>
+            <span><strong style="color:var(--warning)">█ Café:</strong> ventana T baja</span>
+            <span><strong style="color:var(--chart-2)">━━ Flujo:</strong> entrada (+) y salida (−)</span>
+            <span><strong class="text-[var(--foreground)]">┆ Cursor:</strong> instante actual en vivo</span>
           </div>
         </div>
 
@@ -691,7 +720,7 @@
   const st = {
     lvl: 1, running: true, slowMo: false, t: 0,
     l1State: 'sano', l1Topic: 'que_es',
-    l2Sick: false, l2High: 28, l2Gate: 0.25,
+    l2Sick: false, l2High: 28, l2Gate: 0.25, l2FocusTrace: null, l2ShowConv: true,
     l3Ph: 28, l3Th: 5.0, l3Tl: 0.50, l3Pl: 0, l3Spont: true,
     l4Tau: 0.62, l4Pef: 60, l4Name: 'SDRA rígido', l4Tl: 0.40,
     l5Danger: 'psili', l5Pmus: 18, l5Obs: 75, l5Ph: 32,
@@ -1683,11 +1712,14 @@
     const winSec = 11.0;
     const mapY = p => padT + ph - (Math.max(0, Math.min(36, p)) / 36) * ph;
 
+    const focus = st.l2FocusTrace;
+    const alphaFor = (key, defA = 1) => (!focus ? defA : (focus === key ? 1 : 0.16));
+
     // Franja ámbar/café de T baja (zona de liberación)
     for (let px = 0; px <= pw; px += 3) {
       const s = (px / pw) * winSec + st.t;
       if ((((s % cycA) + cycA) % cycA) >= tHigh) {
-        ctx.fillStyle = tc.warning; ctx.globalAlpha = 0.22;
+        ctx.fillStyle = tc.warning; ctx.globalAlpha = focus === 'zone' ? 0.42 : (focus ? 0.08 : 0.22);
         ctx.fillRect(padL + px, padT, 3.5, ph);
       }
     }
@@ -1695,48 +1727,70 @@
 
     ctx.strokeStyle = tc.border; ctx.strokeRect(padL, padT, pw, ph);
     ctx.font = `bold ${Math.round(10.5 * fs)}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    const leg1 = `━━ Paw circuito (${pctHigh}% arriba)`;
+    const leg1 = `━━ Paw (${pctHigh}% arriba)`;
     ctx.fillStyle = tc.c1; ctx.fillText(leg1, padL + 4, 13);
     const leg1W = ctx.measureText(leg1).width;
-    const leg2 = `┄┄ Palv real alvéolo (${palvHigh.toFixed(0)}→${palvLow.toFixed(1)} cmH₂O)`;
-    ctx.fillStyle = tc.error; ctx.fillText(leg2, padL + leg1W + 12, 13);
+    const leg2 = `┄┄ Palv (${palvHigh.toFixed(0)}→${palvLow.toFixed(1)} cmH₂O)`;
+    ctx.fillStyle = tc.error; ctx.fillText(leg2, padL + leg1W + 10, 13);
     const leg2W = ctx.measureText(leg2).width;
-    ctx.fillStyle = tc.warning; ctx.fillText(`█ T baja ${st.l2Gate.toFixed(2)}s`, padL + leg1W + leg2W + 24, 13, Math.max(60, pw - leg1W - leg2W - 28));
+    ctx.fillStyle = tc.warning; ctx.fillText(`█ T baja ${st.l2Gate.toFixed(2)}s`, padL + leg1W + leg2W + 20, 13);
+    ctx.textAlign = 'right'; ctx.fillStyle = tc.muted;
+    ctx.font = `bold ${Math.round(9.5 * fs)}px ui-monospace, monospace`;
+    ctx.fillText(st.running ? '◀ EN VIVO' : '⏸ PAUSADO', padL + pw - 2, 13);
 
     ctx.font = `${Math.round(10 * fs)}px ui-monospace, monospace`; ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     [0, 15, 30].forEach(tk => ctx.fillText(tk, padL - 5, mapY(tk)));
 
-    // 1. Curva tenue convencional de referencia
-    ctx.beginPath(); ctx.strokeStyle = tc.muted; ctx.globalAlpha = 0.45; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.3;
-    for (let px = 0; px <= pw; px += 2) {
-      const s = (px / pw) * winSec + st.t;
-      const val = (((s % 4.0) + 4.0) % 4.0) < 1.0 ? 22 : 6;
-      px === 0 ? ctx.moveTo(padL + px, mapY(val)) : ctx.lineTo(padL + px, mapY(val));
+    // 1. Curva tenue convencional de referencia (opcional)
+    if (st.l2ShowConv || focus === 'conv') {
+      ctx.beginPath(); ctx.strokeStyle = tc.muted;
+      ctx.globalAlpha = alphaFor('conv', 0.48);
+      ctx.setLineDash([4, 4]); ctx.lineWidth = focus === 'conv' ? 2.6 : 1.4;
+      for (let px = 0; px <= pw; px += 2) {
+        const s = (px / pw) * winSec + st.t;
+        const val = (((s % 4.0) + 4.0) % 4.0) < 1.0 ? 22 : 6;
+        px === 0 ? ctx.moveTo(padL + px, mapY(val)) : ctx.lineTo(padL + px, mapY(val));
+      }
+      ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     }
-    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
 
     // 2. Curva Paw del ventilador (con rampa suave de Rise Time al volver a P alta)
-    ctx.beginPath(); ctx.strokeStyle = tc.c1; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.strokeStyle = tc.c1;
+    ctx.globalAlpha = alphaFor('paw', 1);
+    ctx.lineWidth = focus === 'paw' ? 3.4 : 2.4;
     for (let px = 0; px <= pw; px += 2) {
       const s = (px / pw) * winSec + st.t;
       const pt = evalStep2(s);
       px === 0 ? ctx.moveTo(padL + px, mapY(pt.paw)) : ctx.lineTo(padL + px, mapY(pt.paw));
     }
-    ctx.stroke();
+    ctx.stroke(); ctx.globalAlpha = 1;
 
     // 3. Curva Palv REAL dentro del alvéolo (exponencial suave — demuestra que NO cae a 0 ni golpea!)
-    ctx.beginPath(); ctx.strokeStyle = tc.error; ctx.setLineDash([6, 3]); ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.strokeStyle = tc.error;
+    ctx.globalAlpha = alphaFor('palv', 1);
+    ctx.setLineDash([6, 3]); ctx.lineWidth = focus === 'palv' ? 3.4 : 2.4;
     for (let px = 0; px <= pw; px += 2) {
       const s = (px / pw) * winSec + st.t;
       const pt = evalStep2(s);
       px === 0 ? ctx.moveTo(padL + px, mapY(pt.palv)) : ctx.lineTo(padL + px, mapY(pt.palv));
     }
-    ctx.stroke(); ctx.setLineDash([]);
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
 
-    // Nivel residual Palv mínimo
-    ctx.beginPath(); ctx.strokeStyle = tc.error; ctx.globalAlpha = 0.35; ctx.setLineDash([2, 4]); ctx.lineWidth = 1.2;
+    // 4. Nivel residual Palv mínimo (Auto-PEEP / piso alveolar)
+    ctx.beginPath(); ctx.strokeStyle = tc.error;
+    ctx.globalAlpha = focus === 'floor' ? 0.95 : (focus ? 0.14 : 0.42);
+    ctx.setLineDash([2, 4]); ctx.lineWidth = focus === 'floor' ? 2.4 : 1.3;
     ctx.moveTo(padL, mapY(palvLow)); ctx.lineTo(padL + pw, mapY(palvLow)); ctx.stroke();
     ctx.setLineDash([]); ctx.globalAlpha = 1;
+
+    // 5. Puntos brillantes en tiempo real (instante exacto t = ahora en el borde izquierdo)
+    const nowPt = evalStep2(st.t);
+    ctx.fillStyle = tc.c1;
+    ctx.beginPath(); ctx.arc(padL + 3, mapY(nowPt.paw), 4.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = tc.error;
+    ctx.beginPath(); ctx.arc(padL + 3, mapY(nowPt.palv), 4.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
 
     const spo2 = st.l2Sick
       ? Math.min(99, Math.max(82, Math.round(78 + (st.l2High - 12) * 1.0 - (endPct < 48 ? 10 : 0))))
@@ -2269,10 +2323,47 @@
       if (sh && sh > 800) e.target.style.height = (sh + 24) + 'px';
     } catch (_) {}
   });
-  document.getElementById('btn-pause').addEventListener('click', e => {
+  function syncPauseLabels() {
+    const b1 = document.getElementById('btn-pause');
+    const b2 = document.getElementById('l2-btn-pause');
+    if (b1) b1.textContent = st.running ? '⏸ Pausar' : '▶ Reanudar';
+    if (b2) b2.textContent = st.running ? '⏸ Pausar onda' : '▶ Reanudar onda';
+  }
+  document.getElementById('btn-pause').addEventListener('click', () => {
     st.running = !st.running;
-    e.target.textContent = st.running ? '⏸ Pausar' : '▶ Reanudar';
+    syncPauseLabels();
+    renderActive();
   });
+  document.getElementById('l2-btn-pause')?.addEventListener('click', () => {
+    st.running = !st.running;
+    syncPauseLabels();
+    renderActive();
+  });
+  document.getElementById('l2-btn-conv')?.addEventListener('click', e => {
+    st.l2ShowConv = !st.l2ShowConv;
+    e.currentTarget.textContent = st.l2ShowConv ? '╌╌ Convencional: ON' : '╌╌ Convencional: OFF';
+    renderActive();
+  });
+  const L2_TRACE_INFO = {
+    paw: '<strong>━━ Verde sólida (Paw · Vía aérea):</strong> Es la presión que aplica el ventilador en el tubo/circuito. Permanece arriba en <strong>P alta</strong> (~90% del ciclo), cae brevemente a <strong>0 cmH₂O</strong> en la liberación y vuelve a subir con rampa suave (Rise Time).',
+    palv: '<strong>┄┄ Roja gruesa punteada (Palv · Presión alveolar real):</strong> Es lo que <strong>de verdad siente el alvéolo</strong>. Gracias a la resistencia y distensibilidad (τ = R×C), aunque Paw caiga a 0, el alvéolo baja despacio y nunca se golpea ni se vacía de golpe.',
+    floor: '<strong>··· Rosada horizontal fina (Piso mínimo Palv · Auto-PEEP):</strong> Marca el colchón mínimo de presión que queda atrapado dentro del alvéolo al terminar T baja. Mientras más alto se mantenga este piso, menor riesgo de colapso alveolar.',
+    conv: '<strong>╌╌ Gris escalonada (Ventilación Convencional de referencia):</strong> Muestra cómo respira un ventilador clásico (mucho tiempo abajo en PEEP ~6 y breves inspiraciones hasta ~22). Está dibujada solo para comparar y ver que APRV invierte la lógica.',
+    zone: '<strong>█ Franja vertical café (Fase de liberación · T baja):</strong> Representa el <strong>tiempo</strong> (en segundos) que dejamos salir el aire por retroceso elástico para eliminar CO₂ antes de volver a P alta.'
+  };
+  const L2_TRACE_DEFAULT = '<strong>Sí, esta gráfica se desplaza en tiempo real</strong> (de derecha a izquierda): los <strong>dos puntos brillantes del borde izquierdo</strong> muestran el instante exacto que están viviendo los pulmones de arriba. Toca cualquier botón de color arriba para aislar y explicar ese trazado.';
+  document.querySelectorAll('.l2-tp').forEach(btn => btn.addEventListener('click', () => {
+    const k = btn.dataset.trace;
+    st.l2FocusTrace = (st.l2FocusTrace === k) ? null : k;
+    document.querySelectorAll('.l2-tp').forEach(x => {
+      const on = x.dataset.trace === st.l2FocusTrace;
+      x.style.borderColor = on ? 'var(--primary)' : '';
+      x.style.boxShadow = on ? '0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent)' : '';
+    });
+    const box = document.getElementById('l2-trace-explain');
+    if (box) box.innerHTML = st.l2FocusTrace ? L2_TRACE_INFO[st.l2FocusTrace] : L2_TRACE_DEFAULT;
+    renderActive();
+  }));
   document.getElementById('btn-slow').addEventListener('click', e => {
     st.slowMo = !st.slowMo;
     e.target.dataset.active = st.slowMo ? 'true' : 'false';
