@@ -328,10 +328,20 @@
       card.classList.add('open');
     }
 
-    // Intercept taps on [data-tip] when Touch Help (?) mode is ON, or when tapping non-interactive labels on touch
+    // Intercept taps on [data-tip] ONLY when Touch Help (?) mode is explicitly active!
+    // Never pop up unsolicited tooltips when tapping sliders, -/+ buttons, or cards in normal use.
     document.addEventListener('click', function (ev) {
       if (document.body.classList.contains('vmt-inspect-mode')) return;
       if (card.contains(ev.target)) return;
+
+      var helpActive = document.body.classList.contains('vmt-help-mode');
+      if (!helpActive) {
+        if (card.classList.contains('open')) closeTip();
+        return;
+      }
+
+      // Allow toggling ? button itself or toolbar buttons without intercepting
+      if (ev.target.closest && ev.target.closest('#vmt-toolbar, #vmt-menu-pop, #vmt-bezel-fab')) return;
 
       var tipEl = ev.target.closest && ev.target.closest('[data-tip]');
       if (!tipEl) {
@@ -339,18 +349,9 @@
         return;
       }
 
-      var helpActive = document.body.classList.contains('vmt-help-mode');
-      var isInteractive = tipEl.matches('button, input, select, a, [role="slider"]');
-      if (helpActive) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        openTouchTipFor(tipEl);
-        return;
-      }
-      // On touch/tablet, tapping a non-button clinical label (like "PEEP", "SpO2", "Shunt") opens its definition directly!
-      if (!isInteractive && isTouchOrTablet()) {
-        openTouchTipFor(tipEl);
-      }
+      ev.preventDefault();
+      ev.stopPropagation();
+      openTouchTipFor(tipEl);
     }, true);
   }
 

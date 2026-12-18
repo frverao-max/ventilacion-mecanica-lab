@@ -336,12 +336,13 @@
   }
 
   // ==========================================================================
-  // SINGLE GLOBAL POINTER-LOCKED DRAG ENGINE (Tablet Finger + Stylus Safe!)
+  // SINGLE GLOBAL POINTER-LOCKED DRAG ENGINE (Native Tablet Finger + Stylus!)
   // - Strictly 1 active knob at a time across the entire page
   // - Matches exact e.pointerId (palm rejection while using Apple Pencil/S-Pen)
-  // - Ignores stylus hover (e.buttons === 0 on pen/mouse immediately ends drag)
-  // - Cleans up on pointerup, pointercancel, lostpointercapture, blur, visibilitychange
-  // - Coalesces 120Hz/240Hz pen/touch events via rAF for buttery smooth response
+  // - Finger on horizontal bar: detects vertical scroll vs horizontal drag (6px)
+  //   so scrolling never accidentally jumps a slider, while horizontal drag is 1:1!
+  // - Mouse & Pen: instant 1:1 response, never gets stuck on hover/cancel
+  // - Coalesces high-Hz touch/pen moves via rAF for buttery smooth response
   // ==========================================================================
   let activeDrag = null;
 
@@ -350,7 +351,7 @@
     try {
       if (activeDrag.el) {
         activeDrag.el.classList.remove('vm-dragging-active');
-        if (activeDrag.el.hasPointerCapture && activeDrag.el.hasPointerCapture(activeDrag.pointerId)) {
+        if (activeDrag.captured && activeDrag.el.hasPointerCapture && activeDrag.el.hasPointerCapture(activeDrag.pointerId)) {
           activeDrag.el.releasePointerCapture(activeDrag.pointerId);
         }
       }
@@ -382,23 +383,47 @@
     }
   }
 
+  function barValueFromX(bar, input, clientX) {
+    const r = bar.getBoundingClientRect();
+    const f = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
+    const m = getMeta(input);
+    return m.min + f * (m.max - m.min);
+  }
+
   window.addEventListener('pointermove', e => {
     if (!activeDrag) return;
-    if (e.pointerId !== activeDrag.pointerId) return; // Palm rejection: ignore other fingers!
-    // Stylus Hover / Mouse released outside window guard: NEVER drag when no contact/button!
-    if (e.pointerType !== 'touch' && e.buttons === 0) {
+    if (e.pointerId !== activeDrag.pointerId) return; // Palm rejection
+    // Mouse released outside window guard (note: some Android/iOS stylus drivers report buttons=0 on pen, so only check mouse)
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
       endActiveDrag();
       return;
     }
-    e.preventDefault();
+
     if (activeDrag.mode === 'bar') {
-      const r = activeDrag.el.getBoundingClientRect();
-      const f = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
-      const m = getMeta(activeDrag.item.input);
-      scheduleDragValue(m.min + f * (m.max - m.min));
+      // For finger touch: disambiguate vertical page scroll vs horizontal slider drag
+      if (activeDrag.pointerType === 'touch' && !activeDrag.locked) {
+        const dx = e.clientX - activeDrag.startX;
+        const dy = e.clientY - activeDrag.startY;
+        if (Math.hypot(dx, dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+          // User is scrolling vertically -> release immediately without changing slider!
+          endActiveDrag();
+          return;
+        }
+        // Horizontal intent confirmed -> lock drag & capture pointer
+        activeDrag.locked = true;
+        activeDrag.el.classList.add('vm-dragging-active');
+        if (activeDrag.el.setPointerCapture) {
+          try { activeDrag.el.setPointerCapture(e.pointerId); activeDrag.captured = true; } catch {}
+        }
+      }
+      if (activeDrag.locked) {
+        if (e.cancelable) e.preventDefault();
+        scheduleDragValue(barValueFromX(activeDrag.el, activeDrag.item.input, e.clientX));
+      }
     } else if (activeDrag.mode === 'drag') {
-      // Gentle dead-zone & tuned sensitivity so stylus doesn't feel hyper-sensitive
-      const pxPerStep = e.pointerType === 'pen' ? 11 : 9;
+      if (e.cancelable) e.preventDefault();
+      const pxPerStep = e.pointerType === 'pen' ? 12 : 9;
       activeDrag.acc += (activeDrag.lastY - e.clientY);
       activeDrag.lastY = e.clientY;
       const steps = Math.trunc(activeDrag.acc / pxPerStep);
@@ -412,10 +437,23 @@
   }, { passive: false });
 
   window.addEventListener('pointerup', e => {
-    if (activeDrag && e.pointerId === activeDrag.pointerId) {
+    if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+    // If user tapped a horizontal bar cleanly with finger (no vertical scroll), apply tapped position
+    if (activeDrag.mode === 'bar' && activeDrag.pointerType === 'touch' && !activeDrag.locked) {
+      const dx = Math.abs(e.clientX - activeDrag.startX);
+      const dy = Math.abs(e.clientY - activeDrag.startY);
+      if (dx < 8 && dy < 8) {
+        const val = barValueFromX(activeDrag.el, activeDrag.item.input, e.clientX);
+        const m = getMeta(activeDrag.item.input);
+        const snapped = snap(m, val);
+        if (Math.abs(snapped - m.val) > 1e-9) {
+          commitValue(activeDrag.item.input, snapped, activeDrag.item);
+        }
+      }
+    } else {
       flushPendingDragValue();
-      endActiveDrag();
     }
+    endActiveDrag();
   });
   window.addEventListener('pointercancel', e => {
     if (activeDrag && e.pointerId === activeDrag.pointerId) endActiveDrag();
@@ -448,17 +486,19 @@
     host.querySelectorAll('[data-vm-drag]').forEach(el => {
       el.style.touchAction = 'none';
       el.addEventListener('pointerdown', e => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
-        e.preventDefault();
-        e.stopPropagation();
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.cancelable) e.preventDefault();
         dismissHoverPopovers();
-        endActiveDrag(); // Guarantee only 1 control active!
+        endActiveDrag();
         activeDrag = {
           el, item, mode: 'drag', pointerId: e.pointerId, pointerType: e.pointerType,
-          lastY: e.clientY, acc: 0, rafId: 0, hasPending: false, pendingVal: 0
+          lastY: e.clientY, acc: 0, rafId: 0, hasPending: false, pendingVal: 0,
+          locked: true, captured: false
         };
         el.classList.add('vm-dragging-active');
-        if (el.setPointerCapture) try { el.setPointerCapture(e.pointerId); } catch {}
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); activeDrag.captured = true; } catch {}
+        }
       });
       el.addEventListener('lostpointercapture', e => {
         if (activeDrag && activeDrag.el === el && e.pointerId === activeDrag.pointerId) endActiveDrag();
@@ -470,24 +510,30 @@
       }, { passive: false });
     });
     host.querySelectorAll('[data-vm-bar]').forEach(bar => {
-      bar.style.touchAction = 'none';
+      bar.style.touchAction = 'pan-y';
       bar.addEventListener('pointerdown', e => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
-        e.preventDefault();
-        e.stopPropagation();
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
         dismissHoverPopovers();
-        endActiveDrag(); // Guarantee only 1 control active!
+        endActiveDrag();
+        const isTouch = e.pointerType === 'touch';
         activeDrag = {
           el: bar, item, mode: 'bar', pointerId: e.pointerId, pointerType: e.pointerType,
-          rafId: 0, hasPending: false, pendingVal: 0
+          startX: e.clientX, startY: e.clientY,
+          rafId: 0, hasPending: false, pendingVal: 0,
+          locked: !isTouch, captured: false
         };
-        bar.classList.add('vm-dragging-active');
-        if (bar.setPointerCapture) try { bar.setPointerCapture(e.pointerId); } catch {}
-        const r = bar.getBoundingClientRect();
-        const f = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
-        const m = getMeta(input);
-        const snapped = snap(m, m.min + f * (m.max - m.min));
-        if (Math.abs(snapped - m.val) > 1e-9) commitValue(input, snapped, item);
+        if (!isTouch) {
+          // Mouse & Stylus: immediate 1:1 capture & commit
+          if (e.cancelable) e.preventDefault();
+          bar.classList.add('vm-dragging-active');
+          if (bar.setPointerCapture) {
+            try { bar.setPointerCapture(e.pointerId); activeDrag.captured = true; } catch {}
+          }
+          const val = barValueFromX(bar, input, e.clientX);
+          const m = getMeta(input);
+          const snapped = snap(m, val);
+          if (Math.abs(snapped - m.val) > 1e-9) commitValue(input, snapped, item);
+        }
       });
       bar.addEventListener('lostpointercapture', e => {
         if (activeDrag && activeDrag.el === bar && e.pointerId === activeDrag.pointerId) endActiveDrag();

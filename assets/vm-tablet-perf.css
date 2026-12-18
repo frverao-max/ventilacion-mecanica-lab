@@ -26,10 +26,18 @@ html, body {
 }
 button, select, a, [data-tip], .vcs-btn, .vm-st-btn {
   touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
-/* Draggable sliders & rotary dials MUST keep touch-action: none so finger drag is silky smooth */
-[data-vm-bar], [data-vm-drag], .vm-fillbar, .vm-braun-svg, .vm-arc-svg,
-.vm-fader-rail, .vm-jog-wheel, .vm-gmix-rail, input[type="range"] {
+/* Horizontal sliders allow native vertical page scroll (pan-y) and capture horizontal drags cleanly */
+[data-vm-bar], .vm-fillbar, .vm-fader-rail, .vm-gmix-rail {
+  touch-action: pan-y !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+/* Rotary dials (vertical up/down drag) lock touch-action: none */
+[data-vm-drag], .vm-braun-svg, .vm-arc-svg, .vm-jog-wheel {
   touch-action: none !important;
   -webkit-user-select: none !important;
   user-select: none !important;
